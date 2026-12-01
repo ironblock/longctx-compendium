@@ -3260,7 +3260,8 @@
           "int4": 568,
           "int4:sparse": 1136
         },
-        "source": "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.pdf"
+        "source": "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.pdf",
+        "note": "NVIDIA's GA102 figures rate GeForce BF16, and FP16 with FP32 accumulation, at half the FP16-accumulate rate. A community kernel module, zagitta/gpu-unlock v2.0.0, removes that limit: on the maintainer's 3090 Founders Edition a synthetic 8,192 GEMM went from 72.4 to 118.2 BF16 TFLOPS at 350 W (126.7 at 400 W, 133.9 with a core and memory overclock), with BF16 relative error 1.7e-3 against FP64 (the maintainer's report of 2026-12-01). The bf16 figure here stays NVIDIA's; ceilings that run 16-bit math use the FP16 figure, which already assumes the unthrottled rate. The same test measured 825 GB/s of memory bandwidth on the stock card and 914 GB/s with the memory overclock."
       },
       "peerLink": {
         "maxCards": 2,
@@ -8954,7 +8955,7 @@
         "digest": "sha256:20f85ae86d25d08d2e3d60aa6067c30783df5304187f3d43e6c113f2ae8a4cf5",
         "note": "Single runs. Decode at 0, 32k and 131k comes from llama-bench on the fork and from the server's timer on Strata and under DSpark, so fork and Strata decode are not paired. The result writes 32k and 131k; the depths here read them as 32,768 and 131,072. Its 155k prompt is about 155,000 tokens (124.0 s at 1,250 tok/s)."
       },
-      "note": "The result's verdict on DSpark is no. Tool calls and image input both passed. The result does not state the KV cache type or context size, so the page assumes f16.",
+      "note": "The result's verdict on DSpark is no, for this build; on fork b12858 a week later three draft tokens were faster than none at every depth (l_3090u_ink2mini_udq4kxl_fork_b12858_dspark3_greedy). Tool calls and image input both passed. The result does not state the KV cache type or context size, so the page assumes f16.",
       "observed": "2026-11-24",
       "recorded": "2026-11-25"
     },
@@ -9197,6 +9198,908 @@
       "note": "The result's runner-up: the fastest decode without a drafter at 0 and 32k, and 0.52 s to the first token on an extended prompt, but the slowest cold prefill of the third pass. Tool calls and image input both passed.",
       "observed": "2026-11-24",
       "recorded": "2026-11-25"
+    },
+    {
+      "id": "l_3090u_ink2mini_udq4kxl_fork_b12675_unlocked",
+      "label": "Inkling 2 Mini · UD-Q4_K_XL · llama.cpp (unsloth fork b12675) · unlocked card, stock clocks",
+      "model": "inkling2_mini",
+      "status": "measured",
+      "provenance": {
+        "kind": "first-party",
+        "attestation": "witnessed",
+        "source": "The maintainer's report \"RTX 3090 unlock, tuning and Inkling 2 Mini engine results\" (2026-12-01, rev 17), supplied by the maintainer",
+        "digest": "sha256:b1ed26a37ec2a814634149443f89bf3b05e893cec384e989a8a13245ad4c7d8d",
+        "note": "llama.cpp figures are llama-bench (raw forward passes, no sampling); ExLlamaV3 figures are its eval/perf.py (raw forward passes, argmax); speculative-decoding figures go through each engine's server. Compare within an engine and method, not across them. The report writes 32k and 131k; the depths here read them as 32,768 and 131,072. The digest is of the report's rev-17 text as its document service returns it."
+      },
+      "observed": "2026-12-01",
+      "recorded": "2026-12-01",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_3090",
+            "count": 1
+          }
+        ],
+        "host": {
+          "name": "RTX 3090 host",
+          "ramGB": 32,
+          "note": "4 x 8 GiB DDR4-2666, dual channel (registry, as recorded in October; the report does not restate it)"
+        },
+        "note": "Unlocked with zagitta/gpu-unlock v2.0.0 (commit 7eb51bc), a kernel module that removes the GeForce half-rate limit on FP16, BF16 and TF32 tensor math with FP32 accumulation; INT8 (llama.cpp's MMQ path) was never limited. Stock clocks and the stock 350 W limit. EK water block on a large custom loop, GPU at 44-48 °C during these runs; desktop off. Absolute rates are NOT portable to a stock card; compare within this rig."
+      },
+      "engine": {
+        "name": "llama.cpp (unsloth fork)",
+        "version": "b12675",
+        "commit": "add07b3938c221f2edf0a95e11c2b8e5d9e4831c",
+        "lineage": "fork",
+        "note": "The Nov 24 binary, unchanged; -ub 512, flash attention."
+      },
+      "quant": {
+        "format": "unsloth UD-Q4_K_XL GGUF (Inkling-2-Mini-UD-Q4_K_XL.gguf)",
+        "key": "q4_k_xl",
+        "bpw": 5.406,
+        "sizeGB": 17.63,
+        "readPerToken": {
+          "bytes": 4124500736,
+          "source": "GGUF header of unsloth/Inkling-2-Mini-GGUF Inkling-2-Mini-UD-Q4_K_XL.gguf at 8078d149286e, the file these runs used (sha256 e64276656f07...3cd3): every tensor of the decode pass in full, the routed experts at 8/128, the tensors of layers 6-17 three times for the loop; the input embedding left out"
+        }
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 84.6,
+          "confidence": "m",
+          "note": "llama-bench."
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 74.1,
+          "confidence": "m",
+          "note": "llama-bench."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 56,
+          "confidence": "m",
+          "note": "llama-bench."
+        },
+        {
+          "metric": "prefill",
+          "depth": 155000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1338,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "116 s for the 155k prompt (llama-bench)."
+        }
+      ],
+      "note": "The unlock alone, against the stock-card line l_3090_ink2mini_udq4kxl_fork (79.8 / 69.5 / 49.8): decode gains grow with depth because attention runs FP16/BF16 math with FP32 accumulation, which GeForce rate-limits. The baseline ran on an older kernel and driver, so not every percent is necessarily the unlock (the report's caveat)."
+    },
+    {
+      "id": "l_3090u_ink2mini_udq4kxl_fork_b12675_tuned",
+      "label": "Inkling 2 Mini · UD-Q4_K_XL · llama.cpp (unsloth fork b12675) · unlocked and tuned card",
+      "model": "inkling2_mini",
+      "status": "measured",
+      "provenance": {
+        "kind": "first-party",
+        "attestation": "witnessed",
+        "source": "The maintainer's report \"RTX 3090 unlock, tuning and Inkling 2 Mini engine results\" (2026-12-01, rev 17), supplied by the maintainer",
+        "digest": "sha256:b1ed26a37ec2a814634149443f89bf3b05e893cec384e989a8a13245ad4c7d8d",
+        "note": "llama.cpp figures are llama-bench (raw forward passes, no sampling); ExLlamaV3 figures are its eval/perf.py (raw forward passes, argmax); speculative-decoding figures go through each engine's server. Compare within an engine and method, not across them. The report writes 32k and 131k; the depths here read them as 32,768 and 131,072. The digest is of the report's rev-17 text as its document service returns it."
+      },
+      "observed": "2026-12-01",
+      "recorded": "2026-12-01",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_3090",
+            "count": 1
+          }
+        ],
+        "host": {
+          "name": "RTX 3090 host",
+          "ramGB": 32,
+          "note": "4 x 8 GiB DDR4-2666, dual channel (registry, as recorded in October; the report does not restate it)"
+        },
+        "note": "Unlocked with zagitta/gpu-unlock v2.0.0 (commit 7eb51bc), a kernel module that removes the GeForce half-rate limit on FP16, BF16 and TF32 tensor math with FP32 accumulation; INT8 (llama.cpp's MMQ path) was never limited. Tuned in LACT: 400 W (the Founders Edition firmware maximum), core offset +180 MHz, VRAM offset +2000 (Afterburner units; 10,501 MHz effective in P2), clocks locked 210-2100 MHz, each setting checked bit-exact against a stock reference. EK water block on a large custom loop, GPU at 44-48 °C during these runs; desktop off. Absolute rates are NOT portable to a stock card; compare within this rig."
+      },
+      "engine": {
+        "name": "llama.cpp (unsloth fork)",
+        "version": "b12675",
+        "commit": "add07b3938c221f2edf0a95e11c2b8e5d9e4831c",
+        "lineage": "fork",
+        "note": "The Nov 24 binary, unchanged; -ub 512, flash attention."
+      },
+      "quant": {
+        "format": "unsloth UD-Q4_K_XL GGUF (Inkling-2-Mini-UD-Q4_K_XL.gguf)",
+        "key": "q4_k_xl",
+        "bpw": 5.406,
+        "sizeGB": 17.63,
+        "readPerToken": {
+          "bytes": 4124500736,
+          "source": "GGUF header of unsloth/Inkling-2-Mini-GGUF Inkling-2-Mini-UD-Q4_K_XL.gguf at 8078d149286e, the file these runs used (sha256 e64276656f07...3cd3): every tensor of the decode pass in full, the routed experts at 8/128, the tensors of layers 6-17 three times for the loop; the input embedding left out"
+        },
+        "note": "KL divergence against UD-Q8_K_XL 0.003024, top-1 agreement 97.78%, at 2,048 tokens of context. This reproduces the Nov 24 value to six digits, so neither the unlock nor the tuning changes numerics."
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 90.3,
+          "confidence": "m",
+          "note": "llama-bench."
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 78.4,
+          "confidence": "m",
+          "note": "llama-bench."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 59.3,
+          "confidence": "m",
+          "note": "llama-bench."
+        },
+        {
+          "metric": "prefill",
+          "depth": 512,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2646,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "pp512, llama-bench."
+        },
+        {
+          "metric": "prefill",
+          "depth": 4096,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2408,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "pp4096, llama-bench."
+        },
+        {
+          "metric": "prefill",
+          "depth": 155000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1438,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "108 s for the 155k prompt (llama-bench)."
+        }
+      ],
+      "note": "Decode here is not bandwidth-bound: 90 tok/s at an empty context reads about 370 GB/s of the card's 936 (4.12 GB a step; this page's arithmetic), and the report finds it tracks the core clock. Raising the clock cap from 1,850 to 2,100 MHz was worth about 5%; the memory overclock did little."
+    },
+    {
+      "id": "l_3090u_ink2mini_udq4kxl_fork_b12858",
+      "label": "Inkling 2 Mini · UD-Q4_K_XL · llama.cpp (unsloth fork b12858) · unlocked and tuned card",
+      "model": "inkling2_mini",
+      "status": "measured",
+      "provenance": {
+        "kind": "first-party",
+        "attestation": "witnessed",
+        "source": "The maintainer's report \"RTX 3090 unlock, tuning and Inkling 2 Mini engine results\" (2026-12-01, rev 17), supplied by the maintainer",
+        "digest": "sha256:b1ed26a37ec2a814634149443f89bf3b05e893cec384e989a8a13245ad4c7d8d",
+        "note": "llama.cpp figures are llama-bench (raw forward passes, no sampling); ExLlamaV3 figures are its eval/perf.py (raw forward passes, argmax); speculative-decoding figures go through each engine's server. Compare within an engine and method, not across them. The report writes 32k and 131k; the depths here read them as 32,768 and 131,072. The digest is of the report's rev-17 text as its document service returns it."
+      },
+      "observed": "2026-12-01",
+      "recorded": "2026-12-01",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_3090",
+            "count": 1
+          }
+        ],
+        "host": {
+          "name": "RTX 3090 host",
+          "ramGB": 32,
+          "note": "4 x 8 GiB DDR4-2666, dual channel (registry, as recorded in October; the report does not restate it)"
+        },
+        "note": "Unlocked with zagitta/gpu-unlock v2.0.0 (commit 7eb51bc), a kernel module that removes the GeForce half-rate limit on FP16, BF16 and TF32 tensor math with FP32 accumulation; INT8 (llama.cpp's MMQ path) was never limited. Tuned in LACT: 400 W (the Founders Edition firmware maximum), core offset +180 MHz, VRAM offset +2000 (Afterburner units; 10,501 MHz effective in P2), clocks locked 210-2100 MHz, each setting checked bit-exact against a stock reference. EK water block on a large custom loop, GPU at 44-48 °C during these runs; desktop off. Absolute rates are NOT portable to a stock card; compare within this rig."
+      },
+      "engine": {
+        "name": "llama.cpp (unsloth fork)",
+        "version": "b12858-mix-86f7dbf",
+        "lineage": "fork",
+        "note": "Unsloth's Nov 30 release, built for sm86 with CUDA 13 from its release source tarball (sha256 matched the release digest). Carries Unsloth's banded attention (unslothai/llama.cpp#386, not upstream) and the CUDA fusion PRs. -ub 512, flash attention."
+      },
+      "quant": {
+        "format": "unsloth UD-Q4_K_XL GGUF (Inkling-2-Mini-UD-Q4_K_XL.gguf)",
+        "key": "q4_k_xl",
+        "bpw": 5.406,
+        "sizeGB": 17.63,
+        "readPerToken": {
+          "bytes": 4124500736,
+          "source": "GGUF header of unsloth/Inkling-2-Mini-GGUF Inkling-2-Mini-UD-Q4_K_XL.gguf at 8078d149286e, the file these runs used (sha256 e64276656f07...3cd3): every tensor of the decode pass in full, the routed experts at 8/128, the tensors of layers 6-17 three times for the loop; the input embedding left out"
+        },
+        "note": "KL divergence against UD-Q8_K_XL 0.002759 +/- 0.000075, top-1 agreement 97.92%, at 2,048 tokens of context. Lower than b12675's 0.003024 on the same weights."
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 90.8,
+          "confidence": "m",
+          "note": "llama-bench."
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 78.8,
+          "confidence": "m",
+          "note": "llama-bench."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 58,
+          "confidence": "m",
+          "note": "llama-bench."
+        },
+        {
+          "metric": "prefill",
+          "depth": 512,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2648,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "pp512, llama-bench."
+        },
+        {
+          "metric": "prefill",
+          "depth": 4096,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2453,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "pp4096, llama-bench."
+        },
+        {
+          "metric": "prefill",
+          "depth": 155000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1843,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "84 s for the 155k prompt (llama-bench)."
+        }
+      ],
+      "note": "The report's best llama.cpp build: decode level with b12675, long prefill 28% faster."
+    },
+    {
+      "id": "l_3090u_ink2mini_udq4kxl_mainline_b12892",
+      "label": "Inkling 2 Mini · UD-Q4_K_XL · llama.cpp b12892 · unlocked and tuned card",
+      "model": "inkling2_mini",
+      "status": "measured",
+      "provenance": {
+        "kind": "first-party",
+        "attestation": "witnessed",
+        "source": "The maintainer's report \"RTX 3090 unlock, tuning and Inkling 2 Mini engine results\" (2026-12-01, rev 17), supplied by the maintainer",
+        "digest": "sha256:b1ed26a37ec2a814634149443f89bf3b05e893cec384e989a8a13245ad4c7d8d",
+        "note": "llama.cpp figures are llama-bench (raw forward passes, no sampling); ExLlamaV3 figures are its eval/perf.py (raw forward passes, argmax); speculative-decoding figures go through each engine's server. Compare within an engine and method, not across them. The report writes 32k and 131k; the depths here read them as 32,768 and 131,072. The digest is of the report's rev-17 text as its document service returns it."
+      },
+      "observed": "2026-12-01",
+      "recorded": "2026-12-01",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_3090",
+            "count": 1
+          }
+        ],
+        "host": {
+          "name": "RTX 3090 host",
+          "ramGB": 32,
+          "note": "4 x 8 GiB DDR4-2666, dual channel (registry, as recorded in October; the report does not restate it)"
+        },
+        "note": "Unlocked with zagitta/gpu-unlock v2.0.0 (commit 7eb51bc), a kernel module that removes the GeForce half-rate limit on FP16, BF16 and TF32 tensor math with FP32 accumulation; INT8 (llama.cpp's MMQ path) was never limited. Tuned in LACT: 400 W (the Founders Edition firmware maximum), core offset +180 MHz, VRAM offset +2000 (Afterburner units; 10,501 MHz effective in P2), clocks locked 210-2100 MHz, each setting checked bit-exact against a stock reference. EK water block on a large custom loop, GPU at 44-48 °C during these runs; desktop off. Absolute rates are NOT portable to a stock card; compare within this rig."
+      },
+      "engine": {
+        "name": "llama.cpp (ggml-org mainline)",
+        "version": "b12892",
+        "commit": "7dca4a8da",
+        "lineage": "upstream",
+        "note": "Built for sm86 with CUDA 13 from tag b12892 (Dec 1). About 15 Inkling PRs landed upstream between Nov 23 and Dec 1; Unsloth's banded attention is not among them. -ub 512, flash attention."
+      },
+      "quant": {
+        "format": "unsloth UD-Q4_K_XL GGUF (Inkling-2-Mini-UD-Q4_K_XL.gguf)",
+        "key": "q4_k_xl",
+        "bpw": 5.406,
+        "sizeGB": 17.63,
+        "readPerToken": {
+          "bytes": 4124500736,
+          "source": "GGUF header of unsloth/Inkling-2-Mini-GGUF Inkling-2-Mini-UD-Q4_K_XL.gguf at 8078d149286e, the file these runs used (sha256 e64276656f07...3cd3): every tensor of the decode pass in full, the routed experts at 8/128, the tensors of layers 6-17 three times for the loop; the input embedding left out"
+        },
+        "note": "KL divergence against UD-Q8_K_XL 0.002991, top-1 agreement 97.96%, at 2,048 tokens of context."
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 83.6,
+          "confidence": "m",
+          "note": "llama-bench."
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 73.6,
+          "confidence": "m",
+          "note": "llama-bench."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 55,
+          "confidence": "m",
+          "note": "llama-bench."
+        },
+        {
+          "metric": "prefill",
+          "depth": 512,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2617,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "pp512, llama-bench."
+        },
+        {
+          "metric": "prefill",
+          "depth": 4096,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2350,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "pp4096, llama-bench."
+        },
+        {
+          "metric": "prefill",
+          "depth": 155000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 894,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "174 s for the 155k prompt (llama-bench)."
+        }
+      ],
+      "note": "Mainline prefills 155k at about half the Unsloth fork's rate, for want of the banded attention fix."
+    },
+    {
+      "id": "l_3090u_ink2mini_udq4kxl_fork_b12858_dspark3_greedy",
+      "label": "Inkling 2 Mini · UD-Q4_K_XL · llama.cpp (unsloth fork b12858) · DSpark n=3 · greedy",
+      "model": "inkling2_mini",
+      "status": "measured",
+      "provenance": {
+        "kind": "first-party",
+        "attestation": "witnessed",
+        "source": "The maintainer's report \"RTX 3090 unlock, tuning and Inkling 2 Mini engine results\" (2026-12-01, rev 17), supplied by the maintainer",
+        "digest": "sha256:b1ed26a37ec2a814634149443f89bf3b05e893cec384e989a8a13245ad4c7d8d",
+        "note": "llama.cpp figures are llama-bench (raw forward passes, no sampling); ExLlamaV3 figures are its eval/perf.py (raw forward passes, argmax); speculative-decoding figures go through each engine's server. Compare within an engine and method, not across them. The report writes 32k and 131k; the depths here read them as 32,768 and 131,072. The digest is of the report's rev-17 text as its document service returns it."
+      },
+      "observed": "2026-12-01",
+      "recorded": "2026-12-01",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_3090",
+            "count": 1
+          }
+        ],
+        "host": {
+          "name": "RTX 3090 host",
+          "ramGB": 32,
+          "note": "4 x 8 GiB DDR4-2666, dual channel (registry, as recorded in October; the report does not restate it)"
+        },
+        "note": "Unlocked with zagitta/gpu-unlock v2.0.0 (commit 7eb51bc), a kernel module that removes the GeForce half-rate limit on FP16, BF16 and TF32 tensor math with FP32 accumulation; INT8 (llama.cpp's MMQ path) was never limited. Tuned in LACT: 400 W (the Founders Edition firmware maximum), core offset +180 MHz, VRAM offset +2000 (Afterburner units; 10,501 MHz effective in P2), clocks locked 210-2100 MHz, each setting checked bit-exact against a stock reference. EK water block on a large custom loop, GPU at 44-48 °C during these runs; desktop off. Absolute rates are NOT portable to a stock card; compare within this rig."
+      },
+      "engine": {
+        "name": "llama.cpp (unsloth fork)",
+        "version": "b12858-mix-86f7dbf",
+        "lineage": "fork",
+        "note": "llama-server, chat requests. Prompt: a wikitext document plus a coding-explanation question."
+      },
+      "quant": {
+        "format": "unsloth UD-Q4_K_XL GGUF (Inkling-2-Mini-UD-Q4_K_XL.gguf)",
+        "key": "q4_k_xl",
+        "bpw": 5.406,
+        "sizeGB": 17.63,
+        "readPerToken": {
+          "bytes": 4124500736,
+          "source": "GGUF header of unsloth/Inkling-2-Mini-GGUF Inkling-2-Mini-UD-Q4_K_XL.gguf at 8078d149286e, the file these runs used (sha256 e64276656f07...3cd3): every tensor of the decode pass in full, the routed experts at 8/128, the tensors of layers 6-17 three times for the loop; the input embedding left out"
+        }
+      },
+      "spec": {
+        "method": "dspark",
+        "draftN": 3,
+        "drafter": "unsloth dspark-Inkling-2-Mini-Q8_0.gguf (the current upload as of 2026-12-01)",
+        "note": "Acceptance as llama-server reports it. Five draft tokens were slower than three at every depth and sampling setting tested."
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 128.2,
+          "confidence": "m",
+          "acceptance": 0.64,
+          "reps": 3,
+          "note": "Median of 3 chat requests of 512 tokens through llama-server; greedy (temperature 0). The report gives the depth as ~0."
+        },
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 87.5,
+          "confidence": "m",
+          "spec": "off",
+          "reps": 3,
+          "note": "No drafter, same requests; greedy (temperature 0)."
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 95.7,
+          "confidence": "m",
+          "acceptance": 0.46,
+          "reps": 3,
+          "note": "Median of 3 chat requests of 512 tokens through llama-server; greedy (temperature 0)."
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 76.6,
+          "confidence": "m",
+          "spec": "off",
+          "reps": 3,
+          "note": "No drafter, same requests; greedy (temperature 0)."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 70.1,
+          "confidence": "m",
+          "acceptance": 0.41,
+          "reps": 3,
+          "note": "Median of 3 chat requests of 512 tokens through llama-server; greedy (temperature 0)."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 56.8,
+          "confidence": "m",
+          "spec": "off",
+          "reps": 3,
+          "note": "No drafter, same requests; greedy (temperature 0)."
+        }
+      ],
+      "note": "Reverses the Nov 24 finding that DSpark slows decode: on this build three draft tokens are faster than none at every depth. HumanEval+ through this server with DSpark 3, greedy: 92.1% HumanEval, 90.2% HumanEval+, 13 answers hit the 16k-token limit (greedy reasoning loops); EvalPlus 0.3.1, reasoning effort 0.9, 4 concurrent requests, one sample per problem."
+    },
+    {
+      "id": "l_3090u_ink2mini_udq4kxl_fork_b12858_dspark3_temp1",
+      "label": "Inkling 2 Mini · UD-Q4_K_XL · llama.cpp (unsloth fork b12858) · DSpark n=3 · temperature 1",
+      "model": "inkling2_mini",
+      "status": "measured",
+      "provenance": {
+        "kind": "first-party",
+        "attestation": "witnessed",
+        "source": "The maintainer's report \"RTX 3090 unlock, tuning and Inkling 2 Mini engine results\" (2026-12-01, rev 17), supplied by the maintainer",
+        "digest": "sha256:b1ed26a37ec2a814634149443f89bf3b05e893cec384e989a8a13245ad4c7d8d",
+        "note": "llama.cpp figures are llama-bench (raw forward passes, no sampling); ExLlamaV3 figures are its eval/perf.py (raw forward passes, argmax); speculative-decoding figures go through each engine's server. Compare within an engine and method, not across them. The report writes 32k and 131k; the depths here read them as 32,768 and 131,072. The digest is of the report's rev-17 text as its document service returns it."
+      },
+      "observed": "2026-12-01",
+      "recorded": "2026-12-01",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_3090",
+            "count": 1
+          }
+        ],
+        "host": {
+          "name": "RTX 3090 host",
+          "ramGB": 32,
+          "note": "4 x 8 GiB DDR4-2666, dual channel (registry, as recorded in October; the report does not restate it)"
+        },
+        "note": "Unlocked with zagitta/gpu-unlock v2.0.0 (commit 7eb51bc), a kernel module that removes the GeForce half-rate limit on FP16, BF16 and TF32 tensor math with FP32 accumulation; INT8 (llama.cpp's MMQ path) was never limited. Tuned in LACT: 400 W (the Founders Edition firmware maximum), core offset +180 MHz, VRAM offset +2000 (Afterburner units; 10,501 MHz effective in P2), clocks locked 210-2100 MHz, each setting checked bit-exact against a stock reference. EK water block on a large custom loop, GPU at 44-48 °C during these runs; desktop off. Absolute rates are NOT portable to a stock card; compare within this rig."
+      },
+      "engine": {
+        "name": "llama.cpp (unsloth fork)",
+        "version": "b12858-mix-86f7dbf",
+        "lineage": "fork",
+        "note": "llama-server, chat requests. Prompt: a wikitext document plus a coding-explanation question."
+      },
+      "quant": {
+        "format": "unsloth UD-Q4_K_XL GGUF (Inkling-2-Mini-UD-Q4_K_XL.gguf)",
+        "key": "q4_k_xl",
+        "bpw": 5.406,
+        "sizeGB": 17.63,
+        "readPerToken": {
+          "bytes": 4124500736,
+          "source": "GGUF header of unsloth/Inkling-2-Mini-GGUF Inkling-2-Mini-UD-Q4_K_XL.gguf at 8078d149286e, the file these runs used (sha256 e64276656f07...3cd3): every tensor of the decode pass in full, the routed experts at 8/128, the tensors of layers 6-17 three times for the loop; the input embedding left out"
+        }
+      },
+      "spec": {
+        "method": "dspark",
+        "draftN": 3,
+        "drafter": "unsloth dspark-Inkling-2-Mini-Q8_0.gguf (the current upload as of 2026-12-01)",
+        "note": "Acceptance as llama-server reports it. Five draft tokens were slower than three at every depth and sampling setting tested."
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 87.5,
+          "confidence": "m",
+          "acceptance": 0.38,
+          "reps": 3,
+          "note": "Median of 3 chat requests of 512 tokens through llama-server; temperature 1.0, top-p 1.0, with the server defaults top-k 40 and min-p 0.05. The report gives the depth as ~0."
+        },
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 81.8,
+          "confidence": "m",
+          "spec": "off",
+          "reps": 3,
+          "note": "No drafter, same requests; temperature 1.0, top-p 1.0, with the server defaults top-k 40 and min-p 0.05."
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 72,
+          "confidence": "m",
+          "acceptance": 0.29,
+          "reps": 3,
+          "note": "Median of 3 chat requests of 512 tokens through llama-server; temperature 1.0, top-p 1.0, with the server defaults top-k 40 and min-p 0.05."
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 72.2,
+          "confidence": "m",
+          "spec": "off",
+          "reps": 3,
+          "note": "No drafter, same requests; temperature 1.0, top-p 1.0, with the server defaults top-k 40 and min-p 0.05."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 63.6,
+          "confidence": "m",
+          "acceptance": 0.38,
+          "reps": 3,
+          "note": "Median of 3 chat requests of 512 tokens through llama-server; temperature 1.0, top-p 1.0, with the server defaults top-k 40 and min-p 0.05."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 54.4,
+          "confidence": "m",
+          "spec": "off",
+          "reps": 3,
+          "note": "No drafter, same requests; temperature 1.0, top-p 1.0, with the server defaults top-k 40 and min-p 0.05."
+        }
+      ],
+      "hazards": [
+        "Truncation (top-k, min-p) usually raises draft acceptance, so these speedups may be optimistic for untruncated sampling, which is Inkling's own default."
+      ],
+      "note": "HumanEval+ through this server with DSpark 3 at temperature 1.0 and no truncation: 98.2% HumanEval, 93.3% HumanEval+, 2 answers hit the 16k-token limit; EvalPlus 0.3.1, reasoning effort 0.9, 4 concurrent requests, one sample per problem (about ±3 points of noise)."
+    },
+    {
+      "id": "l_3090u_ink2mini_exl3_sc510",
+      "label": "Inkling 2 Mini · EXL3 sc_5.10bpw · ExLlamaV3 1.6.8 · unlocked and tuned card",
+      "model": "inkling2_mini",
+      "status": "measured",
+      "provenance": {
+        "kind": "first-party",
+        "attestation": "witnessed",
+        "source": "The maintainer's report \"RTX 3090 unlock, tuning and Inkling 2 Mini engine results\" (2026-12-01, rev 17), supplied by the maintainer",
+        "digest": "sha256:b1ed26a37ec2a814634149443f89bf3b05e893cec384e989a8a13245ad4c7d8d",
+        "note": "llama.cpp figures are llama-bench (raw forward passes, no sampling); ExLlamaV3 figures are its eval/perf.py (raw forward passes, argmax); speculative-decoding figures go through each engine's server. Compare within an engine and method, not across them. The report writes 32k and 131k; the depths here read them as 32,768 and 131,072. The digest is of the report's rev-17 text as its document service returns it."
+      },
+      "observed": "2026-12-01",
+      "recorded": "2026-12-01",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_3090",
+            "count": 1
+          }
+        ],
+        "host": {
+          "name": "RTX 3090 host",
+          "ramGB": 32,
+          "note": "4 x 8 GiB DDR4-2666, dual channel (registry, as recorded in October; the report does not restate it)"
+        },
+        "note": "Unlocked with zagitta/gpu-unlock v2.0.0 (commit 7eb51bc), a kernel module that removes the GeForce half-rate limit on FP16, BF16 and TF32 tensor math with FP32 accumulation; INT8 (llama.cpp's MMQ path) was never limited. Tuned in LACT: 400 W (the Founders Edition firmware maximum), core offset +180 MHz, VRAM offset +2000 (Afterburner units; 10,501 MHz effective in P2), clocks locked 210-2100 MHz, each setting checked bit-exact against a stock reference. EK water block on a large custom loop, GPU at 44-48 °C during these runs; desktop off. Absolute rates are NOT portable to a stock card; compare within this rig."
+      },
+      "engine": {
+        "name": "ExLlamaV3",
+        "version": "1.6.8",
+        "lineage": "upstream",
+        "note": "Prebuilt v1.6.8 wheel (CUDA 13.2, PyTorch 2.13, sha256 checked) in its own environment; Inkling support landed upstream on Nov 28. Figures from its eval/perf.py."
+      },
+      "quant": {
+        "format": "EXL3 sc_5.10bpw (turboderp), the largest published",
+        "key": "exl3",
+        "bpw": 5.12,
+        "note": "16.2 GiB at 5.12 bits a weight as the report gives it. KL divergence against UD-Q8_K_XL 0.004417 +/- 0.000148, top-1 agreement 97.50%, computed by feeding ExLlamaV3 the exact tokens of the llama.cpp KL base file and scoring with llama.cpp's formula (perplexity 5.441 against the reference's 5.427). A GGUF reference may favour Unsloth's GGUF quants over EXL3."
+      },
+      "kvCache": {
+        "k": "f16",
+        "v": "f16",
+        "note": "Peak memory 22.8 GB with a 160k FP16 cache."
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 97.9,
+          "confidence": "m",
+          "note": "eval/perf.py, no drafter."
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 88.2,
+          "confidence": "m",
+          "note": "eval/perf.py, no drafter."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 68.4,
+          "confidence": "m",
+          "note": "eval/perf.py, no drafter."
+        },
+        {
+          "metric": "prefill",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 4364,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "7.5 s (eval/perf.py)."
+        },
+        {
+          "metric": "prefill",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 3621,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "36 s (eval/perf.py). A 155k prompt was not run: the benchmark needs power-of-two lengths."
+        }
+      ],
+      "note": "About twice the best llama.cpp build's long prefill and 8-18% faster decode without a drafter, at a measurably higher KL. Its FP16 tensor-core kernels gain most from the unlock: its prefill drew about 396 W, against about 275 W for llama.cpp's 155k prefill."
+    },
+    {
+      "id": "l_3090u_ink2mini_exl3_sc510_mtp",
+      "label": "Inkling 2 Mini · EXL3 sc_5.10bpw · ExLlamaV3 1.6.8 · MTP, dynamic draft · greedy",
+      "model": "inkling2_mini",
+      "status": "measured",
+      "provenance": {
+        "kind": "first-party",
+        "attestation": "witnessed",
+        "source": "The maintainer's report \"RTX 3090 unlock, tuning and Inkling 2 Mini engine results\" (2026-12-01, rev 17), supplied by the maintainer",
+        "digest": "sha256:b1ed26a37ec2a814634149443f89bf3b05e893cec384e989a8a13245ad4c7d8d",
+        "note": "llama.cpp figures are llama-bench (raw forward passes, no sampling); ExLlamaV3 figures are its eval/perf.py (raw forward passes, argmax); speculative-decoding figures go through each engine's server. Compare within an engine and method, not across them. The report writes 32k and 131k; the depths here read them as 32,768 and 131,072. The digest is of the report's rev-17 text as its document service returns it."
+      },
+      "observed": "2026-12-01",
+      "recorded": "2026-12-01",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_3090",
+            "count": 1
+          }
+        ],
+        "host": {
+          "name": "RTX 3090 host",
+          "ramGB": 32,
+          "note": "4 x 8 GiB DDR4-2666, dual channel (registry, as recorded in October; the report does not restate it)"
+        },
+        "note": "Unlocked with zagitta/gpu-unlock v2.0.0 (commit 7eb51bc), a kernel module that removes the GeForce half-rate limit on FP16, BF16 and TF32 tensor math with FP32 accumulation; INT8 (llama.cpp's MMQ path) was never limited. Tuned in LACT: 400 W (the Founders Edition firmware maximum), core offset +180 MHz, VRAM offset +2000 (Afterburner units; 10,501 MHz effective in P2), clocks locked 210-2100 MHz, each setting checked bit-exact against a stock reference. EK water block on a large custom loop, GPU at 44-48 °C during these runs; desktop off. Absolute rates are NOT portable to a stock card; compare within this rig."
+      },
+      "engine": {
+        "name": "ExLlamaV3",
+        "version": "1.6.8",
+        "lineage": "upstream",
+        "note": "Its eval/spec_decode.py workloads. Served the same way through tabbyAPI main (220bcaa, Nov 28), which has an Inkling reasoning and tool-call parser: MTP with a dynamic draft, FP16 cache, 64k context, 4 concurrent requests."
+      },
+      "quant": {
+        "format": "EXL3 sc_5.10bpw (turboderp), the largest published",
+        "key": "exl3",
+        "bpw": 5.12
+      },
+      "kvCache": {
+        "k": "f16",
+        "v": "f16"
+      },
+      "spec": {
+        "method": "mtp",
+        "drafter": "the release MTP head, bundled at 4 bits",
+        "note": "Dynamic draft length, the served configuration. Fixed 7-token drafts did about as well on agentic code (2.07x) but slowed creative text, where about 1 drafted token in 7 is accepted against about 4.2 on agentic code."
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 183.5,
+          "confidence": "m",
+          "depthNote": "ExLlamaV3's spec_decode.py \"agentic, code\" workload; the report gives no depth.",
+          "note": "Greedy."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 86.1,
+          "confidence": "m",
+          "spec": "off",
+          "depthNote": "ExLlamaV3's spec_decode.py \"agentic, code\" workload; the report gives no depth.",
+          "note": "No drafter, greedy."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 125.2,
+          "confidence": "m",
+          "depthNote": "ExLlamaV3's spec_decode.py \"agentic, curl\" workload; the report gives no depth.",
+          "note": "Greedy."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 80.4,
+          "confidence": "m",
+          "spec": "off",
+          "depthNote": "ExLlamaV3's spec_decode.py \"agentic, curl\" workload; the report gives no depth.",
+          "note": "No drafter, greedy."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 116,
+          "confidence": "m",
+          "depthNote": "ExLlamaV3's spec_decode.py \"coding\" workload; the report gives no depth.",
+          "note": "Greedy."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 94.2,
+          "confidence": "m",
+          "spec": "off",
+          "depthNote": "ExLlamaV3's spec_decode.py \"coding\" workload; the report gives no depth.",
+          "note": "No drafter, greedy."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 81,
+          "confidence": "m",
+          "depthNote": "ExLlamaV3's spec_decode.py \"creative\" workload; the report gives no depth.",
+          "note": "Greedy."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 92.8,
+          "confidence": "m",
+          "spec": "off",
+          "depthNote": "ExLlamaV3's spec_decode.py \"creative\" workload; the report gives no depth.",
+          "note": "No drafter, greedy."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 79.9,
+          "confidence": "m",
+          "depthNote": "ExLlamaV3's spec_decode.py \"translation\" workload; the report gives no depth.",
+          "note": "Greedy."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 89.7,
+          "confidence": "m",
+          "spec": "off",
+          "depthNote": "ExLlamaV3's spec_decode.py \"translation\" workload; the report gives no depth.",
+          "note": "No drafter, greedy."
+        }
+      ],
+      "note": "HumanEval+ through tabbyAPI with MTP (dynamic): 97.0% HumanEval and 92.1% HumanEval+ at temperature 1.0 with no truncation (2 answers hit the 16k-token limit); 91.5% and 89.6% greedy (3 hit it). EvalPlus 0.3.1, reasoning effort 0.9, 4 concurrent requests, one sample per problem. The engines tie on code quality within noise; this one generated 27% more tokens a second at temperature 1."
     },
     {
       "id": "l_ada48_flash_llamacpp_q2_0_mtp3",
