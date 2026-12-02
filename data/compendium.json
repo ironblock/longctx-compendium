@@ -3240,9 +3240,11 @@
         "confidence": "i"
       },
       "memoryBandwidthGBs": 936,
+      "tdpW": 350,
       "sources": [
         "AI Inference Hardware Street-Price Spot-Check (research report, Aug 2026) -- corrected mid-session against resaleprices.com/bestvaluegpu.com after a contamination check",
-        "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.1.pdf"
+        "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.1.pdf",
+        "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.pdf -- Table 9 (p.44), TITAN RTX then RTX 3090 Founders Edition: \"Total Graphics Power (TGP) 280 Watts 350 Watts\""
       ],
       "arch": "ampere",
       "compute": {
@@ -3309,7 +3311,8 @@
         "https://en.wikipedia.org/wiki/Template:Nvidia_Tesla",
         "AI Inference Hardware Street-Price Spot-Check (research report, Aug 2026)",
         "https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf",
-        "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-nvidia-us-2188504-web.pdf"
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-nvidia-us-2188504-web.pdf",
+        "https://www.nvidia.com/en-us/data-center/a100/ -- PCIe then SXM: \"Max Thermal Design Power (TDP) 300W 400W\""
       ],
       "note": "The Tesla table collapses the 40 GB and 80 GB PCIe cards into one row; its 250 W describes the 40 GB card (a100_40_pcie) and its May 2020 date is the A100 launch, not either PCIe card's, so both are left unset here. Bandwidth is NVIDIA's A100 datasheet figure for the 80 GB PCIe card (1,935 GB/s). The compute figures are shared (same GA100 die and clocks), so they are taken.",
       "arch": "ampere",
@@ -3331,6 +3334,7 @@
         }
       },
       "memoryBandwidthGBs": 1935,
+      "tdpW": 300,
       "peerLink": {
         "maxCards": 2,
         "fabric": "NVLink 3 bridge (three bridges per pair)",
@@ -3986,6 +3990,7 @@
       "vendor": "NVIDIA",
       "memoryGB": 24,
       "memoryBandwidthGBs": 1008,
+      "tdpW": 450,
       "pricing": {
         "street": {
           "usd": 1240,
@@ -3997,7 +4002,8 @@
       "sources": [
         "AI Inference Hardware Street-Price Spot-Check (research report, Aug 2026) -- corrected mid-session against bestvaluegpu.com after a contamination check",
         "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3090-ti-out-now/",
-        "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3090-ti-out-now/"
+        "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3090-ti-out-now/",
+        "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/ -- Founders Edition thermal and power specs, 3090 Ti then 3090: \"Graphics Card Power (W) 450 350\""
       ],
       "note": "fp16:sparse=320 is NVIDIA's own headline \"320 Tensor-TFLOPs\" figure from the launch announcement -- peak FP16 tensor throughput WITH 2:4 structured sparsity (FP16-accumulate basis). NVIDIA does not separately publish the dense FP16 rate for this specific SKU, unlike sibling GA102 parts (3090, A6000) whose full per-format dense/sparse tables are in the architecture whitepaper -- the 3090 Ti launched later and never got the same treatment. Third-party derivations exist (WareDB, back-calculated from GA102 whitepaper formulas) but are explicitly unofficial and not used here.",
       "arch": "ampere",
@@ -4035,6 +4041,7 @@
       "vendor": "NVIDIA",
       "memoryGB": 24,
       "memoryBandwidthGBs": 1008,
+      "tdpW": 450,
       "pricing": {
         "street": {
           "usd": 3100,
@@ -4045,7 +4052,8 @@
       },
       "sources": [
         "AI Inference Hardware Street-Price Spot-Check (research report, Aug 2026)",
-        "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf"
+        "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+        "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/ -- \"Total Graphics Power (W) 450\""
       ],
       "arch": "ada",
       "compute": {
@@ -4206,6 +4214,7 @@
       "vendor": "NVIDIA",
       "memoryGB": 48,
       "memoryBandwidthGBs": 864,
+      "tdpW": 350,
       "pricing": {
         "street": {
           "usd": 8500,
@@ -4215,7 +4224,8 @@
       },
       "sources": [
         "AI Inference Hardware Street-Price Spot-Check (research report, Aug 2026)",
-        "https://www.nvidia.com/en-us/data-center/l40s/"
+        "https://www.nvidia.com/en-us/data-center/l40s/",
+        "https://www.nvidia.com/en-us/data-center/l40s/ -- \"Max Power Consumption 350W\""
       ],
       "note": "PCIe-only, no NVLink. FP8 support. NVIDIA's official datasheet lists INT4 (733 / 1,466 sparse TOPS) as identical to the FP8/INT8 row -- architecturally implausible (INT4 is normally ~2x INT8 on Ada, e.g. RTX 4090: INT8 660.6 vs INT4 1321.2) and very likely an uncorrected duplication on NVIDIA's page, but genuinely what it currently states -- kept as published rather than guessed at.",
       "arch": "ada",
@@ -4560,6 +4570,7 @@
       "vendor": "AMD",
       "memoryGB": 48,
       "memoryBandwidthGBs": 864,
+      "tdpW": 295,
       "pricing": {
         "msrp": {
           "usd": 3999,
@@ -4578,7 +4589,8 @@
         "https://gpuopen.com/learn/wmma_on_rdna3/",
         "https://www.amd.com/en/products/graphics/workstations/radeon-pro/w7900-dual-slot.html",
         "https://gpudojo.com/radeon-pro-w7900 (asking prices, 2026-10-15)",
-        "https://pcpartpicker.com/products/video-card/#T=10,13,15,11,12&P=25769803776,103079215104 (first 100 of 260 results, 24-96 GB filter), clipped by the maintainer 2026-10-15 -- new retail prices"
+        "https://pcpartpicker.com/products/video-card/#T=10,13,15,11,12&P=25769803776,103079215104 (first 100 of 260 results, 24-96 GB filter), clipped by the maintainer 2026-10-15 -- new retail prices",
+        "https://www.amd.com/en/products/graphics/workstations/radeon-pro/w7900.html -- \"Total Board Power (TBP) 295W\""
       ],
       "note": "ROCm on Linux. AMD claims ~38% better AI-perf/$ than RTX 6000 Ada.",
       "arch": "rdna3",
@@ -4617,6 +4629,7 @@
       "vendor": "AMD",
       "memoryGB": 24,
       "memoryBandwidthGBs": 960,
+      "tdpW": 355,
       "pricing": {
         "street": {
           "usd": 1200,
@@ -4628,7 +4641,8 @@
       "sources": [
         "AI Inference Hardware Street-Price Spot-Check (research report, Aug 2026)",
         "https://gpuopen.com/learn/wmma_on_rdna3/",
-        "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html"
+        "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html",
+        "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html -- \"Typical Board Power (Desktop) 355 W\""
       ],
       "note": "RDNA3 (gfx1100), official ROCm support. Edges the RTX 3090 on bandwidth.",
       "arch": "rdna3",
@@ -5652,6 +5666,7 @@
       "vendor": "NVIDIA",
       "memoryGB": 288,
       "memoryBandwidthGBs": 8000,
+      "tdpW": 1100,
       "pricing": {
         "street": {
           "usd": 53000,
@@ -5664,7 +5679,8 @@
         "AI Inference Hardware Street-Price Spot-Check (research report, Aug 2026)",
         "https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/",
         "https://www.nvidia.com/en-us/data-center/gb300-nvl72/",
-        "NVIDIA Blackwell Ultra Datasheet (official, GB300 1,400W variant; HGX B300 runs ~10% lower on most rows)"
+        "NVIDIA Blackwell Ultra Datasheet (official, GB300 1,400W variant; HGX B300 runs ~10% lower on most rows)",
+        "https://dam-cdn.nvd.orangelogic.com/AssetLink/1k0p832eq8r5ca0u5383ie5o4tp3bst1.pdf -- Blackwell Ultra datasheet, \"Individual Blackwell Ultra GPU Specifications\": \"Max Thermal Design Power (TDP) Configurable up to 1,400 W [GB300 NVL72] Configurable up to 1,100 W [HGX B300]\""
       ],
       "note": "Per-GPU figures are the GB300 (1,400W) variant from NVIDIA's official Blackwell Ultra Datasheet, which runs ~10% above the HGX B300 SKU on most rows -- fp32/int8:sparse were previously approximated by dividing NVIDIA's published 72-GPU rack totals by 72 (int8:sparse landed within 1% of the real figure this way; fp32 landed within 4%), now replaced with the direct per-GPU spec. Genuinely notable: NVIDIA cut INT8 tensor throughput ~96% vs B200 (165 vs 4,500 TOPS) and FP64 similarly, reallocating die budget almost entirely to NVFP4 -- a deliberate product-strategy choice, not a documentation gap. No dense (non-sparse) BF16/FP16/INT8 breakout is published elsewhere on this page's other B300 citations, only combined sparse rack figures -- this datasheet is the first source with real dense numbers for those three. INT8: the CUDA guide still lists it for compute capability 10.3, but the tcgen05 INT8 instruction is not available on sm_103a and NVIDIA rates HGX B300 at 3 POPS INT8 against 72 for HGX B200. Whether what remains is a de-rated native path or emulation, NVIDIA does not say, so it is marked unknown here.",
       "arch": "blackwell_dc",
@@ -6274,6 +6290,228 @@
         "gen": 3,
         "lanes": 16,
         "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf -- \"Interconnect Bandwidth 32 GB/sec | System Interface x16 PCIe Gen3 | Form Factor Low-Profile PCIe | Thermal Solution Passive\""
+      }
+    },
+    {
+      "id": "rtx_pro_4000_sff",
+      "label": "RTX PRO 4000 Blackwell SFF 24GB",
+      "vendor": "NVIDIA",
+      "arch": "blackwell",
+      "released": "2025",
+      "memoryGB": 24,
+      "memoryBandwidthGBs": 432,
+      "tdpW": 70,
+      "sources": [
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/workstation-datasheet-blackwell-rtx-pro-4000-sff-nvidia-us-4016700.pdf -- \"24 GB GDDR7 with ECC\"; \"Memory Interface 192 bit\"; \"432 GB/s\"; \"770 AI TOPS\"; \"Single-Precision Performance 24 TFLOPS\"; \"Total board power: 70 W\"; \"PCIe 5.0 x8\" (\"Uses full-length PCIe interface\"); \"2.7” x 6.6” L, dual slot, half height\"; \"Thermal Solution Active\"",
+        "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/ -- AI TOPS footnote: \"Theoretical FP4 TOPS using sparsity.\"",
+        "https://blogs.nvidia.com/blog/blackwell-ai-acceleration-workstation-rtx-pro/ -- announced August 11, 2025, \"coming later this year\"",
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.1.pdf -- RTX PRO 6000 per-precision table, whose ratios the derived figures use"
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/workstation-datasheet-blackwell-rtx-pro-4000-sff-nvidia-us-4016700.pdf",
+        "values": {
+          "fp32": 24,
+          "fp4:sparse": 770,
+          "fp4": 385,
+          "fp8": 192.5,
+          "int8": 192.5,
+          "fp16": 96.25,
+          "bf16": 96.25,
+          "tf32": 48.1
+        },
+        "note": "Only two figures are NVIDIA's: 770 AI TOPS (\"Theoretical FP4 TOPS using sparsity\", product page) and 24 TFLOPS FP32. The rest are derived as for the RTX PRO 5000: dense FP4 is half the sparse figure, and the other precisions follow the RTX PRO 6000 whitepaper's per-SM ratios to FP4 (FP8 and INT8 half, FP16/BF16 a quarter, TF32 an eighth), assuming full-rate FP32 accumulate as on the PRO 6000. The datasheet attaches its footnote markers to the wrong rows; the product page's footnote is used.",
+        "unofficial": [
+          "fp4",
+          "fp8",
+          "int8",
+          "fp16",
+          "bf16",
+          "tf32"
+        ]
+      },
+      "note": "A half-height, 70 W card: slot power only. NVIDIA publishes no price for RTX PRO cards and no street price is recorded yet. The announcement (August 2025) said \"coming later this year\"; no ship date was found.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/workstation-datasheet-blackwell-rtx-pro-4000-sff-nvidia-us-4016700.pdf -- \"PCIe 5.0 x8\"",
+        "note": "The datasheet lists only PCIe."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "active",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/workstation-datasheet-blackwell-rtx-pro-4000-sff-nvidia-us-4016700.pdf -- \"2.7” x 6.6” L, dual slot, half height\"; \"Thermal Solution Active\""
+      },
+      "hostLink": {
+        "gen": 5,
+        "lanes": 8,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/workstation-datasheet-blackwell-rtx-pro-4000-sff-nvidia-us-4016700.pdf -- \"PCIe 5.0 x8\", footnote \"Uses full-length PCIe interface\""
+      }
+    },
+    {
+      "id": "rtx_4000_sff_ada",
+      "label": "RTX 4000 SFF Ada 20GB",
+      "vendor": "NVIDIA",
+      "arch": "ada",
+      "released": "2023-04",
+      "memoryGB": 20,
+      "memoryBandwidthGBs": 280,
+      "tdpW": 70,
+      "pricing": {
+        "msrp": {
+          "usd": 1250,
+          "asOf": "2023-03",
+          "source": "https://nvidianews.nvidia.com/news/nvidia-redefines-workstations-to-power-new-era-of-ai-design-industrial-metaverse",
+          "note": "NVIDIA's launch estimate: \"available from global distribution partners … starting in April at an estimated price of $1,250\" (2023-03-21). No street price recorded yet."
+        }
+      },
+      "sources": [
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-4000-sff-datasheet.pdf -- \"20GB GDDR6\"; \"160-bit\"; \"280 GB/s\"; \"Single-precision performance 19.2 TFLOPS\"; \"Tensor performance 306.8 TFLOPS\" (\"Effective FP8 teraFLOPS (TFLOPS) using the sparsity feature\"); \"Total board power: 70 W\"; \"PCIe 4.0 x 16\"; \"2.7” H x 6.6” L, dual slot\"; \"Thermal solution Active\"",
+        "https://www.nvidia.com/en-us/products/workstations/rtx-4000-sff/ -- \"307 AI TOPS\" (\"Theoretical FP8 TOPS using sparsity\")",
+        "https://nvidianews.nvidia.com/news/nvidia-redefines-workstations-to-power-new-era-of-ai-design-industrial-metaverse -- 2023-03-21: \"starting in April at an estimated price of $1,250\""
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-4000-sff-datasheet.pdf",
+        "values": {
+          "fp32": 19.2,
+          "fp8:sparse": 306.8,
+          "fp8": 153.4,
+          "int8": 153.4,
+          "fp16": 76.7,
+          "bf16": 76.7
+        },
+        "note": "NVIDIA rates FP32 (19.2 TFLOPS) and sparse FP8 (306.8). The dense figures are derived from the sparse one with the Ada ratios the L4 entry records from NVIDIA's Ada whitepaper (dense half of sparse; INT8 equal to FP8; FP16/BF16 half of FP8). As a workstation card it has no GeForce limit on FP32 accumulate.",
+        "unofficial": [
+          "fp8",
+          "int8",
+          "fp16",
+          "bf16"
+        ]
+      },
+      "note": "A 70 W, slot-powered Ada card with 20 GB.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-4000-sff-datasheet.pdf -- \"PCIe 4.0 x 16\"",
+        "note": "The datasheet lists only PCIe."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "active",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-4000-sff-datasheet.pdf -- \"2.7” H x 6.6” L, dual slot\"; \"Thermal solution Active\""
+      },
+      "hostLink": {
+        "gen": 4,
+        "lanes": 16,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-4000-sff-datasheet.pdf -- \"PCIe 4.0 x 16\""
+      }
+    },
+    {
+      "id": "rtx_a2000_12",
+      "label": "RTX A2000 12GB",
+      "vendor": "NVIDIA",
+      "arch": "ampere",
+      "released": "2021-11",
+      "memoryGB": 12,
+      "memoryBandwidthGBs": 288,
+      "tdpW": 70,
+      "sources": [
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a2000-12gb-datasheet.pdf -- \"NVIDIA RTX A2000 12GB 12GB GDDR6\"; \"192-bit\"; \"288 GB/s\"; \"Single-precision performance 8.0 TFLOPS\"; \"Tensor performance 63.9 TFLOPS\" (\"Effective teraFLOPS (TFLOPS) using the new sparsity feature\"); \"Total board power: 70 W\"; \"PCIe 4.0 x16\"; \"2.7” H x 6.6” L, dual slot\"; \"Thermal solution Active\"",
+        "https://www.nvidia.com/en-us/products/workstations/rtx-a2000/ -- \"Low-Profile, Dual-Slot\"",
+        "https://wccftech.com/nvidia-launches-rtx-a4500-20-gb-a2000-12-gb-workstation-ampere-graphics-cards/ -- third party, 2021-11-23: \"NVIDIA has launched … the RTX A2000 12 GB\" (NVIDIA's own blog covers only the 6 GB model)"
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a2000-12gb-datasheet.pdf",
+        "values": {
+          "fp32": 8,
+          "fp16:sparse": 63.9,
+          "fp16": 31.95,
+          "bf16": 31.95,
+          "int8": 63.9
+        },
+        "note": "NVIDIA rates FP32 (8.0 TFLOPS) and \"Tensor performance 63.9 TFLOPS\" with sparsity, precision unstated. Read here as FP16: the RTX A6000 datasheet's \"Tensor performance\" equals the FP16 sparse rate in NVIDIA's GA102 whitepaper, and 63.9 is what 26 Ampere SMs at the 8.0 TFLOPS clock give at that rate (this page's arithmetic). Dense FP16/BF16 are half of it and INT8 twice dense FP16; all derived.",
+        "unofficial": [
+          "fp16:sparse",
+          "fp16",
+          "bf16",
+          "int8"
+        ]
+      },
+      "note": "A 70 W, slot-powered, low-profile Ampere card; also sold as a 6 GB model, which this is not. No price recorded yet.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a2000-12gb-datasheet.pdf -- \"PCIe 4.0 x16\"",
+        "note": "The datasheet lists only PCIe."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "active",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a2000-12gb-datasheet.pdf -- \"2.7” H x 6.6” L, dual slot\"; \"Thermal solution Active\""
+      },
+      "hostLink": {
+        "gen": 4,
+        "lanes": 16,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a2000-12gb-datasheet.pdf -- \"PCIe 4.0 x16\""
+      }
+    },
+    {
+      "id": "arc_pro_b50",
+      "label": "Arc Pro B50 16GB",
+      "vendor": "Intel",
+      "arch": "xe2",
+      "released": "2025-09",
+      "memoryGB": 16,
+      "memoryBandwidthGBs": 224,
+      "tdpW": 70,
+      "pricing": {
+        "msrp": {
+          "usd": 299,
+          "asOf": "2025-05",
+          "source": "https://download.intel.com/newsroom/2025/client-computing/Intel-Arc-Pro-B-Series-Press-Deck.pdf",
+          "note": "Intel's press deck: \"B50 $299 USD SEP\" (\"Intel pricing based on USD SEP as of 13 May 2025\"). At launch KitGuru reported a suggested retail price of $349 (2025-09-04, third party). No street price recorded yet."
+        }
+      },
+      "sources": [
+        "https://download.intel.com/newsroom/2025/client-computing/Intel-Arc-Pro-B50-Data-Sheet.pdf -- \"16GB of GDDR6\"; \"Interface 128-bit\"; \"224 GB/s\"; \"70W Total Board Power\"; \"Gen 5.0 x16 (x8 Electrical), with 4.0 Backwards Compatibility\"; \"Dual Slot, Low Profile. (Half Height, Half Length.)\"; \"GPU Peak TOPS (Int8) 170 TOPS\" (footnote \"INT8 datatype and dense models\"); \"Up to 10.65 TFLOPS (Single Precision)\"",
+        "https://www.intel.com/content/www/us/en/products/sku/242615/intel-arc-pro-b50-graphics/specifications.html -- \"Launch Date: Q3'25\"; \"TBP: 70 W\" (read through a summarizer: the page refused a direct fetch)",
+        "https://cdrdv2-public.intel.com/824434/2024_Intel_Tech%20Tour%20TW_Xe2%20and%20Lunar%20Lakes%20GPU.pdf -- p.9: XMX FP16/BF16 2,048 and INT8 4,096 ops per clock per Xe-core",
+        "https://www.igorslab.de/arc-pro-b50-im-test-und-im-grossen-workstation-duell-der-einsteiger-karten-und-400-euro-schlaegt-man-die-amd-radeon-pro-w7500-und-nvidia-rtx-a1000/4/ -- third party: a radial blower fan"
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://download.intel.com/newsroom/2025/client-computing/Intel-Arc-Pro-B50-Data-Sheet.pdf",
+        "values": {
+          "fp32": 10.65,
+          "int8": 170,
+          "fp16": 85,
+          "bf16": 85
+        },
+        "note": "INT8 is Intel's rated dense XMX figure. FP16 and BF16 are derived as for the Arc Pro B60: half the rated INT8, per Intel's Xe2 ops-per-clock table.",
+        "unofficial": [
+          "fp16",
+          "bf16"
+        ]
+      },
+      "note": "A 70 W, low-profile, slot-powered Battlemage card with 16 GB, on PCIe 5.0 x8 electrical. Released is Intel's Q3 2025 launch; KitGuru reported the launch on 2025-09-04.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://download.intel.com/newsroom/2025/client-computing/Intel-Arc-Pro-B50-Data-Sheet.pdf -- \"Gen 5.0 x16 (x8 Electrical)\"",
+        "note": "Intel lists only PCIe."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "active",
+        "source": "https://download.intel.com/newsroom/2025/client-computing/Intel-Arc-Pro-B50-Data-Sheet.pdf -- \"Dual Slot, Low Profile. (Half Height, Half Length.)\"",
+        "note": "Intel does not state the cooling; Igor's Lab shows a radial blower."
+      },
+      "hostLink": {
+        "gen": 5,
+        "lanes": 8,
+        "source": "https://download.intel.com/newsroom/2025/client-computing/Intel-Arc-Pro-B50-Data-Sheet.pdf -- \"Gen 5.0 x16 (x8 Electrical), with 4.0 Backwards Compatibility\""
       }
     }
   ],
