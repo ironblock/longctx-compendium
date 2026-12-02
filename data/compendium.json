@@ -20,8 +20,8 @@
     {
       "id": "pascal",
       "vendor": "NVIDIA",
-      "label": "Pascal / GP100 (compute capability 6.0)",
-      "matrixUnits": "None. Tensor Cores arrived with Volta. GP100 runs FP16 as paired operations on its CUDA cores, at twice its FP32 rate, and has no DP4A (that needs compute capability 6.1, which GP102 and GP104 have).",
+      "label": "Pascal / GP100 and GP102 (compute capability 6.0 and 6.1)",
+      "matrixUnits": "None. Tensor Cores arrived with Volta. GP100 (6.0) runs FP16 as paired operations on its CUDA cores at twice its FP32 rate, and has no DP4A. GP102 (6.1, the Tesla P40) has DP4A, a four-way INT8 dot product on the CUDA cores, but runs FP16 far slower than FP32.",
       "formats": {
         "tf32": "absent",
         "bf16": "absent",
@@ -66,7 +66,7 @@
           ]
         }
       ],
-      "note": "Covers GP100, the Tesla P100 (SXM2 and PCIe). With no matrix units and no DP4A, its fastest path for any weight format is packed FP16 on the CUDA cores, which bounds prefill here. CUDA 13.0 removed \"offline compilation and library support\" for Maxwell, Pascal and Volta (CUDA 13.0 release notes, 2.6.2; see the Volta entry), so it needs a CUDA 12.x stack. Upstream vLLM needs compute capability 7.5 and the SM70 forks need 7.0, so neither runs on it."
+      "note": "Covers GP100 (Tesla P100, SXM2 and PCIe) and GP102 (Tesla P40). Neither has matrix units, so every card here is bounded by its fastest shader rate: packed FP16 on GP100, DP4A INT8 on GP102, recorded per card as a vector rate. CUDA 13.0 removed \"offline compilation and library support\" for Maxwell, Pascal and Volta (CUDA 13.0 release notes, 2.6.2; see the Volta entry), so it needs a CUDA 12.x stack. Upstream vLLM needs compute capability 7.5 and the SM70 forks need 7.0, so neither runs on it."
     },
     {
       "id": "volta",
