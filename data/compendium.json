@@ -4089,6 +4089,7 @@
       "vendor": "NVIDIA",
       "memoryGB": 48,
       "memoryBandwidthGBs": 768,
+      "tdpW": 300,
       "pricing": {
         "msrp": {
           "usd": 4650,
@@ -4150,6 +4151,7 @@
       "vendor": "NVIDIA",
       "memoryGB": 48,
       "memoryBandwidthGBs": 960,
+      "tdpW": 300,
       "pricing": {
         "street": {
           "usd": 7600,
@@ -5479,6 +5481,7 @@
       "vendor": "NVIDIA",
       "memoryGB": 141,
       "memoryBandwidthGBs": 4800,
+      "tdpW": 700,
       "pricing": {
         "street": {
           "usd": 30000,
@@ -5933,6 +5936,7 @@
       "released": "2021-05",
       "memoryGB": 64,
       "memoryBandwidthGBs": 1769,
+      "tdpW": 300,
       "process": "TSMC N7",
       "pricing": {
         "street": {
@@ -5974,7 +5978,7 @@
           "int4"
         ]
       },
-      "note": "A GA100 mining card that becomes a 64 GB inference card through a community unlock (cmpunlocker). The unlock patches the NVIDIA open kernel modules to address the HBM2e already on the card, 4 stacks of 16 GB on a 4096-bit bus, and to lift the compute throttle that left stock cards at 1/32 issue rate. Caveats: only the 8 GB card (PCI 10de:20c2) unlocks to 64 GB; the 10 GB card (10de:2082) reaches 40 GB, and nvidia-smi does not tell them apart. CUDA allocates about 63.4 GiB. Bandwidth depends on the card's VBIOS: 1,769 GB/s is the 300 W image (HBM at 1,728 MHz); the stock 250 W image runs 1,458 MHz for 1,493 GB/s. Both ship under the same ID, and the ceiling takes the faster. The patched driver pins exact versions (610.43.02/.03, 610.57.04, 615.71.09, 615.78.08 as of 2026-10-07), needs Secure Boot off and a cold power cycle, and is Linux-only. ECC is fused off; cmpunlocker reports it enabled since 2026-10-04, but nobody has shown it correcting errors, and one card needed a single-bit HBM page blacklisted by hand. The host link is PCIe Gen1 x4 stock. Gen2 comes from software, x16 from hand-soldering 24 missing capacitors, and Gen3 is unsolved. There is no NVLink. Memory and SM overclocks can corrupt data silently. Passively cooled, on a single EPS 8-pin.",
+      "note": "A GA100 mining card that becomes a 64 GB inference card through a community unlock (cmpunlocker). The unlock patches the NVIDIA open kernel modules to address the HBM2e already on the card, 4 stacks of 16 GB on a 4096-bit bus, and to lift the compute throttle that left stock cards at 1/32 issue rate. Caveats: only the 8 GB card (PCI 10de:20c2) unlocks to 64 GB; the 10 GB card (10de:2082) reaches 40 GB, and nvidia-smi does not tell them apart. CUDA allocates about 63.4 GiB. Bandwidth depends on the card's VBIOS: 1,769 GB/s is the 300 W image (HBM at 1,728 MHz); the stock 250 W image runs 1,458 MHz for 1,493 GB/s. Both ship under the same ID, and the ceiling takes the faster. The patched driver pins exact versions (610.43.02/.03, 610.57.04, 615.71.09, 615.78.08 as of 2026-10-07), needs Secure Boot off and a cold power cycle, and is Linux-only. ECC is fused off; cmpunlocker reports it enabled since 2026-10-04, but nobody has shown it correcting errors, and one card needed a single-bit HBM page blacklisted by hand. The host link is PCIe Gen1 x4 stock. Gen2 comes from software, x16 from hand-soldering 24 missing capacitors, and Gen3 is unsolved. There is no NVLink. Memory and SM overclocks can corrupt data silently. Passively cooled, on a single EPS 8-pin. TDP here is the 300 W VBIOS's limit, the configuration the figures assume; the stock production image is 250 W.",
       "peerLink": {
         "maxCards": 0,
         "source": "https://github.com/Consensus-Protocol/cmp170hx/blob/d923a25fb2ecb6ee3d62654983f453194b66485f/docs/hardware/nvlink-hardware.md -- \"Bottom line: NVLink on the CMP 170HX does not work, has never worked for anyone, and is disabled by an OTP fuse rather than by software. ... because `FUSE_NVLINK_DIS` at `0x00820684` reads `0x00000007` and no override register exists that could countermand it. ... $ nvidia-smi nvlink -s / Device does not have or support Nvlink.\"",
