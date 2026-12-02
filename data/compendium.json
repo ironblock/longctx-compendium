@@ -1980,7 +1980,7 @@
       "sources": [
         "https://www.pny.com/File%20Library/Company/Support/Product%20Brochures/NVIDIA%20RTX/English/nvidia-rtx-pro-5000-blackwell.pdf -- \"AI TOPS 2,064 AI TOPS\" (footnote: \"Effective FP4 TOPS with sparsity\"); \"Single-Precision Performance 65 TFLOPS\"; \"48 GB GDDR7 with ECC | 72 GB GDDR7 with ECC | Memory Interface 384-bit | Memory Bandwidth 1,344 GB/s\"; total board power 300 W",
         "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-5000/ -- \"AI TOPS 2064 ... Memory Bandwidth 1,344 GB/sec ... Max Power Consumption 300 W\"",
-        "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.1.pdf -- RTX PRO 6000 per-precision table, whose ratios the derived figures use; the PRO 5000 is listed as a GB202 part",
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1_1.pdf -- RTX PRO 6000 per-precision table, whose ratios the derived figures use; the PRO 5000 is listed as a GB202 part",
         "https://gpuprix.com/us/gpus/rtx-pro-5000-blackwell (street price, 2026-10-14)"
       ],
       "compute": {
@@ -2049,7 +2049,7 @@
       "sources": [
         "https://www.pny.com/File%20Library/Company/Support/Product%20Brochures/NVIDIA%20RTX/English/nvidia-rtx-pro-5000-blackwell.pdf -- \"AI TOPS 2,064 AI TOPS\" (footnote: \"Effective FP4 TOPS with sparsity\"); \"Single-Precision Performance 65 TFLOPS\"; \"48 GB GDDR7 with ECC | 72 GB GDDR7 with ECC | Memory Interface 384-bit | Memory Bandwidth 1,344 GB/s\"; total board power 300 W",
         "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-5000/ -- \"AI TOPS 2064 ... Memory Bandwidth 1,344 GB/sec ... Max Power Consumption 300 W\"",
-        "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.1.pdf -- RTX PRO 6000 per-precision table, whose ratios the derived figures use; the PRO 5000 is listed as a GB202 part",
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1_1.pdf -- RTX PRO 6000 per-precision table, whose ratios the derived figures use; the PRO 5000 is listed as a GB202 part",
         "https://blogs.nvidia.com/blog/rtx-pro-5000-72gb-blackwell-gpu/ -- \"72GB of ultrafast GDDR7 memory — a 50% increase over the 48GB model\"",
         "https://gpuprix.com/us/gpus/rtx-pro-5000-blackwell-72gb (street price)"
       ],
@@ -6305,7 +6305,7 @@
         "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/workstation-datasheet-blackwell-rtx-pro-4000-sff-nvidia-us-4016700.pdf -- \"24 GB GDDR7 with ECC\"; \"Memory Interface 192 bit\"; \"432 GB/s\"; \"770 AI TOPS\"; \"Single-Precision Performance 24 TFLOPS\"; \"Total board power: 70 W\"; \"PCIe 5.0 x8\" (\"Uses full-length PCIe interface\"); \"2.7” x 6.6” L, dual slot, half height\"; \"Thermal Solution Active\"",
         "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/ -- AI TOPS footnote: \"Theoretical FP4 TOPS using sparsity.\"",
         "https://blogs.nvidia.com/blog/blackwell-ai-acceleration-workstation-rtx-pro/ -- announced August 11, 2025, \"coming later this year\"",
-        "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.1.pdf -- RTX PRO 6000 per-precision table, whose ratios the derived figures use"
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1_1.pdf -- RTX PRO 6000 per-precision table, whose ratios the derived figures use"
       ],
       "compute": {
         "unit": "Tops",
@@ -6512,6 +6512,804 @@
         "gen": 5,
         "lanes": 8,
         "source": "https://download.intel.com/newsroom/2025/client-computing/Intel-Arc-Pro-B50-Data-Sheet.pdf -- \"Gen 5.0 x16 (x8 Electrical), with 4.0 Backwards Compatibility\""
+      }
+    },
+    {
+      "id": "a30",
+      "label": "A30 24GB",
+      "vendor": "NVIDIA",
+      "arch": "ampere",
+      "released": "2021-04",
+      "memoryGB": 24,
+      "memoryBandwidthGBs": 933,
+      "tdpW": 165,
+      "sources": [
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-product-brief.pdf -- \"Memory type HBM2\", \"Memory size 24 GB\", \"Memory bus width 3072 bits\", \"Peak memory bandwidth Up to 933 GB/s\"; \"Total board power 165 W\"; \"PCI Express 4.0 ×16\"; \"Full-height, full-length (FHFL) 10.5\", dual-slot\"; \"Thermal solution Passive\"; \"Total Maximum NVLink Bandwidth 200 GB/s\"",
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-datasheet.pdf -- \"Max thermal design power (TDP) 165W\"; \"Peak FP64 5.2TF\", \"Peak FP32 10.3 TF\", \"TF32 Tensor Core 82 TF | 165 TF*\", \"BFLOAT16 Tensor Core 165 TF | 330 TF*\", \"Peak FP16 Tensor Core 165 TF | 330 TF*\", \"Peak INT8 Tensor Core 330 TOPS | 661 TOPS*\", \"Peak INT4 Tensor Core 661 TOPS | 1321 TOPS*\" (\"* With sparsity\"); \"NVLink Bridge for up to two GPUs\"",
+        "https://nvidianews.nvidia.com/news/nvidia-sets-ai-inference-records-introduces-a30-and-a10-gpus-for-enterprise-servers -- April 21, 2021: \"expected in a wide range of servers starting this summer\""
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-datasheet.pdf",
+        "values": {
+          "fp64": 5.2,
+          "fp32": 10.3,
+          "tf32": 82,
+          "tf32:sparse": 165,
+          "bf16": 165,
+          "bf16:sparse": 330,
+          "fp16": 165,
+          "fp16:sparse": 330,
+          "int8": 330,
+          "int8:sparse": 661,
+          "int4": 661,
+          "int4:sparse": 1321
+        }
+      },
+      "note": "Half an A100 40GB on the same GA100 chip: 24 GB of HBM2 at 933 GB/s on 165 W, the best bandwidth per watt of any PCIe card here short of the HBM3 parts. Passive, so it needs server airflow.",
+      "peerLink": {
+        "maxCards": 2,
+        "fabric": "NVLink 3 bridge",
+        "topology": "Pairs, 200 GB/s (one bridge spanning two PCIe slots)",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-product-brief.pdf -- \"Total NVLink Bridges Supported by NVIDIA A30 1\", \"Total NVLINK Rx and Tx lanes supported 32\", \"50 Gbps\", \"Total Maximum NVLink Bandwidth 200 GB/s\"",
+        "note": "The link count is not stated."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "passive",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-product-brief.pdf -- \"Full-height, full-length (FHFL) 10.5\", dual-slot\"; \"Thermal solution Passive\""
+      },
+      "hostLink": {
+        "gen": 4,
+        "lanes": 16,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-product-brief.pdf -- \"PCI Express 4.0 ×16\""
+      }
+    },
+    {
+      "id": "a10",
+      "label": "A10 24GB",
+      "vendor": "NVIDIA",
+      "arch": "ampere",
+      "released": "2021-04",
+      "memoryGB": 24,
+      "memoryBandwidthGBs": 600,
+      "tdpW": 150,
+      "sources": [
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a10/pdf/A10-Product-Brief.pdf -- \"Memory type GDDR6\", \"Memory size 24 GB\", \"Memory bus width 384 bits\", \"Peak memory bandwidth Up to 600 GB/sec\"; \"Total board power 150 W\"; \"PCI Express 4.0 ×16, x8; PCIe 3.0 x16\"; \"Full-height, full-length (FHFL) 10.5\", single slot\"; \"Thermal solution Passive\"",
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a10/pdf/datasheet-new/nvidia-a10-datasheet.pdf -- \"Max TDP Power 150W\"; \"FP32 31.2 TF\", \"TF32 Tensor Core 62.5 TF | 125 TF*\", \"BFLOAT16 Tensor Core 125 TF | 250 TF*\", \"FP16 Tensor Core 125 TF | 250 TF*\", \"INT8 Tensor Core 250 TOPS | 500 TOPS*\", \"INT4 Tensor Core 500 TOPS | 1000 TOPS*\" (\"*with sparsity\"); \"Interconnect PCIe Gen4: 64 GB/s\"",
+        "https://nvidianews.nvidia.com/news/nvidia-sets-ai-inference-records-introduces-a30-and-a10-gpus-for-enterprise-servers -- April 21, 2021, with the A30"
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a10/pdf/datasheet-new/nvidia-a10-datasheet.pdf",
+        "values": {
+          "fp32": 31.2,
+          "tf32": 62.5,
+          "tf32:sparse": 125,
+          "bf16": 125,
+          "bf16:sparse": 250,
+          "fp16": 125,
+          "fp16:sparse": 250,
+          "int8": 250,
+          "int8:sparse": 500,
+          "int4": 500,
+          "int4:sparse": 1000
+        }
+      },
+      "note": "A single-slot, passive 150 W card on GA102 with 24 GB; widely used in clouds.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a10/pdf/datasheet-new/nvidia-a10-datasheet.pdf -- \"Interconnect PCIe Gen4: 64 GB/s\"",
+        "note": "NVLink appears in neither the datasheet nor the product brief."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 1,
+        "cooling": "passive",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a10/pdf/A10-Product-Brief.pdf -- \"Full-height, full-length (FHFL) 10.5\", single slot\"; \"Thermal solution Passive\""
+      },
+      "hostLink": {
+        "gen": 4,
+        "lanes": 16,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a10/pdf/A10-Product-Brief.pdf -- \"PCI Express 4.0 ×16, x8; PCIe 3.0 x16\""
+      }
+    },
+    {
+      "id": "a40",
+      "label": "A40 48GB",
+      "vendor": "NVIDIA",
+      "arch": "ampere",
+      "released": "2020-10",
+      "memoryGB": 48,
+      "memoryBandwidthGBs": 696,
+      "tdpW": 300,
+      "sources": [
+        "https://images.nvidia.com/content/Solutions/data-center/a40/nvidia-a40-datasheet.pdf -- \"48 GB GDDR6 with ECC\", \"Memory bandwidth 696 GB/s\"; \"Max power consumption 300 W\"; \"4.4\" (H) x 10.5\" (L) dual slot\"; \"Thermal solution Passive\"; \"Peak FP32 TFLOPS (non-Tensor) 37.4\", \"Peak TF32 Tensor TFLOPS 74.8 | 149.6*\", \"Peak FP16 Tensor TFLOPS with FP16 Accumulate 149.7 | 299.4*\", \"Peak BF16 Tensor TFLOPS with FP32 Accumulate 149.7 | 299.4*\", \"Peak INT8 Tensor TOPS 299.3 | 598.6*\", \"Peak INT 4 Tensor TOPS 598.7 | 1,197.4*\" (\"* Structural sparsity enabled\")",
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a40/NVIDIA%20A40%20Product%20Brief.pdf -- \"Memory bus width 384 bits\"; \"PCI Express 4.0 ×16\"; \"Total NVLink bridges supported by NVIDIA A40 1\", \"NVLink links per bridge 4\", \"Total maximum NVLink bandwidth (bi-directional) 112.5 GB/s\"",
+        "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2021 -- Nov 18, 2020: \"Introduced the NVIDIA RTX A6000 and NVIDIA A40 GPUs\" (announced October 2020)"
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://images.nvidia.com/content/Solutions/data-center/a40/nvidia-a40-datasheet.pdf",
+        "values": {
+          "fp32": 37.4,
+          "tf32": 74.8,
+          "tf32:sparse": 149.6,
+          "fp16": 149.7,
+          "fp16:sparse": 299.4,
+          "bf16": 149.7,
+          "bf16:sparse": 299.4,
+          "int8": 299.3,
+          "int8:sparse": 598.6,
+          "int4": 598.7,
+          "int4:sparse": 1197.4
+        }
+      },
+      "note": "The RTX A6000's data-center twin: 48 GB of GDDR6 on GA102, passive. BF16 runs at full rate with FP32 accumulate.",
+      "peerLink": {
+        "maxCards": 2,
+        "fabric": "NVLink 3 bridge (2-way, low profile)",
+        "topology": "Pairs, 112.5 GB/s bidirectional over 4 links",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a40/NVIDIA%20A40%20Product%20Brief.pdf -- \"NVLink links per bridge 4\", \"Total maximum NVLink bandwidth (bi-directional) 112.5 GB/s\""
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "passive",
+        "source": "https://images.nvidia.com/content/Solutions/data-center/a40/nvidia-a40-datasheet.pdf -- \"4.4\" (H) x 10.5\" (L) dual slot\"; \"Thermal solution Passive\""
+      },
+      "hostLink": {
+        "gen": 4,
+        "lanes": 16,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a40/NVIDIA%20A40%20Product%20Brief.pdf -- \"PCI Express 4.0 ×16\""
+      }
+    },
+    {
+      "id": "l40",
+      "label": "L40 48GB",
+      "vendor": "NVIDIA",
+      "arch": "ada",
+      "released": "2022-09",
+      "memoryGB": 48,
+      "memoryBandwidthGBs": 864,
+      "tdpW": 300,
+      "sources": [
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/datasheets/L-40/product-brief-L40.pdf -- \"Memory type GDDR6\", \"Memory size 48 GB\", \"Memory bus width 384 bits\", \"Peak memory bandwidth 864 GB/s\"; \"Total board power 300 W default\"; \"PCI Express Gen4 x16\"",
+        "https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf -- marked \"Preliminary specifications, subject to change\": \"Max Power Consumption 300W\"; \"4.4\" (H) x 10.5\" (L) - dual slot\"; \"Thermal Passive\"; \"NVLink Support No\"; \"FP32 TFLOPS 90.5\", \"TF32 Tensor Core TFLOPS 90.5 | 181**\", \"BFLOAT16 Tensor Core TFLOPS 181.05 | 362.1**\", \"FP16 Tensor Core 181.05 | 362.1**\", \"FP8 Tensor Core 362 | 724**\", \"Peak INT8 Tensor TOPS 362 | 724**\", \"Peak INT4 Tensor TOPS 724 | 1448**\" (\"** With Sparsity.\")",
+        "https://nvidianews.nvidia.com/news/nvidia-announces-ovx-computing-systems-the-graphics-and-simulation-foundation-for-the-metaverse-powered-by-ada-lovelace-gpu -- September 20, 2022: announced with second-generation OVX, \"available … by early 2023\""
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf",
+        "values": {
+          "fp32": 90.5,
+          "tf32": 90.5,
+          "tf32:sparse": 181,
+          "bf16": 181.05,
+          "bf16:sparse": 362.1,
+          "fp16": 181.05,
+          "fp16:sparse": 362.1,
+          "fp8": 362,
+          "fp8:sparse": 724,
+          "int8": 362,
+          "int8:sparse": 724,
+          "int4": 724,
+          "int4:sparse": 1448
+        }
+      },
+      "note": "The L40S's sibling on AD102 with the same 48 GB and 864 GB/s, at 300 W rather than 350 W and with lower tensor rates. The datasheet is marked preliminary; the product brief agrees on memory, power and interface.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf -- \"NVLink Support No\""
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "passive",
+        "source": "https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf -- \"4.4\" (H) x 10.5\" (L) - dual slot\"; \"Thermal Passive\""
+      },
+      "hostLink": {
+        "gen": 4,
+        "lanes": 16,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/datasheets/L-40/product-brief-L40.pdf -- \"PCI Express Gen4 x16\""
+      }
+    },
+    {
+      "id": "p40",
+      "label": "Tesla P40 24GB",
+      "vendor": "NVIDIA",
+      "arch": "pascal",
+      "released": "2016-09",
+      "memoryGB": 24,
+      "memoryBandwidthGBs": 347,
+      "tdpW": 250,
+      "sources": [
+        "https://images.nvidia.com/content/pdf/tesla/Tesla-P40-Product-Brief.pdf -- \"Memory size 24 GB\", \"Memory I/O 384-bit\", \"24 pcs 512M × 16 GDDR5\", \"Up to 347 GB/s\"; \"Total board power 250 W\"; \"PCI Express 3.0 ×16\"; \"4.376 inches × 10.5 inches, dual-slot\"; \"Thermal cooling solution Passive\"; \"Tesla P40 delivers 47 TOPS\" (INT8)",
+        "https://nvidianews.nvidia.com/news/new-nvidia-pascal-gpus-accelerate-deep-learning-inference-6622422 -- September 12, 2016: \"Single Precision FLOPS* … 12\", \"INT8 TOPS* … 47\" (\"* With boost clock on\"); \"346GB/s\"; \"Tesla P4 and P40 are planned to be available in November and October, respectively\"",
+        "https://developer.nvidia.com/blog/mixed-precision-programming-cuda-8/ -- \"DP4A computes the equivalent of a total of eight integer operations … This gives the Tesla P40 (based on GP102) a peak integer throughput of 47 TOP/s\"",
+        "https://developer.nvidia.com/cuda-legacy-gpus -- \"6.1 | Tesla P40\""
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://nvidianews.nvidia.com/news/new-nvidia-pascal-gpus-accelerate-deep-learning-inference-6622422",
+        "values": {
+          "fp32": 12,
+          "int8:vector": 47
+        },
+        "note": "No tensor cores. INT8 is DP4A on the CUDA cores, NVIDIA's 47 TOPS, which bounds prefill here. NVIDIA states no FP16 rate; GP102 runs FP16 far below FP32 (the Pascal entry)."
+      },
+      "note": "The long-standing cheap 24 GB card: GP102 (compute capability 6.1), 347 GB/s, passive. Without tensor cores it suits quantized llama.cpp-style inference; it needs a CUDA 12.x stack (see the Pascal entry). NVIDIA's own figures differ by 1 GB/s (347 in the brief, 346 at launch).",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://images.nvidia.com/content/pdf/tesla/Tesla-P40-Product-Brief.pdf -- \"PCI Express 3.0 ×16\"",
+        "note": "No NVLink in the brief or the datasheets."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "passive",
+        "source": "https://images.nvidia.com/content/pdf/tesla/Tesla-P40-Product-Brief.pdf -- \"4.376 inches × 10.5 inches, dual-slot\"; \"Thermal cooling solution Passive\"",
+        "note": "Passive: it needs server airflow."
+      },
+      "hostLink": {
+        "gen": 3,
+        "lanes": 16,
+        "source": "https://images.nvidia.com/content/pdf/tesla/Tesla-P40-Product-Brief.pdf -- \"PCI Express 3.0 ×16\""
+      }
+    },
+    {
+      "id": "v100s_pcie_32",
+      "label": "Tesla V100S PCIe 32GB",
+      "vendor": "NVIDIA",
+      "arch": "volta",
+      "released": "2019-11",
+      "memoryGB": 32,
+      "memoryBandwidthGBs": 1134,
+      "tdpW": 250,
+      "sources": [
+        "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf -- V100 datasheet (Jan 2020), V100S PCIe column: \"32 GB HBM2\", \"Memory Bandwidth … 1134 GB/sec\"; \"Max Power Comsumption … 250 W\"; \"System Interface … PCIe Gen3\", \"Interconnect Bandwidth … 32 GB/sec\"; \"PCIe Full Height/Length\"; \"Thermal Solution Passive\"; \"Double-Precision Performance … 8.2 TFLOPS\", \"Single-Precision Performance … 16.4 TFLOPS\", \"Tensor Performance … 130 TFLOPS\"",
+        "https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf -- \"Tensor Cores operate on FP16 input data with FP32 accumulation\"",
+        "https://www.tomshardware.com/news/nvidia-tesla-v100s-graphics-card-data-center -- third party, 2019-11-26: \"Memory Bus 4,096-bit\"; \"dual-slot, PCIe add-in card (AIC) design\"",
+        "https://www.networkworld.com/article/968147/nvidia-quietly-unveils-faster-lower-power-tesla-gpu-accelerator.html -- third party, Nov 26, 2019: shown at Supercomputing 19"
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf",
+        "values": {
+          "fp64": 8.2,
+          "fp32": 16.4,
+          "fp16": 130
+        },
+        "note": "The 130 TFLOPS tensor figure is FP16 input with FP32 accumulation (Volta whitepaper); Volta has no sparsity. No INT8 tensor path, as on every V100."
+      },
+      "note": "The refreshed V100 PCIe: 32 GB of HBM2 at 1,134 GB/s, faster than the original V100 PCIe 32GB (900 GB/s), at 250 W. No NVLink on the PCIe card.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf -- \"System Interface … PCIe Gen3\"",
+        "note": "NVIDIA lists NVLink only for the SXM2 module."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "passive",
+        "source": "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf -- \"PCIe Full Height/Length\"; \"Thermal Solution Passive\"",
+        "note": "Dual slot per Tom's Hardware (third party)."
+      },
+      "hostLink": {
+        "gen": 3,
+        "lanes": 16,
+        "source": "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf -- \"System Interface … PCIe Gen3\", \"Interconnect Bandwidth … 32 GB/sec\"",
+        "note": "The datasheet gives Gen3 and 32 GB/s, not a lane count; x16 is what 32 GB/s at Gen3 implies."
+      }
+    },
+    {
+      "id": "rtx_a5000",
+      "label": "RTX A5000 24GB",
+      "vendor": "NVIDIA",
+      "arch": "ampere",
+      "released": "2021-04",
+      "memoryGB": 24,
+      "memoryBandwidthGBs": 768,
+      "tdpW": 230,
+      "sources": [
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a5000-datasheet.pdf -- \"24GB GDDR6\"; \"Memory interface 384-bit\"; \"Memory bandwidth 768 GB/s\"; \"Total board power: 230 W\"; \"System interface PCIe 4.0 x16\"; \"4.4” H x 10.5” L, dual slot, full height\"; \"Thermal solution Active\"; \"Low profile bridges connect two NVIDIA RTX A5000 GPUs\", \"112.5 GB/s (bidirectional)\"; \"Single-precision performance 27.8 TFLOPS\"; \"Tensor performance 222.2 TFLOPS\" (\"Effective teraFLOPS (TFLOPS) using the new sparsity feature\")",
+        "https://nvidianews.nvidia.com/news/new-nvidia-rtx-gpus-power-next-generation-of-workstations-and-pcs-for-millions-of-artists-designers-engineers-and-virtual-desktop-users -- April 12, 2021: \"available from global distribution partners and OEMs starting later this month\"",
+        "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.pdf -- per-precision ratios for GA102 workstation parts (RTX A6000 table)"
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a5000-datasheet.pdf",
+        "values": {
+          "fp32": 27.8,
+          "fp16:sparse": 222.2,
+          "fp16": 111.1,
+          "bf16": 111.1,
+          "tf32": 55.6,
+          "int8": 222.2,
+          "int4": 444.4
+        },
+        "note": "NVIDIA rates FP32 and a sparse \"Tensor performance\" of 222.2 TFLOPS without naming its precision. Read here as FP16, as the RTX A6000's datasheet figure is in the GA102 whitepaper; the other rates follow the A6000's ratios (dense half of sparse, TF32 half of FP16, INT8 twice, INT4 four times). All but FP32 and the sparse figure are derived.",
+        "unofficial": [
+          "fp16",
+          "bf16",
+          "tf32",
+          "int8",
+          "int4"
+        ]
+      },
+      "note": "A 230 W, blower-cooled GA102 card with 24 GB; pairs join over a low-profile NVLink bridge. No MSRP published by NVIDIA.",
+      "peerLink": {
+        "maxCards": 2,
+        "fabric": "NVLink 3 bridge (low profile)",
+        "topology": "Pairs, 112.5 GB/s bidirectional",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a5000-datasheet.pdf -- \"Low profile bridges connect two NVIDIA RTX A5000 GPUs\"; \"112.5 GB/s (bidirectional)\""
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "active",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a5000-datasheet.pdf -- \"4.4” H x 10.5” L, dual slot, full height\"; \"Thermal solution Active\""
+      },
+      "hostLink": {
+        "gen": 4,
+        "lanes": 16,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a5000-datasheet.pdf -- \"System interface PCIe 4.0 x16\""
+      }
+    },
+    {
+      "id": "quadro_gv100",
+      "label": "Quadro GV100 32GB",
+      "vendor": "NVIDIA",
+      "arch": "volta",
+      "released": "2018-03",
+      "memoryGB": 32,
+      "memoryBandwidthGBs": 870,
+      "tdpW": 250,
+      "sources": [
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/productspage/quadro/quadro-desktop/quadro-volta-gv100-data-sheet-us-nvidia-704619-r3-web.pdf -- \"32GB HBM2\"; \"Memory Interface 4096-bit\"; \"Up to 870 GB/s\"; \"Max Power Consumption 250 W\"; \"PCIe 3.0 x 16\"; \"4.4” H x 10.5” L, Dual Slot, Full Height\"; \"Thermal Solution Active\"; \"Connects 2 Quadro GV100 GPUs\"; \"NVIDIA NVLink Bandwidth 200 GB/s\"; \"Tensor Performance 118.5 TFLOPS\"",
+        "https://nvidianews.nvidia.com/news/nvidia-reinvents-the-workstation-with-real-time-ray-tracing -- March 27, 2018: \"7.4 teraflops of double-precision, 14.8 teraflops of single-precision and 118.5 teraflops of deep learning performance\"; \"available now on nvidia.com\"",
+        "https://www.nvidia.com/en-us/design-visualization/nvlink-bridges/ -- \"NVLink GV100 Up to 200 GB/s (with two bridges)\"",
+        "https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf -- \"Tensor Cores operate on FP16 input data with FP32 accumulation\""
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/productspage/quadro/quadro-desktop/quadro-volta-gv100-data-sheet-us-nvidia-704619-r3-web.pdf",
+        "values": {
+          "fp64": 7.4,
+          "fp32": 14.8,
+          "fp16": 118.5
+        },
+        "note": "Tensor performance is FP16 input with FP32 accumulation (Volta whitepaper). No INT8 tensor path."
+      },
+      "note": "Effectively a PCIe V100 with 32 GB of HBM2, an active cooler and NVLink bridges, so no SXM2 carrier is needed. No price published by NVIDIA.",
+      "peerLink": {
+        "maxCards": 2,
+        "fabric": "NVLink 2 bridges (two per pair)",
+        "topology": "Pairs, 200 GB/s with two bridges",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/productspage/quadro/quadro-desktop/quadro-volta-gv100-data-sheet-us-nvidia-704619-r3-web.pdf -- \"Connects 2 Quadro GV100 GPUs\"; \"NVIDIA NVLink Bandwidth 200 GB/s\""
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "active",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/productspage/quadro/quadro-desktop/quadro-volta-gv100-data-sheet-us-nvidia-704619-r3-web.pdf -- \"4.4” H x 10.5” L, Dual Slot, Full Height\"; \"Thermal Solution Active\""
+      },
+      "hostLink": {
+        "gen": 3,
+        "lanes": 16,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/productspage/quadro/quadro-desktop/quadro-volta-gv100-data-sheet-us-nvidia-704619-r3-web.pdf -- \"PCIe 3.0 x 16\""
+      }
+    },
+    {
+      "id": "rtx_5080",
+      "label": "GeForce RTX 5080 16GB",
+      "vendor": "NVIDIA",
+      "arch": "blackwell",
+      "released": "2025-01",
+      "memoryGB": 16,
+      "memoryBandwidthGBs": 960,
+      "tdpW": 360,
+      "pricing": {
+        "msrp": {
+          "usd": 999,
+          "asOf": "2025-01",
+          "source": "https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics",
+          "note": "\"will be available on Jan. 30 at … $999\". No street price recorded yet."
+        }
+      },
+      "sources": [
+        "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf -- RTX Blackwell whitepaper v1.1, Table 4: \"16 GB GDDR7\"; \"256-bit\"; \"30 Gbps\"; \"960 GB/sec\"; \"TGP (Total Graphics Power) 360 W\"; dense/sparse: FP16 tensor with FP16 accumulate 225.1/450.2, FP16 and BF16 with FP32 accumulate 112.6/225.1, TF32 56.3/112.6, INT8 450.2/900.4, FP8 with FP16 accumulate 450.2/900.4, FP4 900.4/1801 (\"Effective TOPS / TFLOPS using the Sparsity Feature\"); non-tensor FP32 56.3",
+        "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/ -- \"Total Graphics Power (W) 360\"; \"PCI Express Gen 5 Yes\"; \"Length 304 mm\", \"Width 137 mm\", \"Slots 2-Slot\"; \"NVIDIA NVLink™ (SLI-Ready) No\"",
+        "https://www.nvidia.com/content/geforce-gtx/GeForce_RTX_5080_User_Guide_Rev1.pdf -- \"Install the GeForce RTX 5080 graphics card into the primary PCI Express x16 slot\"",
+        "https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics -- January 6, 2025: \"will be available on Jan. 30 at … $999\""
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+        "values": {
+          "fp32": 56.3,
+          "fp16": 225.1,
+          "fp16:sparse": 450.2,
+          "bf16": 112.6,
+          "bf16:sparse": 225.1,
+          "tf32": 56.3,
+          "tf32:sparse": 112.6,
+          "fp8": 450.2,
+          "fp8:sparse": 900.4,
+          "fp4": 900.4,
+          "fp4:sparse": 1801,
+          "int8": 450.2,
+          "int8:sparse": 900.4
+        },
+        "note": "As for the RTX 5090: FP16 is the FP16-accumulate rate, BF16 the FP32-accumulate rate, which GeForce halves; FP8 is the FP16-accumulate rate."
+      },
+      "note": "A 16 GB GeForce Blackwell card at 960 GB/s.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/ -- \"NVIDIA NVLink™ (SLI-Ready) No\""
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "active",
+        "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/ -- \"Length 304 mm\", \"Width 137 mm\", \"Slots 2-Slot\"",
+        "note": "The Founders Edition is 2-slot; partner cards vary."
+      },
+      "hostLink": {
+        "gen": 5,
+        "lanes": 16,
+        "source": "https://www.nvidia.com/content/geforce-gtx/GeForce_RTX_5080_User_Guide_Rev1.pdf -- \"Install the GeForce RTX 5080 graphics card into the primary PCI Express x16 slot\"; product page \"PCI Express Gen 5 Yes\""
+      }
+    },
+    {
+      "id": "rtx_5070_ti",
+      "label": "GeForce RTX 5070 Ti 16GB",
+      "vendor": "NVIDIA",
+      "arch": "blackwell",
+      "released": "2025-02",
+      "memoryGB": 16,
+      "memoryBandwidthGBs": 896,
+      "tdpW": 300,
+      "pricing": {
+        "msrp": {
+          "usd": 749,
+          "asOf": "2025-01",
+          "source": "https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics",
+          "note": "\"available starting in February at $749\". No street price recorded yet."
+        }
+      },
+      "sources": [
+        "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf -- RTX Blackwell whitepaper v1.1, Table 5: \"16 GB GDDR7\"; \"256-bit\"; \"28 Gbps\"; \"896 GB/sec\"; \"TGP (Total Graphics Power) 300 W\"; \"PCI Express Interface Gen 5\"; dense/sparse: FP16 tensor with FP16 accumulate 175.8/351.5, FP16 and BF16 with FP32 accumulate 87.9/175.8, TF32 43.9/87.9, INT8 351.5/703, FP8 with FP16 accumulate 351.5/703, FP4 703/1406; non-tensor FP32 43.9",
+        "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/ -- \"Total Graphics Power (W) 300\"; card size \"Varies by manufacturer\"; \"NVIDIA NVLink™ (SLI-Ready) No\"",
+        "https://www.pny.com/File%20Library/Company/Support/Product%20Brochures/GeForce%20Graphics/English/rtx-5070-ti-16gb-triple-fan-brochure.pdf -- third party (one partner card): \"Bus Type PCI-Express 5.0 x16\"; \"2.98 Slot\"",
+        "https://www.nvidia.com/en-us/geforce/news/rtx-5070-ti-out-now/ -- February 20, 2025: \"The new GeForce RTX 5070 Ti is out now\"",
+        "https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics -- \"available starting in February at $749\""
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+        "values": {
+          "fp32": 43.9,
+          "fp16": 175.8,
+          "fp16:sparse": 351.5,
+          "bf16": 87.9,
+          "bf16:sparse": 175.8,
+          "tf32": 43.9,
+          "tf32:sparse": 87.9,
+          "fp8": 351.5,
+          "fp8:sparse": 703,
+          "fp4": 703,
+          "fp4:sparse": 1406,
+          "int8": 351.5,
+          "int8:sparse": 703
+        },
+        "note": "As for the RTX 5090: FP16 is the FP16-accumulate rate, BF16 the FP32-accumulate rate, which GeForce halves; FP8 is the FP16-accumulate rate."
+      },
+      "note": "At its $749 launch price, 896 GB/s is the most bandwidth per launch dollar of any NVIDIA card here with 16 GB or more; the Arc A770 16GB is ahead of it. There is no Founders Edition; partner cards vary in size.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/ -- \"NVIDIA NVLink™ (SLI-Ready) No\""
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "cooling": "active",
+        "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/ -- card size \"Varies by manufacturer\"",
+        "note": "No Founders Edition; one partner card (PNY) is 2.98 slots."
+      },
+      "hostLink": {
+        "gen": 5,
+        "lanes": 16,
+        "source": "https://www.pny.com/File%20Library/Company/Support/Product%20Brochures/GeForce%20Graphics/English/rtx-5070-ti-16gb-triple-fan-brochure.pdf -- third party: \"Bus Type PCI-Express 5.0 x16\"",
+        "note": "NVIDIA states only Gen 5; x16 is from a partner's brochure."
+      }
+    },
+    {
+      "id": "rtx_pro_6000_maxq",
+      "label": "RTX PRO 6000 Blackwell Max-Q 96GB",
+      "vendor": "NVIDIA",
+      "arch": "blackwell",
+      "released": "2025-04",
+      "memoryGB": 96,
+      "memoryBandwidthGBs": 1792,
+      "tdpW": 300,
+      "sources": [
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-6000-max-q/workstation-datasheet-blackwell-rtx-pro-6000-max-q-nvidia-us-5349650-web.pdf -- \"96 GB GDDR7 with ECC\"; \"512-bit\"; \"1792 GB/s\"; \"NVIDIA® CUDA® Cores 24,064\"; \"3511 AI TOPS\" (\"Effective FP4 TOPS with sparsity\"); \"Single-Precision Performance 110 TFLOPS\"; \"PCIe 5.0 x16\"; \"Total board power: 300 W\"; \"4.4” x 10.5” L, dual slot, full height\"; \"Thermal Solution Active\"",
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1_1.pdf -- Table 4, \"RTX PRO 6000 Blackwell Max-Q Workstation Edition\" column: \"GPU Boost Clock (MHz) 2280\"; \"Peak FP32 TFLOPS (non-Tensor) 109.7\"; dense/sparse \"Peak FP4 Tensor TFLOPS with FP32 Accumulate (FP4 AI TOPS) 1755.7/3511.4\", \"Peak FP8 Tensor TFLOPS with FP32 Accumulate 877.9/1755.7\", \"Peak FP16 Tensor TFLOPS with FP32 Accumulate 438.9/877.9\", \"Peak BF16 Tensor TFLOPS with FP32 Accumulate 438.9/877.9\", \"Peak TF32 Tensor TFLOPS 219.5/438.9\", \"Peak INT8 Tensor TOPS 877.9/1755.7\"; \"TGP 300W\"",
+        "https://nvidianews.nvidia.com/news/nvidia-blackwell-rtx-pro-workstations-servers-agentic-ai -- March 18, 2025: \"the RTX PRO 6000 Blackwell Max-Q Workstation Edition will be available through global distribution partners … starting in April\"",
+        "https://lenovopress.lenovo.com/lp2364.pdf -- third party: \"NVLink support No\"",
+        "https://develop3d.com/reviews/review-nvidia-rtx-pro-blackwell-gpus/ -- third party: the Max-Q \"uses a traditional blower-style fan\""
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1_1.pdf",
+        "values": {
+          "fp32": 109.7,
+          "fp16": 438.9,
+          "fp16:sparse": 877.9,
+          "bf16": 438.9,
+          "bf16:sparse": 877.9,
+          "tf32": 219.5,
+          "tf32:sparse": 438.9,
+          "fp8": 877.9,
+          "fp8:sparse": 1755.7,
+          "int8": 877.9,
+          "int8:sparse": 1755.7,
+          "fp4": 1755.7,
+          "fp4:sparse": 3511.4
+        },
+        "note": "All from the whitepaper's Max-Q column, with FP32 accumulate."
+      },
+      "note": "The 300 W edition of the RTX PRO 6000: the same GB202 with 188 SMs, 96 GB and 1,792 GB/s as the 600 W card, at a lower boost clock (2,280 vs 2,617 MHz), so about 13% less compute for half the power. Decode ceilings, which follow bandwidth, are the same. A blower cooler, per a third-party review, so cards can sit side by side.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-6000-max-q/workstation-datasheet-blackwell-rtx-pro-6000-max-q-nvidia-us-5349650-web.pdf -- \"PCIe 5.0 x16\"",
+        "note": "NVIDIA's spec table has no NVLink row; Lenovo (third party) lists \"NVLink support No\"."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "active",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-6000-max-q/workstation-datasheet-blackwell-rtx-pro-6000-max-q-nvidia-us-5349650-web.pdf -- \"4.4” x 10.5” L, dual slot, full height\"; \"Thermal Solution Active\"",
+        "note": "Blower-style per Develop3D (third party)."
+      },
+      "hostLink": {
+        "gen": 5,
+        "lanes": 16,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-6000-max-q/workstation-datasheet-blackwell-rtx-pro-6000-max-q-nvidia-us-5349650-web.pdf -- \"PCIe 5.0 x16\""
+      }
+    },
+    {
+      "id": "rtx_pro_4500",
+      "label": "RTX PRO 4500 Blackwell 32GB",
+      "vendor": "NVIDIA",
+      "arch": "blackwell",
+      "released": "2025",
+      "memoryGB": 32,
+      "memoryBandwidthGBs": 896,
+      "tdpW": 200,
+      "sources": [
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf -- \"32 GB GDDR7 with ECC\"; \"256-bit\"; \"Memory bandwidth 896 GB/s\"; \"NVIDIA® CUDA® Cores 10,496\"; \"1,617 AI TOPS\" (\"Effective FP4 TOPS with sparsity.\"); \"Single-precision performance 51 TFLOPS\"; \"PCIe 5.0 x16\"; \"Total board power: 200 W\"; \"4.4” x 10.5” L, dual slot, full height\"; \"Active\"",
+        "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4500/ -- \"200 W\"",
+        "https://nvidianews.nvidia.com/news/nvidia-blackwell-rtx-pro-workstations-servers-agentic-ai -- March 18, 2025: \"RTX PRO 4500 and RTX PRO 4000 Blackwell GPUs will be available in the summer\"",
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1_1.pdf -- RTX PRO 6000 per-precision table, whose ratios the derived figures use"
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf",
+        "values": {
+          "fp32": 51,
+          "fp4:sparse": 1617,
+          "fp4": 808.5,
+          "fp8": 404.25,
+          "int8": 404.25,
+          "fp16": 202.13,
+          "bf16": 202.13,
+          "tf32": 101.06
+        },
+        "note": "Only two figures are NVIDIA's: 1,617 AI TOPS (\"Effective FP4 TOPS with sparsity\") and 51 TFLOPS FP32. The rest are derived as for the RTX PRO 5000: dense FP4 is half the sparse figure, and the other precisions follow the RTX PRO 6000 whitepaper's per-SM ratios to FP4 (FP8 and INT8 half, FP16/BF16 a quarter, TF32 an eighth), assuming full-rate FP32 accumulate as on the PRO 6000.",
+        "unofficial": [
+          "fp4",
+          "fp8",
+          "int8",
+          "fp16",
+          "bf16",
+          "tf32"
+        ]
+      },
+      "note": "32 GB at 896 GB/s for 200 W, with 10,496 CUDA cores. Announced for \"the summer\" of 2025; no ship month was found. NVIDIA publishes no price for RTX PRO cards and no street price is recorded yet.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf -- \"PCIe 5.0 x16\"",
+        "note": "The datasheet lists only PCIe."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "active",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf -- \"4.4” x 10.5” L, dual slot, full height\"; \"Active\""
+      },
+      "hostLink": {
+        "gen": 5,
+        "lanes": 16,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf -- \"PCIe 5.0 x16\""
+      }
+    },
+    {
+      "id": "rtx_pro_4000",
+      "label": "RTX PRO 4000 Blackwell 24GB",
+      "vendor": "NVIDIA",
+      "arch": "blackwell",
+      "released": "2025",
+      "memoryGB": 24,
+      "memoryBandwidthGBs": 672,
+      "tdpW": 145,
+      "sources": [
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf -- \"24 GB GDDR7 with ECC\"; \"192-bit\"; \"Memory andwidth 672 GB/s\" (sic); \"NVIDIA® CUDA® Cores 8,960\"; \"AI Performance 1,178 AI TOPS\" (\"Theoretical FP4 TOPS using the sparsity feature.\"); \"Single-Precision Performance 37 TFLOPS\"; \"PCIe 5.0 x16\"; \"Total board power: 145 W\"; \"4.4” x 9.5” L, single slot, full height\"; \"Active\"",
+        "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4000/ -- \"1290 TOPS\" (\"Theoretical FP4 TOPS using sparsity.\"); \"40 TFLOPS\" (single precision); \"145 W\"",
+        "https://www.nvidia.com/en-sg/products/workstations/professional-desktop-gpus/rtx-pro-4000/ -- \"Max Power Consumption 140 W\" (the en-au, en-in and ja-jp pages say the same)",
+        "https://openzeka.com/wp-content/uploads/2025/03/workstation-datasheet-blackwell-rtx-pro-4000.pdf -- third-party copy of NVIDIA's March 2025 datasheet: \"Total board power: 140 W\"; \"NVIDIA® CUDA® Cores 8,960\"; \"PCIe 5.0 x16\"",
+        "https://nvidianews.nvidia.com/news/nvidia-blackwell-rtx-pro-workstations-servers-agentic-ai -- March 18, 2025: \"RTX PRO 4500 and RTX PRO 4000 Blackwell GPUs will be available in the summer\"",
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1_1.pdf -- RTX PRO 6000 per-precision table, whose ratios the derived figures use"
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf",
+        "values": {
+          "fp32": 37,
+          "fp4:sparse": 1178,
+          "fp4": 589,
+          "fp8": 294.5,
+          "int8": 294.5,
+          "fp16": 147.25,
+          "bf16": 147.25,
+          "tf32": 73.63
+        },
+        "note": "Only two figures are NVIDIA's, and NVIDIA prints two sets: the datasheet's 1,178 AI TOPS and 37 TFLOPS FP32, used here, and the US product page's 1,290 and 40. Each set fits 8,960 CUDA cores (70 SMs) at a different boost clock, about 2.05 and 2.25 GHz. As for the RTX PRO 5000, the datasheet is used. The rest are derived as for the RTX PRO 5000: dense FP4 is half the sparse figure, and the other precisions follow the RTX PRO 6000 whitepaper's per-SM ratios to FP4 (FP8 and INT8 half, FP16/BF16 a quarter, TF32 an eighth), assuming full-rate FP32 accumulate as on the PRO 6000.",
+        "unofficial": [
+          "fp4",
+          "fp8",
+          "int8",
+          "fp16",
+          "bf16",
+          "tf32"
+        ]
+      },
+      "note": "A single-slot, 24 GB card. NVIDIA gives its power two ways: 145 W in the current US datasheet and product page, 140 W in the March 2025 datasheet and several regional product pages; 145 W is recorded. Not the 70 W SFF Edition, which is its own entry. NVIDIA publishes no price for RTX PRO cards and no street price is recorded yet.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf -- \"PCIe 5.0 x16\"",
+        "note": "The datasheet lists only PCIe."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 1,
+        "cooling": "active",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf -- \"4.4” x 9.5” L, single slot, full height\"; \"Active\""
+      },
+      "hostLink": {
+        "gen": 5,
+        "lanes": 16,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf -- \"PCIe 5.0 x16\""
+      }
+    },
+    {
+      "id": "rtx_pro_2000",
+      "label": "RTX PRO 2000 Blackwell 16GB",
+      "vendor": "NVIDIA",
+      "arch": "blackwell",
+      "released": "2025",
+      "memoryGB": 16,
+      "memoryBandwidthGBs": 288,
+      "tdpW": 70,
+      "sources": [
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-2000/workstation-datasheet-blackwell-rtx-pro-2000-nvidia-us-4016661.pdf -- \"16 GB GDDR7 with ECC\"; \"128-bit\"; \"Memory Bandwidth 288 GB/s\"; \"545 AI TOPS\" (\"Effective FP4 TOPS with sparsity.\"); \"Single-Precision Performance 17 TFLOPS\"; \"PCIe 5.0 x8\" (\"Uses full-length PCIe interface.\"); \"Max power consumption: 70 W\"; \"2.7” H x 6.6” L, dual slot\"; \"Active\"",
+        "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-2000/ -- \"AI TOPS 545\"",
+        "https://blogs.nvidia.com/blog/blackwell-ai-acceleration-workstation-rtx-pro/ -- August 11, 2025: \"RTX PRO 2000 Blackwell … GPUs are coming later this year\"",
+        "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1_1.pdf -- RTX PRO 6000 per-precision table, whose ratios the derived figures use"
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-2000/workstation-datasheet-blackwell-rtx-pro-2000-nvidia-us-4016661.pdf",
+        "values": {
+          "fp32": 17,
+          "fp4:sparse": 545,
+          "fp4": 272.5,
+          "fp8": 136.25,
+          "int8": 136.25,
+          "fp16": 68.13,
+          "bf16": 68.13,
+          "tf32": 34.06
+        },
+        "note": "Only two figures are NVIDIA's: 545 AI TOPS (\"Effective FP4 TOPS with sparsity\") and 17 TFLOPS FP32. The rest are derived as for the RTX PRO 5000: dense FP4 is half the sparse figure, and the other precisions follow the RTX PRO 6000 whitepaper's per-SM ratios to FP4 (FP8 and INT8 half, FP16/BF16 a quarter, TF32 an eighth), assuming full-rate FP32 accumulate as on the PRO 6000. The datasheet also attaches its PCIe footnote marker to a display-connector row.",
+        "unofficial": [
+          "fp4",
+          "fp8",
+          "int8",
+          "fp16",
+          "bf16",
+          "tf32"
+        ]
+      },
+      "note": "A 70 W, slot-powered, low-profile (2.7 in tall) Blackwell card with 16 GB. Announced in August 2025 as \"coming later this year\"; no ship date was found. NVIDIA publishes no price for RTX PRO cards and no street price is recorded yet.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-2000/workstation-datasheet-blackwell-rtx-pro-2000-nvidia-us-4016661.pdf -- \"PCIe 5.0 x8\"",
+        "note": "The datasheet lists only PCIe."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "active",
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-2000/workstation-datasheet-blackwell-rtx-pro-2000-nvidia-us-4016661.pdf -- \"2.7” H x 6.6” L, dual slot\"; \"Active\""
+      },
+      "hostLink": {
+        "gen": 5,
+        "lanes": 8,
+        "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-2000/workstation-datasheet-blackwell-rtx-pro-2000-nvidia-us-4016661.pdf -- \"PCIe 5.0 x8\", footnote \"Uses full-length PCIe interface.\"",
+        "note": "Eight lanes on a full-length x16 connector."
+      }
+    },
+    {
+      "id": "rtx_2000_ada",
+      "label": "RTX 2000 Ada 16GB",
+      "vendor": "NVIDIA",
+      "arch": "ada",
+      "released": "2024-02",
+      "memoryGB": 16,
+      "memoryBandwidthGBs": 224,
+      "tdpW": 70,
+      "pricing": {
+        "msrp": {
+          "usd": 625,
+          "asOf": "2024-02",
+          "source": "https://www.tomshardware.com/pc-components/gpus/nvidias-new-pro-gpu-costs-less-than-dollar650-rtx-2000-ada-generation-arrives-with-2816-cuda-cores-and-16gb-ecc-vram",
+          "note": "Not from NVIDIA, whose announcement no longer shows a price: \"The RTX 2000 Ada Generation has a $625 MSRP\" (Tom's Hardware, third party). No street price recorded yet."
+        }
+      },
+      "sources": [
+        "https://valuehub.hp.com/static/nvidia/docs/NVIDIA%20RTX%202000%20Ada%20Generation%20Datasheet.pdf -- NVIDIA's English datasheet, hosted by HP (third-party host): \"16GB GDDR6\"; \"128-bit\"; \"Memory bandwidth 224 GB/s\"; \"2,816 CUDA® cores\"; \"88 fourth-generation Tensor Cores\"; \"Single-precision performance 12.0 TFLOPS\"; \"Tensor performance 191.9 TFLOPS\" (\"Effective FP8 teraFLOPS (TFLOPS) using the sparsity feature\"); \"PCIe 4.0 x 8\" (\"RTX 2000 Ada Generation utilizes a full-length PCIe x8 interface\"); \"Total board power: 70 W\"; \"2.7” H x 6.6” L, Dual Slot\"",
+        "https://www.nvidia.cn/content/dam/en-zz/Solutions/design-visualization/rtx-2000/proviz-rtx-2000-ada-datasheet-zhCN-3169852-print.pdf -- NVIDIA's Chinese datasheet (February 2024): \"128-bit\", \"224 GB/s\"",
+        "https://www.nvidia.com/en-us/products/workstations/rtx-2000/ -- \"70 W\"; \"PCIe Gen 4 x 8\"",
+        "https://blogs.nvidia.com/blog/rtx-2000-ada/ -- February 12, 2024: \"The NVIDIA RTX 2000 Ada is available now through global distribution partners\"",
+        "https://www.tomshardware.com/pc-components/gpus/nvidias-new-pro-gpu-costs-less-than-dollar650-rtx-2000-ada-generation-arrives-with-2816-cuda-cores-and-16gb-ecc-vram -- third party: \"$625 MSRP\""
+      ],
+      "compute": {
+        "unit": "Tops",
+        "source": "https://valuehub.hp.com/static/nvidia/docs/NVIDIA%20RTX%202000%20Ada%20Generation%20Datasheet.pdf",
+        "values": {
+          "fp32": 12,
+          "fp8:sparse": 191.9,
+          "fp8": 95.95,
+          "int8": 95.95,
+          "fp16": 47.98,
+          "bf16": 47.98
+        },
+        "note": "NVIDIA rates FP32 (12.0 TFLOPS) and sparse FP8 (191.9). The dense figures are derived as for the RTX 4000 SFF Ada (dense half of sparse; INT8 equal to FP8; FP16/BF16 half of FP8). As a workstation card it has no GeForce limit on FP32 accumulate.",
+        "unofficial": [
+          "fp8",
+          "int8",
+          "fp16",
+          "bf16"
+        ]
+      },
+      "note": "A 70 W, slot-powered, low-profile (2.7 in tall) Ada card with 16 GB.",
+      "peerLink": {
+        "maxCards": 0,
+        "source": "https://valuehub.hp.com/static/nvidia/docs/NVIDIA%20RTX%202000%20Ada%20Generation%20Datasheet.pdf -- \"PCIe 4.0 x 8\"",
+        "note": "NVIDIA lists only PCIe; CG Channel (third party) lists \"NVLInk No\"."
+      },
+      "formFactor": {
+        "name": "PCIe",
+        "slots": 2,
+        "cooling": "active",
+        "source": "https://valuehub.hp.com/static/nvidia/docs/NVIDIA%20RTX%202000%20Ada%20Generation%20Datasheet.pdf -- \"2.7” H x 6.6” L, Dual Slot\""
+      },
+      "hostLink": {
+        "gen": 4,
+        "lanes": 8,
+        "source": "https://www.nvidia.com/en-us/products/workstations/rtx-2000/ -- \"PCIe Gen 4 x 8\"; datasheet: \"utilizes a full-length PCIe x8 interface\"",
+        "note": "Eight lanes on a full-length x16 connector."
       }
     }
   ],
