@@ -513,6 +513,36 @@ await settle();
   await settle();
 }
 
+// Value: an SXM module is priced with its adapter, a row resting on borrowed
+// shares is shown but not ranked, and sorting by value puts every ranked row
+// above a divider and the borrowed rows below it.
+{
+  const rowOf = re => page.locator('#ceilTable tbody tr').filter({ has: page.locator('td:first-child', { hasText: re }) }).first();
+  const p100 = rowOf(/^Tesla P100 SXM2 16GB/);
+  const price = await p100.locator('td').nth(7).textContent();
+  check('two SXM2 modules are priced with two adapters', /^\$300\+ 2 × \$60 adapter/.test(price), price);
+  const value = await p100.locator('td').nth(8).textContent();
+  check('a module on borrowed shares is not ranked', /not ranked · borrowed/.test(value), value);
+  const mi50 = await rowOf(/^Instinct MI50 32GB/).locator('td').nth(8).textContent();
+  check('a card on its own readings is ranked', /#\d+ of \d+/.test(mi50), mi50);
+  const h100 = await rowOf(/^H100 SXM 80GB/).locator('td').nth(7).textContent();
+  check('a module with no priced adapter says so', /no SXM5 adapter priced/.test(h100), h100);
+  await page.click('#ceilTable th[data-csort="value"]');
+  await settle();
+  check('the value sort is in the address', /csort=value/.test(await page.evaluate(() => location.hash)));
+  const cells = await page.locator('#ceilTable tbody tr').evaluateAll(trs => trs.map(tr => (tr.querySelector('td.grp') ? 'DIVIDER' : tr.lastElementChild?.textContent ?? '')));
+  const cut = cells.indexOf('DIVIDER');
+  const ranks = cells.slice(0, cut).map(c => Number(/#(\d+) of/.exec(c)?.[1]));
+  check('sorted by value, ranked rows come first, in rank order', cut > 0 && ranks.every((r, i) => r === i + 1), `divider at ${cut}; ranks ${ranks.slice(0, 5).join(',')}…`);
+  check('... and the borrowed rows follow the divider', cut > 0 && /not ranked · borrowed/.test(cells[cut + 1] ?? ''), cells[cut + 1]);
+  check('the divider says how many are not ranked', /Not ranked · \d+ on borrowed shares/.test(await text('#ceilTable td.grp')));
+  const t = await text('#ceilTable tbody');
+  check('the value sort renders no NaN/undefined/null', !BROKEN.test(t), brokenAt(t));
+  await page.click('#ceilTable th[data-csort="decode"]');
+  await settle();
+  check('sorting by decode drops the divider and the address key', (await count('#ceilTable td.grp')) === 0 && !/csort=/.test(await page.evaluate(() => location.hash)));
+}
+
 // The physics, through the UI: going from 4K to 256K costs a full-attention
 // dense model far more decode ceiling than a hybrid with a quarter of its
 // layers on full attention.

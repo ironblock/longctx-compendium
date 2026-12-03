@@ -452,6 +452,38 @@ const q32KvPerPos = 64 * 8 * 128 * 2 * 2;
   console.log(`${ok ? '✓' : '✗'} an offloaded metric is exempt, and only that metric${ok ? '' : ` -- prefill offload passed: ${pass}, decode offload failed it: ${fail}`}`);
 }
 
+// A module is priced with the cheapest one-module board for its socket that it
+// is not reported to fail in; systems and multi-slot boards never count, and a
+// module whose socket has no priced board stays at its own price, flagged.
+{
+  const { normalize } = await import('../assets/data.js');
+  const { borrowedShares } = await import('../assets/tables.js');
+  const mod = (id, socket, usd) => ({ id, label: id, arch: 'g', formFactor: { name: socket, source: 't' }, pricing: { street: { usd, asOf: '2026' } } });
+  const board = (id, socket, usd, extra = {}) => ({ id, label: id, socket, slots: 1, fits: [], sources: [], pricing: { usd, asOf: '2026', includes: 't' }, ...extra });
+  const d = normalize({
+    units: [mod('m2', 'SXM2', 100), mod('m2x', 'SXM2', 100), mod('m5', 'SXM5', 1000), { id: 'pc', label: 'pc', arch: 'g', formFactor: { name: 'PCIe', source: 't' }, pricing: { street: { usd: 500, asOf: '2026' } } }],
+    carriers: [
+      board('cheap', 'SXM2', 60, { fits: [{ unit: 'm2x', status: 'fails', peer: 'pcie' }] }),
+      board('dear', 'SXM2', 90, { fits: [{ unit: 'm2', status: 'verified', peer: 'pcie' }] }),
+      board('quad', 'SXM2', 10, { slots: 4 }),
+      board('server', 'SXM2', 5, { kind: 'system' }),
+    ],
+  });
+  const u = Object.fromEntries(d.UNITS.map(x => [x.id, x]));
+  same('an SXM2 module takes the cheapest one-module board', u.m2.adapter.id, 'cheap');
+  same('... and its price is added', u.m2.priceEach, 160);
+  same('... with its fit status on that board (none listed)', u.m2.adapter.status, null);
+  same('a module reported to fail on the cheapest board takes the next', u.m2x.adapter.id, 'dear');
+  same('... at its price', u.m2x.priceEach, 190);
+  same('an SXM5 module with no priced board stays at its own price', u.m5.priceEach, 1000);
+  same('... and says no adapter is priced', u.m5.adapter.usd, null);
+  same('a PCIe card takes no adapter', u.pc.adapter, null);
+  same('... and keeps its street price', u.pc.priceEach, 500);
+  same('own shares are not borrowed', borrowedShares({ decode: { level: 'model' }, prefill: { level: 'arch' } }), false);
+  same('a ledger prefill share is borrowed', borrowedShares({ decode: { level: 'chip' }, prefill: { level: 'ledger' } }), true);
+  same('a one-card ledger decode share is borrowed', borrowedShares({ decode: { level: 'ledger-single' }, prefill: { level: 'unit' } }), true);
+}
+
 if (failed) {
   console.error(`\n✗ ${failed} ceiling check${failed > 1 ? 's' : ''} failed`);
   process.exit(1);

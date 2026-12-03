@@ -79,6 +79,8 @@ const DEFAULTS = {
   vendorsOff: [],
   scatterPrec: 'fp16',
   hwSort: 'bw:desc',
+  // The ceilings table: by decode ceiling, or by expected turns an hour per $1k.
+  ceilSort: 'decode',
   model: 'qwen38_27b',
   weights: 'q4_k_m',
   kv: 'f16',
@@ -148,6 +150,7 @@ function readState() {
     // With no chart precision in the address, the chart follows the first format asked for.
     scatterPrec: q.has('prec') ? str('prec', SCATTER_PRECS) : inferredPrec(list('fmt')),
     hwSort: SORT_KEYS.includes(sk) ? { key: sk, dir: sd === 'asc' ? 'asc' : 'desc' } : { key: 'bw', dir: 'desc' },
+    ceilSort: str('csort', ['decode', 'value']),
     model: str('model', Object.keys(MODELS)),
     weights: str('w', WEIGHT_CHOICES),
     kv: str('kv', KV_CHOICES.map(k => k.id)),
@@ -175,7 +178,7 @@ function readState() {
   };
 }
 // The keys DEFAULTS uses under their address names.
-Object.assign(DEFAULTS, { ex: DEFAULTS.experts, tbl: DEFAULTS.tables, ram: null, link: null, linkmax: null, host: null, hostmax: null, ffoff: DEFAULTS.formsOff, bw: null, bwmax: null, mem: null, memmax: null, pricemin: null, price: null, sort: DEFAULTS.hwSort, voff: DEFAULTS.vendorsOff, prec: DEFAULTS.scatterPrec, w: DEFAULTS.weights, d: DEFAULTS.depth, tin: DEFAULTS.turnIn, tout: DEFAULTS.turnOut, n: DEFAULTS.cards, od: '', om: '', omet: 'all', oprov: 'all', ospec: 'all' });
+Object.assign(DEFAULTS, { ex: DEFAULTS.experts, tbl: DEFAULTS.tables, ram: null, link: null, linkmax: null, host: null, hostmax: null, ffoff: DEFAULTS.formsOff, bw: null, bwmax: null, mem: null, memmax: null, pricemin: null, price: null, sort: DEFAULTS.hwSort, csort: DEFAULTS.ceilSort, voff: DEFAULTS.vendorsOff, prec: DEFAULTS.scatterPrec, w: DEFAULTS.weights, d: DEFAULTS.depth, tin: DEFAULTS.turnIn, tout: DEFAULTS.turnOut, n: DEFAULTS.cards, od: '', om: '', omet: 'all', oprov: 'all', ospec: 'all' });
 
 function writeState(s) {
   const q = new URLSearchParams();
@@ -198,6 +201,7 @@ function writeState(s) {
   put('voff', [...s.vendorsOff].join(','), '');
   put('prec', s.scatterPrec, inferredPrec(s.fmt));
   put('sort', `${s.hwSort.key}:${s.hwSort.dir}`, DEFAULTS.hwSort);
+  put('csort', s.ceilSort, DEFAULTS.ceilSort);
   put('model', s.model, DEFAULTS.model);
   put('w', s.weights, DEFAULTS.weights);
   put('kv', s.kv, DEFAULTS.kv);
@@ -699,6 +703,13 @@ try {
     if (!key) return;
     state.hwSort = state.hwSort.key === key ? { key, dir: state.hwSort.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: key === 'label' ? 'asc' : 'desc' };
     update('hw');
+  });
+  // The ceilings table sorts one way per column, best first.
+  el('ceilTable').querySelector('thead').addEventListener('click', e => {
+    const key = e.target.closest('th')?.dataset.csort;
+    if (!key || key === state.ceilSort) return;
+    state.ceilSort = key;
+    update('calc');
   });
   // ---- tabs
   /** The tab holding an element, for anchors written before the page had tabs (#rigs, #carrier-...). */

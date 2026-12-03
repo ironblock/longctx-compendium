@@ -122,6 +122,25 @@ export function normalize(doc) {
   const CARRIERS = (doc.carriers ?? []).map(k => (k.host?.memory ? { ...k, host: { ...k.host, bandwidthGBs: hostBandwidthGBs(k.host) } } : k));
   const carrierById = Object.fromEntries(CARRIERS.map(k => [k.id, k]));
 
+  // An SXM or OAM module cannot sit in a PCIe slot by itself. The cheapest priced
+  // one-module board for its socket is the least it costs to run one, so value
+  // figures add it to the module's price. A system or a multi-slot carrier is a
+  // choice, not that floor, so neither counts; nor does a board the module is
+  // reported to fail in.
+  const singles = CARRIERS.filter(k => k.kind !== 'system' && k.slots === 1 && k.pricing?.usd != null);
+  for (const u of UNITS) {
+    u.adapter = null;
+    u.priceEach = u.street;
+    if (u.form !== 'SXM' && u.form !== 'OAM') continue;
+    const k = singles
+      .filter(a => a.socket === u.formFactor.name && a.fits.find(f => f.unit === u.id)?.status !== 'fails')
+      .sort((a, b) => a.pricing.usd - b.pricing.usd)[0];
+    u.adapter = k
+      ? { id: k.id, label: k.label, socket: k.socket, usd: k.pricing.usd, status: k.fits.find(f => f.unit === u.id)?.status ?? null }
+      : { id: null, socket: u.formFactor.name, usd: null, status: null };
+    if (k && u.street != null) u.priceEach = u.street + k.pricing.usd;
+  }
+
   /**
    * The interconnect a rig actually has. On a carrier the board supplies the
    * bridge, link figures, host link and price, and each module's fit decides

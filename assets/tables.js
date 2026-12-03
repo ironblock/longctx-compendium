@@ -234,17 +234,28 @@ const HW_COLS = (prec) => [
     key: 'street',
     label: 'Street',
     sort: u => u.street,
-    cell: u => `<td class="num">${usd(u.street) ?? DASH}${u.pricing?.street?.asOf ? `<span class="sub">${esc(u.pricing.street.asOf)}${u.gpus > 1 ? ' · per board' : ''}</span>` : ''}</td>`,
+    cell: u => `<td class="num">${usd(u.street) ?? DASH}${u.pricing?.street?.asOf ? `<span class="sub">${esc(u.pricing.street.asOf)}${u.gpus > 1 ? ' · per board' : ''}</span>` : ''}${u.street != null ? adapterSub(u) : ''}</td>`,
   },
-  // A multi-GPU board's whole memory and bandwidth against its price.
-  { key: 'perGB', label: '$ per GB', sort: u => (u.street && u.memoryGB ? u.street / (u.memoryGB * u.gpus) : null), cell: u => `<td class="num">${u.street && u.memoryGB ? usd(u.street / (u.memoryGB * u.gpus)) : DASH}</td>` },
+  // A multi-GPU board's whole memory and bandwidth against its price, a module's with its adapter.
+  { key: 'perGB', label: '$ per GB', sort: u => (u.priceEach && u.memoryGB ? u.priceEach / (u.memoryGB * u.gpus) : null), cell: u => `<td class="num">${u.priceEach && u.memoryGB ? usd(u.priceEach / (u.memoryGB * u.gpus)) : DASH}</td>` },
   {
     key: 'bwPerK',
     label: 'GB/s per $1k',
-    sort: u => (u.street && u.memoryBandwidthGBs ? (u.memoryBandwidthGBs * u.gpus) / (u.street / 1000) : null),
-    cell: u => `<td class="num">${u.street && u.memoryBandwidthGBs ? n0((u.memoryBandwidthGBs * u.gpus) / (u.street / 1000)) : DASH}</td>`,
+    sort: u => (u.priceEach && u.memoryBandwidthGBs ? (u.memoryBandwidthGBs * u.gpus) / (u.priceEach / 1000) : null),
+    cell: u => `<td class="num">${u.priceEach && u.memoryBandwidthGBs ? n0((u.memoryBandwidthGBs * u.gpus) / (u.priceEach / 1000)) : DASH}</td>`,
   },
 ];
+
+const FIT_WORDS = { verified: 'known to work on it', reported: 'reported to work on it', untested: 'not yet tried on it' };
+
+/** The adapter an SXM or OAM module is priced with, as a sub-line; `count` adapters when more than one. */
+function adapterSub(u, count = 1) {
+  const a = u.adapter;
+  if (!a) return '';
+  if (a.usd == null) return `<span class="sub t-warn" title="No one-module ${esc(a.socket)} board is priced in the carrier catalog, so this is the module alone.">no ${esc(a.socket)} adapter priced</span>`;
+  const tip = `${a.label}, the cheapest priced one-module board for ${a.socket}; this module is ${FIT_WORDS[a.status] ?? 'not listed on it'}. No heatsink, host or riser is counted.`;
+  return `<span class="sub" title="${esc(tip)}">+ ${count > 1 ? `${count} × ` : ''}${usd(a.usd)} adapter</span>`;
+}
 
 /** Missing values sort last in both directions: an unknown figure is not a zero one. */
 function sortRows(rows, col, dir) {
@@ -280,7 +291,7 @@ export function renderHardwareTable(model, state, matches) {
     `GeForce cards' FP16 figures assume FP16 accumulate; with FP32 accumulate they run at half that rate, so read them as the generous case. ` +
     `Form · host link gives the GPU's form factor and its PCIe link to the host, with the per-direction throughput that bounds all-reduce over PCIe (PCIe 4.0 ×16 is 31.5 GB/s each way). ` +
     `Direct link is the largest group of these cards that exchange data without going through PCIe (NVLink, Infinity Fabric, Xe Link), on a vendor bridge or baseboard; hover for the fabric and topology, and "?" means not yet sourced. ` +
-    `$ per GB and GB/s per $1k use the dated street price. Blanks sort last in both directions. Click a heading to sort.`;
+    `$ per GB and GB/s per $1k use the dated street price, plus, for an SXM or OAM module, the cheapest priced one-module PCIe adapter for its socket (hover the price for which, and whether the module is known to work on it; no heatsink is counted). Blanks sort last in both directions. Click a heading to sort.`;
 }
 
 // --- 2. Ceilings ------------------------------------------------------------
@@ -299,8 +310,9 @@ export function ceilingRow(m, u, s, efficiency = null) {
   const d = decodeCeiling(m, u, { cards: n, mode, bpw, depth: s.depth, ...kv });
   const p = prefillCeiling(m, u, { cards: n, formatKey: s.weights, depth: s.depth, table, experts: f?.experts ?? null });
   const turn = turnCeiling(m, u, { cards: n, mode, bpw, depth: s.depth, ...kv, experts: f?.experts ?? null, newTokens: s.turnIn, outTokens: s.turnOut, formatKey: s.weights });
-  // GPUs on a multi-GPU board are bought a board at a time.
-  const cost = u.street != null ? u.street * Math.ceil(n / u.gpus) : null;
+  // GPUs on a multi-GPU board are bought a board at a time; a module with its adapter.
+  const each = u.priceEach ?? u.street;
+  const cost = each != null ? each * Math.ceil(n / u.gpus) : null;
   const eff = efficiency ? efficiencyFor(efficiency, { unit: u, model: s.model, cards: n, precision: turn?.prefillKey ?? p?.opsKey ?? null }) : null;
   const expected = eff ? expectedTurn(turn, eff, { newTokens: s.turnIn, outTokens: s.turnOut }) : null;
   const turnsPerK = expected && cost ? 3600 / expected.seconds / (cost / 1000) : null;
@@ -336,6 +348,9 @@ function levelWords(x, m, u) {
   }[x.level];
 }
 
+/** Whether either expected share is borrowed from every card rather than this card, its chip or its generation. */
+export const borrowedShares = eff => /^ledger/.test(eff?.decode?.level ?? '') || /^ledger/.test(eff?.prefill?.level ?? '');
+
 /** The expected-turn cell: the time, its split, and where its shares come from. */
 function expectedCell(r, m) {
   const x = r.expected;
@@ -345,7 +360,7 @@ function expectedCell(r, m) {
   const said = (name, e) => `${name} at ${p(e.share)} of its ceiling: the median of ${e.lines} line${e.lines === 1 ? '' : 's'} (${e.readings} reading${e.readings === 1 ? '' : 's'}), ${levelWords(e, m, r.u)}${e.converted ? `; ${e.converted} of them ran at another precision and are converted through the throughput they reached` : ''}.`;
   const title = [said('Decode', decode), said('Prefill', prefill), fixed.n ? `Plus ${secs(fixed.seconds)} a turn: the median fixed cost of ${fixed.n} first tokens measured on cache hits, less their prefill.` : ''].filter(Boolean).join(' ');
   const where = decode.level === prefill.level ? levelWords(decode, m, r.u) : `decode: ${levelWords(decode, m, r.u)}; prefill: ${levelWords(prefill, m, r.u)}`;
-  const borrowed = /^ledger/.test(decode.level) || /^ledger/.test(prefill.level);
+  const borrowed = borrowedShares(r.eff);
   return `<td class="lbl" title="${esc(title)}"><span class="num">${secs(x.seconds)}</span><span class="sub">first token ${secs(x.ttft)} · writing ${secs(x.write)}</span><span class="sub">decode ${p(decode.share)} · prefill ${p(prefill.share)} of ceiling</span><span class="sub${borrowed ? ' t-warn' : ''}">${esc(where)}</span></td>`;
 }
 
@@ -369,6 +384,29 @@ export function renderCeilingTable(model, state, units) {
   const none = rows.filter(r => r.n == null);
   const max = Math.max(...rows.map(r => r.decode ?? 0), 1);
   const byDecode = (a, b) => (b.decode ?? -1) - (a.decode ?? -1);
+  const byValue = (a, b) => b.turnsPerK - a.turnsPerK;
+  // Value is ranked only where both shares come from this card, its chip or its
+  // generation. A borrowed share is every card's median, and a card nobody has
+  // measured would otherwise rank on other cards' readings and its own low price.
+  const valued = fitting.filter(r => r.turnsPerK != null);
+  const ranked = valued.filter(r => !borrowedShares(r.eff)).sort(byValue);
+  const unranked = valued.filter(r => borrowedShares(r.eff)).sort(byValue);
+  ranked.forEach((r, i) => { r.valueRank = i + 1; });
+  const valueCell = r => {
+    if (r.turnsPerK == null) return `<td class="num">${DASH}</td>`;
+    if (r.valueRank) return `<td class="num">${sig(r.turnsPerK)}<span class="sub">#${r.valueRank} of ${ranked.length}</span></td>`;
+    if (!r.fit?.fits) return `<td class="num">${sig(r.turnsPerK)}</td>`;
+    return `<td class="num" title="Not ranked: at least one of this row's shares is borrowed from every card, with nothing measured on this card, its chip or its generation."><span class="muted">${sig(r.turnsPerK)}</span><span class="sub t-warn">not ranked · borrowed</span></td>`;
+  };
+  const priceCell = r => {
+    const boards = Math.ceil(r.n / r.u.gpus);
+    return `<td class="num">${usd(r.cost) ?? DASH}${r.cost != null ? adapterSub(r.u, boards) : ''}</td>`;
+  };
+  for (const th of el('ceilTable').querySelectorAll('th[data-csort]')) {
+    const on = th.dataset.csort === state.ceilSort;
+    th.classList.toggle('sorted', on);
+    th.querySelector('.arrow').textContent = on ? ' ↓' : '';
+  }
 
   const row = r => {
     const u = r.u;
@@ -400,13 +438,25 @@ export function renderCeilingTable(model, state, units) {
       pre +
       turnCell +
       expectedCell(r, m) +
-      `<td class="num">${usd(r.cost) ?? DASH}</td>` +
-      `<td class="num">${r.turnsPerK != null ? sig(r.turnsPerK) : DASH}</td>` +
+      priceCell(r) +
+      valueCell(r) +
       '</tr>'
     );
   };
+  const divider = (text, tip) => `<tr><td class="grp" colspan="9" title="${esc(tip)}">${esc(text)}</td></tr>`;
+  const ordered = state.ceilSort === 'value'
+    ? [
+        ...ranked.map(row),
+        ...(unranked.length
+          ? [divider(`Not ranked · ${unranked.length} on borrowed shares`, 'Each of these rows takes at least one share from every card, with nothing measured on its own chip or generation. They are sorted by value all the same.'), ...unranked.map(row)]
+          : []),
+        ...fitting.filter(r => r.turnsPerK == null).sort(byDecode).map(row),
+        ...tight.sort(byDecode).map(row),
+        ...none.map(row),
+      ]
+    : [...fitting.sort(byDecode), ...tight.sort(byDecode), ...none].map(row);
   tb.innerHTML =
-    [...fitting.sort(byDecode), ...tight.sort(byDecode), ...none].map(row).join('') ||
+    ordered.join('') ||
     `<tr><td class="lbl" colspan="9" style="color:var(--muted);padding:16px">No unit in scope has a bandwidth figure.</td></tr>`;
 
   const w = WEIGHT_FORMATS[state.weights];
@@ -423,7 +473,8 @@ export function renderCeilingTable(model, state, units) {
     (es.place !== 'gpu'
       ? `Routed experts: ${es.place === 'cpu' ? 'all' : 'what does not fit'} in host RAM, computed by ${es.host ? `the ${hostWords(es.host)}` : 'a host with no bandwidth recorded'}; the GPU's own experts are taken to run alongside the CPU's, and taking turns, as llama.cpp does by default, is shown beside it. ${m.moe?.routed ? '' : `${m.label} records no routed-expert weights, so they stay on the GPUs. `}`
       : '') +
-    `Price is the cards alone at their dated street price — no host, bridge or board. Turns/h per $1k is expected turns an hour for each $1,000 of cards.`;
+    `Price is the cards at their dated street price; an SXM or OAM module adds the cheapest priced one-module PCIe adapter for its socket (hover for which), and nothing else: no host, heatsink, riser, bridge or multi-module board. ` +
+    `Turns/h per $1k is expected turns an hour for each $1,000 of that price. It is ranked only where both shares behind the expected turn come from this card, its chip or its generation; a row borrowing a share from every card shows its figure unranked, because its value would rest on other cards' readings. Click the Decode ceiling or Turns/h per $1k heading to sort by it.`;
 }
 
 // --- 3. Observations --------------------------------------------------------

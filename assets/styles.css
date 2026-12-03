@@ -127,6 +127,7 @@ tbody tr:hover{background:rgba(255,255,255,.015)}
 td.link .sub{white-space:normal;min-width:12em;max-width:16em;margin-left:auto}
 .dash{color:var(--dim);font-family:var(--mono)}
 .fit-untested{color:var(--dim)}
+.muted{color:var(--muted)}
 .sub.prose{font-family:var(--sans);white-space:normal}
 .sub.tline{white-space:normal;max-width:17em}
 .t-ok{color:var(--ok)} .t-warn{color:var(--warn)} .t-bad{color:var(--bad)}

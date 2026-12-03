@@ -7596,7 +7596,7 @@
         "asOf": "2025",
         "includes": "the adapter alone",
         "source": "https://forums.servethehome.com/index.php?threads/sxm2-over-pcie.38066/",
-        "note": "\"these are about $75/ea, not the $7/ea that shows on the superbuy link. The $7 is for JUST the metal back plate\" (gsrcrxsi, 2024-08-17); \"60 dollar adapter boards\" (bill4, 2025-07-22)."
+        "note": "\"these are about $75/ea, not the $7/ea that shows on the superbuy link. The $7 is for JUST the metal back plate\" (gsrcrxsi, 2024-08-17); \"60 dollar adapter boards\" (bill4, 2025-07-22). The maintainer's own figure from memory (2026-12-03) is the same $60."
       },
       "fits": [
         {
@@ -7618,6 +7618,13 @@
           "peer": "pcie",
           "source": "https://forums.servethehome.com/index.php?threads/automotive-a100-sxm2-for-fsd-nvidia-drive-a100.43196/ -- pingyuin, gsrcrxsi, xdever and MilkyWeight ran PG199s on single adapters (2024-12 to 2025-04)",
           "note": "\"Depending on your system you may have unreliability in the card being recognized/falling off the bus\" (MilkyWeight, 2025-02-01). A PG199 draws 400-465 W under dense work with no power limit, against the V100's 300 W rating; in inference it stays near 250 W."
+        },
+        {
+          "unit": "p100_sxm2_16",
+          "status": "reported",
+          "peer": "pcie",
+          "source": "https://forums.servethehome.com/index.php?threads/sxm2-over-pcie.38066/ -- \"Yes, all GPUs with sxm2 interface are compatible\" (RGL, who makes the adapters, 2024-08-21)",
+          "note": "The maker's general claim; no owner report of a P100 on one of these adapters is recorded here."
         }
       ],
       "sources": [
@@ -7626,6 +7633,73 @@
         "https://forums.servethehome.com/index.php?threads/sxm2-over-pcie.38066/ -- adapter prices and riser failures with V100s"
       ],
       "note": "Several designs exist. These are the cheapest way to run one module, and the only carrier here without a peer link."
+    },
+    {
+      "id": "sxm3_single_adapter",
+      "label": "SXM3-to-PCIe single adapter",
+      "maker": "not recorded",
+      "socket": "SXM3",
+      "slots": 1,
+      "peer": {
+        "kind": "none",
+        "note": "One module per card; modules on separate adapters meet over PCIe through the host."
+      },
+      "pricing": {
+        "usd": 250,
+        "asOf": "2026-12",
+        "includes": "the adapter; what else comes with it is not recorded",
+        "source": "The maintainer's figure for a one-module PCIe adapter, from memory (2026-12-03); no listing recorded.",
+        "note": "SXM3 modules take 48 V input (l4rz, 2023). Whether this price buys the 48 V supply, a heatsink or fans is not recorded."
+      },
+      "fits": [
+        {
+          "unit": "v100_sxm3_32",
+          "status": "untested",
+          "peer": "pcie",
+          "note": "No report either way is recorded here."
+        }
+      ],
+      "sources": [
+        "https://github.com/l4rz/running-nvidia-sxm-gpus-in-consumer-pcs/blob/4bd574d0a6245c83364b9d1823cdbfaaf2df18a6/README.md -- SXM3 and SXM4 use \"an updated power delivery architecture, based on 48V power input (instead of typical 12V)\"; the price is the maintainer's (see pricing), and no design, listing or owner report of an SXM3 adapter is recorded"
+      ],
+      "note": "Recorded so the value figures price an SXM3 module with the least it takes to run one, not as a bare module. Which designs exist, the host link they give and how they are powered and cooled are not recorded."
+    },
+    {
+      "id": "sxm4_single_adapter",
+      "label": "SXM4-to-PCIe single adapter",
+      "maker": "not recorded",
+      "socket": "SXM4",
+      "slots": 1,
+      "peer": {
+        "kind": "none",
+        "note": "One module per card; modules on separate adapters meet over PCIe through the host."
+      },
+      "pricing": {
+        "usd": 400,
+        "asOf": "2026-12",
+        "includes": "the adapter; what else comes with it is not recorded",
+        "source": "The maintainer's figure for a one-module PCIe adapter, from memory (2026-12-03); no listing recorded.",
+        "note": "SXM4 modules take 48 V input. In 2023 l4rz paid about $500 for an SXM4-to-PCIe evaluation board and fed it 48 V through an $80 Vicor converter; whether today's $400 adapters carry their own conversion, a heatsink or fans is not recorded."
+      },
+      "fits": [
+        {
+          "unit": "a100_sxm4_40",
+          "status": "verified",
+          "peer": "pcie",
+          "source": "https://github.com/l4rz/running-nvidia-sxm-gpus-in-consumer-pcs/blob/4bd574d0a6245c83364b9d1823cdbfaaf2df18a6/README.md -- an A100-SXM4-40GB run in a desktop on an SXM4-to-PCIe evaluation board bought \"for ~$500\" on Xianyu, fed 48 V from a Vicor NBM2317 converter",
+          "note": "One design, in 2023; whether it is the kind of board the $400 figure buys is not established."
+        },
+        {
+          "unit": "a100_sxm4_80",
+          "status": "untested",
+          "peer": "pcie",
+          "note": "No report either way is recorded here; the 80 GB module draws more than the 40 GB one."
+        }
+      ],
+      "sources": [
+        "https://github.com/l4rz/running-nvidia-sxm-gpus-in-consumer-pcs/blob/4bd574d0a6245c83364b9d1823cdbfaaf2df18a6/README.md -- an A100 SXM4 on a one-module evaluation board in a desktop (2023)"
+      ],
+      "note": "Recorded so the value figures price an SXM4 module with the least it takes to run one, not as a bare module."
     },
     {
       "id": "dual_sxm2_pcie_card",
