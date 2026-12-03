@@ -328,6 +328,8 @@ function levelWords(x, m, u) {
   return {
     model: `this card with ${m.label}`,
     unit: 'this card, other models',
+    'chip-model': `the same chip (${x.via}) with ${m.label}`,
+    chip: `the same chip (${x.via}), any model`,
     arch: `${u.archLabel ?? 'same-generation'} cards`,
     ledger: 'borrowed from every card',
     'ledger-single': 'borrowed from one-card rigs',

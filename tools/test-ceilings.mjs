@@ -336,6 +336,24 @@ const q32KvPerPos = 64 * 8 * 128 * 2 * 2;
   same('expected turn: none without a share', E.expectedTurn(t, { decode: null, prefill: ax.prefill, fixed: I.fixed }, { newTokens: 1, outTokens: 1 }), null);
 }
 
+// A card on the same die as another (a Max-Q edition) uses that card's lines
+// after its own and before its generation's. S has no lines; its sibling A has
+// model X at 0.5 and 0.5 and model Y at 0.3; card B of the same generation 0.7.
+{
+  const E = await import('../assets/expected.js');
+  const A = { id: 'A', arch: 'g', label: 'Card A' };
+  const B = { id: 'B', arch: 'g' };
+  const S = { id: 'S', arch: 'g', sameChipAs: 'A' };
+  const dec = ratio => ({ metric: 'decode', ratio, streams: 1, ceiling: {} });
+  const line = (id, unit, model, points) => ({ id, model, rig: { units: [{ unit, count: 1 }] }, points });
+  const I = E.efficiencyIndex([line('a1', 'A', 'X', [dec(0.5)]), line('a2', 'A', 'X', [dec(0.5)]), line('a3', 'A', 'Y', [dec(0.3)]), line('b1', 'B', 'X', [dec(0.7)])], { A, B, S });
+  const sx = E.efficiencyFor(I, { unit: S, model: 'X', cards: 1 }).decode;
+  same('same chip: the sibling running this model comes before the generation', `${sx.level} ${sx.lines} ${sx.via}`, 'chip-model 2 Card A');
+  near('same chip: its median', sx.share, 0.5);
+  same('same chip: then the sibling running anything', E.efficiencyFor(I, { unit: S, model: 'Z', cards: 1 }).decode.level, 'chip');
+  same('same chip: a card with no link skips the level', E.efficiencyFor(I, { unit: { id: 'T', arch: 'g' }, model: 'X', cards: 1 }).decode.level, 'arch');
+}
+
 // Prefill shares are shares of a rate at the precision the engine multiplied
 // in. Card C rates INT8 at 200 and FP16 at 100: an INT8 line at 10% reached 20
 // tera-ops, an FP16 line at 30% reached 30. Against INT8 they are 10% and 15%;

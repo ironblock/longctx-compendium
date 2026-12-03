@@ -504,6 +504,8 @@ await settle();
   check("the 3090's expected turn rests on its own Inkling lines", /this card with Inkling 2 Mini/.test(expected), expected);
   const p40 = await page.locator('#ceilTable tbody tr', { hasText: 'Tesla P40 24GB' }).first().locator('td').nth(6).textContent();
   check('a card with no readings says its shares are borrowed', /borrowed from every card/.test(p40), p40);
+  const maxq = await page.locator('#ceilTable tbody tr', { hasText: 'RTX PRO 6000 Blackwell Max-Q' }).first().locator('td').nth(6).textContent();
+  check('the Max-Q edition takes its shares from the same chip', /same chip \(RTX PRO 6000 Blackwell 96GB\)/.test(maxq), maxq);
   await page.selectOption('#modelSelect', before);
   await settle();
 }

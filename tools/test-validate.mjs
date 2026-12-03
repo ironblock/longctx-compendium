@@ -29,6 +29,15 @@ const R = 'x_5090_qwen3_32b_llamacpp';
 // Each case breaks the data one way and names the substring the failure must
 // mention, so a check that starts passing for the wrong reason still fails.
 const CASES = [
+  ['a same-chip link to a unit that does not exist', 'sameChipAs names unknown unit', d => {
+    unit(d, 'rtx_pro_6000_maxq').sameChipAs = 'no_such_card';
+  }],
+  ['a same-chip link across generations', 'one die cannot be two generations', d => {
+    unit(d, 'rtx_pro_6000_maxq').sameChipAs = 'rtx_3090';
+  }],
+  ['a same-chip link to a unit that links on', 'point at the unit with the evidence', d => {
+    unit(d, 'rtx_pro_6000').sameChipAs = 'rtx_pro_6000_maxq';
+  }],
   ['an estimated figure in the ledger', 'must be one of', d => {
     line(d, R).results[0].confidence = 'e';
   }],

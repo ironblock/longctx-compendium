@@ -3214,6 +3214,7 @@
     {
       "id": "v100_pcie_32",
       "label": "Tesla V100 PCIe 32GB",
+      "sameChipAs": "v100_sxm2",
       "vendor": "NVIDIA",
       "arch": "volta",
       "memoryGB": 32,
@@ -4025,6 +4026,7 @@
     {
       "id": "rtx_3090_ti",
       "label": "GeForce RTX 3090 Ti 24GB",
+      "sameChipAs": "rtx_3090",
       "vendor": "NVIDIA",
       "memoryGB": 24,
       "memoryBandwidthGBs": 1008,
@@ -6909,6 +6911,7 @@
     {
       "id": "v100s_pcie_32",
       "label": "Tesla V100S PCIe 32GB",
+      "sameChipAs": "v100_sxm2",
       "vendor": "NVIDIA",
       "arch": "volta",
       "released": "2019-11",
@@ -7211,6 +7214,7 @@
     {
       "id": "rtx_pro_6000_maxq",
       "label": "RTX PRO 6000 Blackwell Max-Q 96GB",
+      "sameChipAs": "rtx_pro_6000",
       "vendor": "NVIDIA",
       "arch": "blackwell",
       "released": "2025-04",

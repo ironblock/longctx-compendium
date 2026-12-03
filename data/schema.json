@@ -439,6 +439,11 @@
           "type": "string",
           "description": "A short name for chart labels."
         },
+        "sameChipAs": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$",
+          "description": "Another catalog unit on the same die with the same memory size, differing only in clocks, power, memory speed or board (a Max-Q edition, a Ti refresh, a PCIe card of an SXM module). Its readings stand in for this unit's in the expected turn after this unit's own and before the chip generation's. Point at the unit with the evidence, never at one that itself points elsewhere."
+        },
         "formatOverrides": {
           "$ref": "#/definitions/formatSet",
           "description": "Where this card differs from its generation. Needs a note on the unit saying why."

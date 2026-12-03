@@ -8,8 +8,10 @@
  *
  *   1. this card running this model,
  *   2. this card running any model,
- *   3. any card of this chip generation,
- *   4. every card in the ledger.
+ *   3. a card on the same die (a Max-Q edition, a Ti refresh) running this
+ *      model, then running any model, where the catalog links one,
+ *   4. any card of this chip generation,
+ *   5. every card in the ledger.
  *
  * Each serving line casts one vote (the median of its own readings), so a
  * line with many depths does not outweigh one with a single reading. One-card
@@ -31,7 +33,7 @@
  */
 
 /** Fewest serving lines a level needs before it is used. */
-export const MIN_LINES = { model: 1, unit: 2, arch: 2, ledger: 1 };
+export const MIN_LINES = { model: 1, unit: 2, 'chip-model': 1, chip: 2, arch: 2, ledger: 1 };
 
 const median = xs => {
   if (!xs.length) return null;
@@ -89,7 +91,7 @@ export function efficiencyIndex(lines, unitById) {
  * level with enough lines. Returns the share, the level it came from, and how
  * many lines and readings stand behind it.
  */
-function shareAt(index, metric, { unit, arch, model, multi, precision = null }) {
+function shareAt(index, metric, { unit, arch, model, multi, sibling = null, precision = null }) {
   // A prefill vote at another precision is converted through the throughput it
   // reached; one whose card has no rating at the target precision drops out.
   const shareOf = v => {
@@ -103,6 +105,9 @@ function shareAt(index, metric, { unit, arch, model, multi, precision = null }) 
   const levels = [
     ['model', v => v.unit === unit && v.model === model && v.multi === multi],
     ['unit', v => v.unit === unit && v.multi === multi],
+    // The same die under another name: its lines, with this card's own.
+    ['chip-model', v => sibling != null && (v.unit === sibling || v.unit === unit) && v.model === model && v.multi === multi],
+    ['chip', v => sibling != null && (v.unit === sibling || v.unit === unit) && v.multi === multi],
     ['arch', v => arch != null && v.arch === arch && v.multi === multi],
     ['ledger', v => v.multi === multi],
     // Too few multi-card lines: fall back to one-card ones, and say so.
@@ -112,7 +117,8 @@ function shareAt(index, metric, { unit, arch, model, multi, precision = null }) 
     const vs = index.votes.filter(v => f(v) && has(v));
     const need = MIN_LINES[level === 'ledger-single' ? 'ledger' : level];
     if (vs.length >= need) {
-      return { share: median(vs.map(shareOf)), level, lines: vs.length, readings: vs.reduce((n, v) => n + v[`${metric}N`], 0), converted: vs.filter(converted).length };
+      const via = level.startsWith('chip') ? vs.find(v => v.unit === sibling)?.card?.label ?? sibling : null;
+      return { share: median(vs.map(shareOf)), level, lines: vs.length, readings: vs.reduce((n, v) => n + v[`${metric}N`], 0), converted: vs.filter(converted).length, via };
     }
   }
   return null;
@@ -124,7 +130,7 @@ function shareAt(index, metric, { unit, arch, model, multi, precision = null }) 
  * prefill shares are taken as they are.
  */
 export function efficiencyFor(index, { unit, model, cards = 1, precision = null }) {
-  const q = { unit: unit.id, arch: unit.arch ?? null, model, multi: cards > 1 };
+  const q = { unit: unit.id, arch: unit.arch ?? null, model, multi: cards > 1, sibling: unit.sameChipAs ?? null };
   return { decode: shareAt(index, 'decode', q), prefill: shareAt(index, 'prefill', { ...q, precision }), fixed: index.fixed };
 }
 

@@ -134,6 +134,14 @@ for (const u of doc.units ?? []) {
   const at = `unit "${u.id}"`;
   if (!u.arch) warn(at, 'names no chip generation (arch), so every format reads as unknown');
   else if (!archById[u.arch]) fail(at, `names unknown architecture "${u.arch}"`);
+  if (u.sameChipAs != null) {
+    const t = unitById[u.sameChipAs];
+    if (!t) fail(at, `sameChipAs names unknown unit "${u.sameChipAs}"`);
+    else if (t.id === u.id) fail(at, 'sameChipAs names itself');
+    else if (t.arch !== u.arch) fail(at, `sameChipAs names "${t.id}", a ${t.arch} card, but this is ${u.arch}: one die cannot be two generations`);
+    else if (t.sameChipAs != null) fail(at, `sameChipAs names "${t.id}", which itself points at "${t.sameChipAs}" -- point at the unit with the evidence`);
+    else if (t.memoryGB !== u.memoryGB) warn(at, `sameChipAs names "${t.id}" with ${t.memoryGB} GB against this unit's ${u.memoryGB} GB`);
+  }
   if (u.formatOverrides && !u.note) fail(at, 'overrides its generation\'s formats without a note saying why');
 
   // A rated figure proves the matrix path exists; a generation that says it
