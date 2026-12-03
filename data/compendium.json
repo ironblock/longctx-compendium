@@ -6224,7 +6224,7 @@
           "usd": 1300,
           "asOf": "2026-12",
           "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
-          "note": "Asking (Buy It Now); condition not recorded. Sought as a \"Tesla T40\"; whether the listing is the PG150 SKU 210 board described here was not recorded."
+          "note": "Asking (Buy It Now); condition not recorded. Sought as a \"Tesla T40\". The maintainer has examined one of these boards in person, and the listing looked the same; the listing's part number was not recorded."
         }
       },
       "process": "TSMC 12nm FFN",
