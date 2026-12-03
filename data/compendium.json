@@ -20377,6 +20377,106 @@
           "note": "Cold request; prompt size as for the prefill reading."
         }
       ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10-10",
+      "recorded": "2026-12-03",
+      "id": "x_p40x2_qwen38_27b_q4kxl_llamacpp_tensor",
+      "label": "Qwen3.8-27B · AP-Q4_K_XL · llama.cpp v0.5.0 · 2× P40, tensor split",
+      "model": "qwen38_27b",
+      "rig": {
+        "units": [
+          {
+            "unit": "p40",
+            "count": 2
+          }
+        ],
+        "host": {
+          "note": "Xeon E5-2699 v3 (18 cores, AVX2), 125 GB RAM, Ubuntu 22.04; both cards on PCIe 3.0 x16, driver 550.144.03."
+        }
+      },
+      "parallel": {
+        "mode": "tensor",
+        "degree": 2,
+        "note": "llama.cpp -sm tensor across both cards."
+      },
+      "engine": {
+        "name": "llama.cpp",
+        "version": "v0.5.0",
+        "commit": "7fe450e19",
+        "note": "Build 11146; -c 131072 -ngl 99 -fa 1 -sm tensor. The submitter reports v0.4.0-dev gave the same decode (22.67 tok/s)."
+      },
+      "quant": {
+        "format": "Qwen3.8-27B-AP-Q4_K_XL GGUF",
+        "key": "q4_k_xl",
+        "note": "The folder names the file but not its publisher or size, so the bits per weight, and with them the ceiling, are unknown."
+      },
+      "hazards": [
+        "A side comparison in a community report about another engine: the folder gives these figures as \"context\" for its Strata run, with fewer details than its main legs.",
+        "The prefill rates are the README's rounded medians (\"≈388/390\"); the times to first token are from its raw timings."
+      ],
+      "provenance": {
+        "kind": "review",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/niko1221/strata/blob/03bb4f48bad58361bd44a3a5b360fa20ab0de6a8/docs/bench-results/2026-10-10-community-2x-p40-iq3_s/README.md, \"llama.cpp on the same machine (context)\": \"Qwen3.8-27B-AP-Q4_K_XL, `-sm tensor` both P40s: decode **22.7 tok/s** (llama.cpp v0.4.0-dev and v0.5.0 agree exactly), prompt ≈388/390 tok/s at the same 3.9K/21.9K fresh-token counts.\"; https://github.com/niko1221/strata/blob/03bb4f48bad58361bd44a3a5b360fa20ab0de6a8/docs/bench-results/2026-10-10-community-2x-p40-iq3_s/raw-results.md, \"llama.cpp 27B arms (v0.5.0 build 11146 / 7fe450e19, -c 131072 -ngl 99 -fa 1 -sm tensor)\": \"none:     decode 22.70 tok/s (256-tok stream), ttft 0.43s; prompt ttft 10.50s (~3.9K), 55.70s (~21.9K)\""
+      },
+      "note": "A community 2× P40 machine in the Strata repository's benchmark folders. With MTP drafting (--spec-type draft-mtp --spec-draft-n-max 4) the same report gives 24.9 tok/s at 33% acceptance. On the same machine Strata ran Qwen3.8-Flash-Next IQ3_S at 35.0 tok/s decode with MTP.",
+      "results": [
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 22.7,
+          "confidence": "m~",
+          "depthNote": "A 256-token stream after a short prompt (0.43 s to first token); the folder's decode leg uses a 15-27-token system prompt.",
+          "note": "No drafter."
+        },
+        {
+          "metric": "prefill",
+          "depth": 3918,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 388,
+          "confidence": "m~",
+          "prefillBasis": "cold",
+          "note": "About 3.9K fresh tokens; the Strata legs of the same folder use 3,918."
+        },
+        {
+          "metric": "prefill",
+          "depth": 21858,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 390,
+          "confidence": "m~",
+          "prefillBasis": "cold",
+          "note": "About 21.9K fresh tokens; the Strata legs of the same folder use 21,858."
+        },
+        {
+          "metric": "ttft",
+          "depth": 3918,
+          "newTokens": 3918,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 10.5,
+          "confidence": "m~",
+          "note": "Fresh prompt of about 3.9K tokens."
+        },
+        {
+          "metric": "ttft",
+          "depth": 21858,
+          "newTokens": 21858,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 55.7,
+          "confidence": "m~",
+          "note": "Fresh prompt of about 21.9K tokens."
+        }
+      ]
     }
   ],
   "candidates": [
