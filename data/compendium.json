@@ -2322,8 +2322,10 @@
       ],
       "pricing": {
         "street": {
-          "usd": 4699,
-          "asOf": "2026-07"
+          "usd": 6500,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. NVIDIA's own Founders Edition price was $4,699 in July (up from $3,999 at launch; Tom's Hardware)."
         },
         "msrp": {
           "usd": 3999,
@@ -2649,6 +2651,14 @@
       "arch": "apple_m5",
       "memoryGB": 512,
       "memoryBandwidthGBs": 1200,
+      "pricing": {
+        "street": {
+          "usd": 25500,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now), for a whole Mac Studio with 512 GB; the GPU bin and storage were not recorded. Apple's own price and availability were not checked."
+        }
+      },
       "sources": [
         "https://www.apple.com/mac-studio/specs/ -- M5 Ultra \"30-core CPU ... 64-core GPU | Neural Accelerators ... 1.2TB/s memory bandwidth\"; \"Configurable to: M5 Ultra with 36-core CPU, 80-core GPU, and 32-core Neural Engine (1.2TB/s memory bandwidth)\"; \"96GB unified memory | Configurable to: 256GB or 512GB (M5 Ultra with 36-core CPU and 80-core GPU)\"",
         "https://www.apple.com/newsroom/2026/08/apple-introduces-new-mac-studio-with-m5-max-and-m5-ultra/ -- \"Combined with up to 512GB of unified memory and 1.2TB/s of memory bandwidth, 50 percent higher than before\"; \"Mac Studio with M5 Ultra starts at $5,499 (U.S.)\"; \"Mac Studio with 512GB of unified memory is coming in late October.\"",
@@ -2656,7 +2666,7 @@
         "https://tzakharko.github.io/apple-neural-accelerators-benchmark/",
         "https://github.com/philipturner/metal-benchmarks"
       ],
-      "note": "Announced, not shipping: Apple's configurator still said \"512GB memory option for M5 Ultra coming late October\" on 2026-10-15, with no price. Every M5 Ultra benchmark so far is on a 96GB or 256GB machine. Apple gives the bandwidth as \"1.2TB/s\" for both GPU bins; 1,228 GB/s (twice the M5 Max) appears in community tables, but Apple has not said the chip is two M5 Max dies. Apple publishes no per-precision GPU compute figures. The GPU gets only part of the RAM by default.",
+      "note": "Apple's configurator said \"512GB memory option for M5 Ultra coming late October\" on 2026-10-15, with no price; by 2026-12-03 one was listed on eBay. Every M5 Ultra benchmark so far is on a 96GB or 256GB machine. Apple gives the bandwidth as \"1.2TB/s\" for both GPU bins; 1,228 GB/s (twice the M5 Max) appears in community tables, but Apple has not said the chip is two M5 Max dies. Apple publishes no per-precision GPU compute figures. The GPU gets only part of the RAM by default.",
       "peerLink": {
         "maxCards": 0,
         "source": "https://www.apple.com/newsroom/2026/08/apple-introduces-new-mac-studio-with-m5-max-and-m5-ultra/ -- \"A cluster of four Mac Studio systems delivers up to a remarkable 3x faster AI inference than a single system.\"",
@@ -2690,8 +2700,10 @@
       "memoryGB": 128,
       "pricing": {
         "street": {
-          "usd": 2566,
-          "asOf": "2026-07"
+          "usd": 3300,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now), for a whole NIMO mini PC with 128 GB: the chip is not sold alone. Condition not recorded. Replaces a July figure of $2,566 whose source was not recorded."
         }
       },
       "power": {
@@ -2742,7 +2754,7 @@
         "street": {
           "usd": 1500,
           "asOf": "2026-07",
-          "note": "The maintainer's observation, July 2026; prices for this card are all over the place. The reference post (2025) cites one Bilibili buyer at 2,200 yuan (about $305 then), and its author bought four on eBay at an unstated \"bargain\" price. ServeTheHome, August 2024: \"current cheapest one ~$2500 on ebay\" (gsrcrxsi) against \"700$ on ebay and less in china if lucky else 1-1.2k in china\" (Leiko). Earlier and later on the same thread: \"cheapest A100 Drive SXM2 on eBay is about $1200\" (gsrcrxsi, 2024-10-30), and by June 2025 \"almost all the low-priced PG199s on eBay are sold out\" (blackcat1402)."
+          "note": "The maintainer's observation, July 2026; prices for this card are all over the place. The reference post (2025) cites one Bilibili buyer at 2,200 yuan (about $305 then), and its author bought four on eBay at an unstated \"bargain\" price. ServeTheHome, August 2024: \"current cheapest one ~$2500 on ebay\" (gsrcrxsi) against \"700$ on ebay and less in china if lucky else 1-1.2k in china\" (Leiko). Earlier and later on the same thread: \"cheapest A100 Drive SXM2 on eBay is about $1200\" (gsrcrxsi, 2024-10-30), and by June 2025 \"almost all the low-priced PG199s on eBay are sold out\" (blackcat1402). No Buy It Now listing was found on eBay on 2026-12-03."
         }
       },
       "power": {
@@ -3110,6 +3122,14 @@
       "vendor": "NVIDIA",
       "arch": "volta",
       "memoryGB": 32,
+      "pricing": {
+        "street": {
+          "usd": 1150,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "compute": {
         "unit": "Tops",
         "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/dgx-station/dgx-station-data-science-supercomputer-datasheet-v4.pdf",
@@ -3138,7 +3158,7 @@
         "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/dgx-station/dgx-station-data-science-supercomputer-datasheet-v4.pdf",
         "https://forums.developer.nvidia.com/t/server/108344"
       ],
-      "note": "The DGX Station's own V100. \"GPU - current units 4 NVIDIA Tesla V100-DGXS-32GB with 32 GB per GPU (128 GB total)\"; \"GPU - earlier units 4 NVIDIA Tesla V100-DGXS-16GB with 16 GB per GPU\" (DGX Station User Guide); the 16 GB version is not carried. Not sold separately. NVIDIA publishes no per-card bandwidth for it. Third-party spec aggregators list 32 GB of HBM2 at 876 MHz on a 4096-bit bus, about 897 GB/s, the same as the SXM2 module, but none of them is first-party, so no bandwidth is recorded and the page shows no decode ceiling for it. Software as for every Volta part: see the volta generation."
+      "note": "The DGX Station's own V100. \"GPU - current units 4 NVIDIA Tesla V100-DGXS-32GB with 32 GB per GPU (128 GB total)\"; \"GPU - earlier units 4 NVIDIA Tesla V100-DGXS-16GB with 16 GB per GPU\" (DGX Station User Guide); the 16 GB version is not carried. Not sold separately by NVIDIA; pulled cards turn up secondhand. NVIDIA publishes no per-card bandwidth for it. Third-party spec aggregators list 32 GB of HBM2 at 876 MHz on a 4096-bit bus, about 897 GB/s, the same as the SXM2 module, but none of them is first-party, so no bandwidth is recorded and the page shows no decode ceiling for it. Software as for every Volta part: see the volta generation."
     },
     {
       "id": "v100_sxm3_32",
@@ -3146,6 +3166,14 @@
       "vendor": "NVIDIA",
       "arch": "volta",
       "memoryGB": 32,
+      "pricing": {
+        "street": {
+          "usd": 600,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "compute": {
         "unit": "Tops",
         "source": "https://developer.download.nvidia.com/video/gputechconf/gtc/2019/presentation/s9241-all-you-need-to-know-about-programming-nvidia-dgx-2.pdf",
@@ -3191,6 +3219,14 @@
       "memoryGB": 32,
       "memoryBandwidthGBs": 900,
       "tdpW": 250,
+      "pricing": {
+        "street": {
+          "usd": 1000,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://images.nvidia.com/content/technologies/volta/pdf/tesla-volta-v100-datasheet-letter-fnl-web.pdf"
       ],
@@ -3292,9 +3328,10 @@
       "memoryGB": 80,
       "pricing": {
         "street": {
-          "usd": 8000,
-          "asOf": "2026-07",
-          "note": "Used $4,000-$9,000; SXM4 used ~50% below MSRP. Deep, liquid secondary market -- best-value used data-center card per Q1 2026 survey."
+          "usd": 9400,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. Replaces a July figure of $8,000 from a research report (used $4,000-$9,000)."
         },
         "msrp": {
           "usd": 13000,
@@ -3672,15 +3709,16 @@
       "memoryBandwidthGBs": 2039,
       "tdpW": 350,
       "pricing": {
+        "street": {
+          "usd": 27000,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. Replaces an August figure of $21,000 from a research report (used $15,000-$28,000)."
+        },
         "msrp": {
           "usd": 26000,
           "asOf": "2026-08",
           "note": "Range $22,000-$30,970 new."
-        },
-        "street": {
-          "usd": 21000,
-          "asOf": "2026-08",
-          "note": "Used $15,000-$28,000; prices stabilized after 2023 peak."
         }
       },
       "sources": [
@@ -3993,10 +4031,10 @@
       "tdpW": 450,
       "pricing": {
         "street": {
-          "usd": 1240,
-          "asOf": "2026-08",
-          "source": "bestvaluegpu.com",
-          "note": "~$1,200-$1,400 used band, avg $1,240. Corrected from an initial $800-$1,200 pull, traced to the same parts-only-listing contamination affecting RTX 3090 pricing (see that unit's note). New-old-stock is scarce."
+          "usd": 2000,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. Replaces an August figure of $1,240 (bestvaluegpu.com, used, after parts-only listings were removed)."
         }
       },
       "sources": [
@@ -4218,8 +4256,9 @@
       "pricing": {
         "street": {
           "usd": 8500,
-          "asOf": "2026-08",
-          "note": "Range $7,500-$10,000 new; used $7,300+ (eBay)."
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. The same as the August research report's figure (new $7,500-$10,000; used from $7,300 on eBay)."
         }
       },
       "sources": [
@@ -4684,9 +4723,10 @@
       "tdpW": 200,
       "pricing": {
         "street": {
-          "usd": 750,
-          "asOf": "2026-08",
-          "note": "No confirmed MSRP -- Intel says pricing will vary by AIB partner (ARKN, ASRock, Gunnir, Maxsun, Sparkle); CraftRigs estimates $700-800. AIB-partner-only, shipping mid-Apr 2026."
+          "usd": 1655,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. Replaces a pre-launch estimate of $750 (CraftRigs, $700-$800); Intel publishes no MSRP and pricing varies by partner."
         }
       },
       "sources": [
@@ -4801,8 +4841,9 @@
       "pricing": {
         "street": {
           "usd": 2000,
-          "asOf": "2026-08",
-          "note": "User-observed eBay secondary-market listings, Aug 2026 -- decommissioned/pulled datacenter cards. No confirmed original MSRP: Max Series cards sold primarily through OEM/system-integrator channels (Supermicro etc.), not direct retail list pricing."
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. The same as the maintainer's August observation. Decommissioned cards; Intel sold Max Series cards through OEMs, with no list price."
         }
       },
       "sources": [
@@ -5026,6 +5067,14 @@
       "released": "2019-06",
       "memoryBandwidthGBs": 1000,
       "tdpW": 300,
+      "pricing": {
+        "street": {
+          "usd": 2000,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "formFactor": {
         "name": "OAM",
         "source": "https://old.hotchips.org/hc31/HC31_1.14_HabanaLabs.Eitan_Medina.v9.pdf -- \"HL-205: OCP Accelerator Module 0.9 spec compliant\", \"Max Power Consumption 300W\" (Habana, Hot Chips 2019)"
@@ -5557,6 +5606,14 @@
       "memoryGB": 141,
       "memoryBandwidthGBs": 4800,
       "tdpW": 600,
+      "pricing": {
+        "street": {
+          "usd": 50000,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. An earlier ask of $32,000 (2026-10-22) was a scam listing."
+        }
+      },
       "sources": [
         "https://www.nvidia.com/en-us/data-center/h200/ -- \"Specifications | NVIDIA H200 GPU | H200 SXM¹ | H200 NVL¹ | FP64 | 34 TFLOPS | 30 TFLOPS | ... FP32 | 67 TFLOPS | 60 TFLOPS | TF32 Tensor Core² | 989 TFLOPS | 835 TFLOPS | BFLOAT16 Tensor Core² | 1,979 TFLOPS | 1,671 TFLOPS | FP16 Tensor Core² | 1,979 TFLOPS | 1,671 TFLOPS | FP8 Tensor Core² | 3,958 TFLOPS | 3,341 TFLOPS | INT8 Tensor Core² | 3,958 TFLOPS | 3,341 TFLOPS | GPU Memory | 141GB | 141GB | GPU Memory Bandwidth | 4.8TB/s | 4.8TB/s | ... Max Thermal Design Power (TDP) | Up to 700W (configurable) | Up to 600W (configurable)\" (² With sparsity)",
         "https://dam-cdn.nvd.orangelogic.com/AssetLink/7n7vya4684sdccfyy6kv37ek5lw702h7.pdf -- H200 NVL product brief PB-12128-001_v01 (April 2025), linked from NVIDIA's H200 page: \"Memory size | 141 GB | Memory bus width | 6016 bits | Peak memory bandwidth | 4,813 GBps\""
@@ -5579,7 +5636,7 @@
         },
         "note": "NVIDIA prints only sparse tensor rates (footnote: \"With sparsity\"); the dense figures are half, as for the SXM H200."
       },
-      "note": "The PCIe H200: the SXM card's 141 GB at 4.8 TB/s (the product brief says 4,813 GB/s), at up to 600 W rather than 700 and about 84% of its tensor rates. Passive. Unpriced: the only ask seen, $32,000 on eBay on 2026-10-22, was a scam listing.",
+      "note": "The PCIe H200: the SXM card's 141 GB at 4.8 TB/s (the product brief says 4,813 GB/s), at up to 600 W rather than 700 and about 84% of its tensor rates. Passive.",
       "peerLink": {
         "maxCards": 4,
         "options": [
@@ -5754,6 +5811,12 @@
         ]
       },
       "pricing": {
+        "street": {
+          "usd": 450,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. 81% above the $249 launch price."
+        },
         "msrp": {
           "usd": 249,
           "asOf": "2024-12"
@@ -5858,6 +5921,14 @@
       "released": "2024-11",
       "memoryGB": 128,
       "memoryBandwidthGBs": 546,
+      "pricing": {
+        "street": {
+          "usd": 4300,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now), for a whole 14-inch MacBook Pro with the M4 Max and 128 GB; other options (storage, GPU bin) not recorded."
+        }
+      },
       "sources": [
         "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
         "https://www.notebookcheck.net/Apple-M4-Max-40-core-GPU-Benchmarks-and-Specs.920457.0.html",
@@ -6146,6 +6217,14 @@
       "memoryGB": 24,
       "memoryBandwidthGBs": 624,
       "tdpW": 250,
+      "pricing": {
+        "street": {
+          "usd": 1300,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. Sought as a \"Tesla T40\"; whether the listing is the PG150 SKU 210 board described here was not recorded."
+        }
+      },
       "process": "TSMC 12nm FFN",
       "compute": {
         "unit": "Tops",
@@ -6181,7 +6260,7 @@
         "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-Quadro-RTX-6000-PCIe-Server-Card-PB-FINAL-1219.pdf -- Quadro RTX 6000 Server Card: \"Product SKU PG150 SKU 230 NVPN: 699-2G150-0230-xxx\", \"GPU SKU TU102-895-A1\", \"GPU clocks Base: 1275 MHz Boost: 1620 MHz\", \"Memory clocks Performance: 6501 MHz\", \"Memory bus width 384-bit\", \"Peak memory bandwidth Up to 624 GB/s\", \"Total board power 250 W\"",
         "https://www.pny.com/nvidia-quadro-rtx-6000-passive -- Highlights: \"Peak Single Precision FP32 Performance 14.9 TFLOPS\", \"Peak INT8 Performance 238.9 TOPS\", \"Deep Learning TFLOPS 119.4 Tensor TFLOPS\", \"Memory Bandwidth 624 GB/Sec\""
       ],
-      "note": "The DRIVE Constellation Simulator's GPU. NVIDIA never published it as a product: the driver names it \"NVIDIA Graphics Device\", and the PCI ID Repository's community entry calls 10de:1e38 a Tesla T40. Its board part number (692-2G150-0210) is the PG150 board of the passive Quadro RTX 6000 server card (699-2G150-0230), with the same TU102-895 die, 1,620 MHz boost, 6,501 MHz memory clock and 250 W, so the bandwidth is that card's 624 GB/s (6,501 MHz is 13 Gb/s a pin on a 384-bit bus, assuming the same bus). ECC is on by default and takes 1/16 of the memory: 23,040 MiB visible of 24 GiB. Whether the board has NVLink connectors was not recorded; none is in use in the DCS. No BF16, FP8 or FP4: BF16 checkpoints run as FP16. Unpriced: no listing found."
+      "note": "The DRIVE Constellation Simulator's GPU. NVIDIA never published it as a product: the driver names it \"NVIDIA Graphics Device\", and the PCI ID Repository's community entry calls 10de:1e38 a Tesla T40. Its board part number (692-2G150-0210) is the PG150 board of the passive Quadro RTX 6000 server card (699-2G150-0230), with the same TU102-895 die, 1,620 MHz boost, 6,501 MHz memory clock and 250 W, so the bandwidth is that card's 624 GB/s (6,501 MHz is 13 Gb/s a pin on a 384-bit bus, assuming the same bus). ECC is on by default and takes 1/16 of the memory: 23,040 MiB visible of 24 GiB. Whether the board has NVLink connectors was not recorded; none is in use in the DCS. No BF16, FP8 or FP4: BF16 checkpoints run as FP16."
     },
     {
       "id": "rtx_2080_ti_22gb",
@@ -6195,9 +6274,10 @@
       "process": "TSMC 12nm FFN",
       "pricing": {
         "street": {
-          "usd": 499,
-          "asOf": "2026-08",
-          "note": "Modded card, asking: Hardware Busters (2026-08-08) \"A 22GB RTX 2080 Ti Is $499 on eBay\"; the cheapest pre-modded unit it found later that month was $428. A Japanese shop converts a customer's card for about $282. The stock card launched at $999 (Founders Edition $1,199) in 2018."
+          "usd": 650,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now) for a modded card; condition not recorded. Replaces an August figure of $499 (Hardware Busters, 2026-08-08). The stock 11 GB card launched at $999 (Founders Edition $1,199) in 2018."
         }
       },
       "sources": [
@@ -6301,6 +6381,14 @@
       "memoryGB": 24,
       "memoryBandwidthGBs": 432,
       "tdpW": 70,
+      "pricing": {
+        "street": {
+          "usd": 3000,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/workstation-datasheet-blackwell-rtx-pro-4000-sff-nvidia-us-4016700.pdf -- \"24 GB GDDR7 with ECC\"; \"Memory Interface 192 bit\"; \"432 GB/s\"; \"770 AI TOPS\"; \"Single-Precision Performance 24 TFLOPS\"; \"Total board power: 70 W\"; \"PCIe 5.0 x8\" (\"Uses full-length PCIe interface\"); \"2.7” x 6.6” L, dual slot, half height\"; \"Thermal Solution Active\"",
         "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/ -- AI TOPS footnote: \"Theoretical FP4 TOPS using sparsity.\"",
@@ -6330,7 +6418,7 @@
           "tf32"
         ]
       },
-      "note": "A half-height, 70 W card: slot power only. NVIDIA publishes no price for RTX PRO cards and no street price is recorded yet. The announcement (August 2025) said \"coming later this year\"; no ship date was found.",
+      "note": "A half-height, 70 W card: slot power only. NVIDIA publishes no price for RTX PRO cards. The announcement (August 2025) said \"coming later this year\"; no ship date was found.",
       "peerLink": {
         "maxCards": 0,
         "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/workstation-datasheet-blackwell-rtx-pro-4000-sff-nvidia-us-4016700.pdf -- \"PCIe 5.0 x8\"",
@@ -6358,11 +6446,17 @@
       "memoryBandwidthGBs": 280,
       "tdpW": 70,
       "pricing": {
+        "street": {
+          "usd": 1750,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. 40% above NVIDIA's $1,250 launch estimate."
+        },
         "msrp": {
           "usd": 1250,
           "asOf": "2023-03",
           "source": "https://nvidianews.nvidia.com/news/nvidia-redefines-workstations-to-power-new-era-of-ai-design-industrial-metaverse",
-          "note": "NVIDIA's launch estimate: \"available from global distribution partners … starting in April at an estimated price of $1,250\" (2023-03-21). No street price recorded yet."
+          "note": "NVIDIA's launch estimate: \"available from global distribution partners … starting in April at an estimated price of $1,250\" (2023-03-21)."
         }
       },
       "sources": [
@@ -6416,6 +6510,14 @@
       "memoryGB": 12,
       "memoryBandwidthGBs": 288,
       "tdpW": 70,
+      "pricing": {
+        "street": {
+          "usd": 300,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a2000-12gb-datasheet.pdf -- \"NVIDIA RTX A2000 12GB 12GB GDDR6\"; \"192-bit\"; \"288 GB/s\"; \"Single-precision performance 8.0 TFLOPS\"; \"Tensor performance 63.9 TFLOPS\" (\"Effective teraFLOPS (TFLOPS) using the new sparsity feature\"); \"Total board power: 70 W\"; \"PCIe 4.0 x16\"; \"2.7” H x 6.6” L, dual slot\"; \"Thermal solution Active\"",
         "https://www.nvidia.com/en-us/products/workstations/rtx-a2000/ -- \"Low-Profile, Dual-Slot\"",
@@ -6467,11 +6569,17 @@
       "memoryBandwidthGBs": 224,
       "tdpW": 70,
       "pricing": {
+        "street": {
+          "usd": 500,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. 67% above the $299 launch price."
+        },
         "msrp": {
           "usd": 299,
           "asOf": "2025-05",
           "source": "https://download.intel.com/newsroom/2025/client-computing/Intel-Arc-Pro-B-Series-Press-Deck.pdf",
-          "note": "Intel's press deck: \"B50 $299 USD SEP\" (\"Intel pricing based on USD SEP as of 13 May 2025\"). At launch KitGuru reported a suggested retail price of $349 (2025-09-04, third party). No street price recorded yet."
+          "note": "Intel's press deck: \"B50 $299 USD SEP\" (\"Intel pricing based on USD SEP as of 13 May 2025\"). At launch KitGuru reported a suggested retail price of $349 (2025-09-04, third party)."
         }
       },
       "sources": [
@@ -6523,6 +6631,14 @@
       "memoryGB": 24,
       "memoryBandwidthGBs": 933,
       "tdpW": 165,
+      "pricing": {
+        "street": {
+          "usd": 2450,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-product-brief.pdf -- \"Memory type HBM2\", \"Memory size 24 GB\", \"Memory bus width 3072 bits\", \"Peak memory bandwidth Up to 933 GB/s\"; \"Total board power 165 W\"; \"PCI Express 4.0 ×16\"; \"Full-height, full-length (FHFL) 10.5\", dual-slot\"; \"Thermal solution Passive\"; \"Total Maximum NVLink Bandwidth 200 GB/s\"",
         "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-datasheet.pdf -- \"Max thermal design power (TDP) 165W\"; \"Peak FP64 5.2TF\", \"Peak FP32 10.3 TF\", \"TF32 Tensor Core 82 TF | 165 TF*\", \"BFLOAT16 Tensor Core 165 TF | 330 TF*\", \"Peak FP16 Tensor Core 165 TF | 330 TF*\", \"Peak INT8 Tensor Core 330 TOPS | 661 TOPS*\", \"Peak INT4 Tensor Core 661 TOPS | 1321 TOPS*\" (\"* With sparsity\"); \"NVLink Bridge for up to two GPUs\"",
@@ -6575,6 +6691,14 @@
       "memoryGB": 24,
       "memoryBandwidthGBs": 600,
       "tdpW": 150,
+      "pricing": {
+        "street": {
+          "usd": 3500,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a10/pdf/A10-Product-Brief.pdf -- \"Memory type GDDR6\", \"Memory size 24 GB\", \"Memory bus width 384 bits\", \"Peak memory bandwidth Up to 600 GB/sec\"; \"Total board power 150 W\"; \"PCI Express 4.0 ×16, x8; PCIe 3.0 x16\"; \"Full-height, full-length (FHFL) 10.5\", single slot\"; \"Thermal solution Passive\"",
         "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a10/pdf/datasheet-new/nvidia-a10-datasheet.pdf -- \"Max TDP Power 150W\"; \"FP32 31.2 TF\", \"TF32 Tensor Core 62.5 TF | 125 TF*\", \"BFLOAT16 Tensor Core 125 TF | 250 TF*\", \"FP16 Tensor Core 125 TF | 250 TF*\", \"INT8 Tensor Core 250 TOPS | 500 TOPS*\", \"INT4 Tensor Core 500 TOPS | 1000 TOPS*\" (\"*with sparsity\"); \"Interconnect PCIe Gen4: 64 GB/s\"",
@@ -6624,6 +6748,14 @@
       "memoryGB": 48,
       "memoryBandwidthGBs": 696,
       "tdpW": 300,
+      "pricing": {
+        "street": {
+          "usd": 3750,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://images.nvidia.com/content/Solutions/data-center/a40/nvidia-a40-datasheet.pdf -- \"48 GB GDDR6 with ECC\", \"Memory bandwidth 696 GB/s\"; \"Max power consumption 300 W\"; \"4.4\" (H) x 10.5\" (L) dual slot\"; \"Thermal solution Passive\"; \"Peak FP32 TFLOPS (non-Tensor) 37.4\", \"Peak TF32 Tensor TFLOPS 74.8 | 149.6*\", \"Peak FP16 Tensor TFLOPS with FP16 Accumulate 149.7 | 299.4*\", \"Peak BF16 Tensor TFLOPS with FP32 Accumulate 149.7 | 299.4*\", \"Peak INT8 Tensor TOPS 299.3 | 598.6*\", \"Peak INT 4 Tensor TOPS 598.7 | 1,197.4*\" (\"* Structural sparsity enabled\")",
         "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a40/NVIDIA%20A40%20Product%20Brief.pdf -- \"Memory bus width 384 bits\"; \"PCI Express 4.0 ×16\"; \"Total NVLink bridges supported by NVIDIA A40 1\", \"NVLink links per bridge 4\", \"Total maximum NVLink bandwidth (bi-directional) 112.5 GB/s\"",
@@ -6674,6 +6806,14 @@
       "memoryGB": 48,
       "memoryBandwidthGBs": 864,
       "tdpW": 300,
+      "pricing": {
+        "street": {
+          "usd": 6000,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/datasheets/L-40/product-brief-L40.pdf -- \"Memory type GDDR6\", \"Memory size 48 GB\", \"Memory bus width 384 bits\", \"Peak memory bandwidth 864 GB/s\"; \"Total board power 300 W default\"; \"PCI Express Gen4 x16\"",
         "https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf -- marked \"Preliminary specifications, subject to change\": \"Max Power Consumption 300W\"; \"4.4\" (H) x 10.5\" (L) - dual slot\"; \"Thermal Passive\"; \"NVLink Support No\"; \"FP32 TFLOPS 90.5\", \"TF32 Tensor Core TFLOPS 90.5 | 181**\", \"BFLOAT16 Tensor Core TFLOPS 181.05 | 362.1**\", \"FP16 Tensor Core 181.05 | 362.1**\", \"FP8 Tensor Core 362 | 724**\", \"Peak INT8 Tensor TOPS 362 | 724**\", \"Peak INT4 Tensor TOPS 724 | 1448**\" (\"** With Sparsity.\")",
@@ -6724,6 +6864,14 @@
       "memoryGB": 24,
       "memoryBandwidthGBs": 347,
       "tdpW": 250,
+      "pricing": {
+        "street": {
+          "usd": 275,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://images.nvidia.com/content/pdf/tesla/Tesla-P40-Product-Brief.pdf -- \"Memory size 24 GB\", \"Memory I/O 384-bit\", \"24 pcs 512M × 16 GDDR5\", \"Up to 347 GB/s\"; \"Total board power 250 W\"; \"PCI Express 3.0 ×16\"; \"4.376 inches × 10.5 inches, dual-slot\"; \"Thermal cooling solution Passive\"; \"Tesla P40 delivers 47 TOPS\" (INT8)",
         "https://nvidianews.nvidia.com/news/new-nvidia-pascal-gpus-accelerate-deep-learning-inference-6622422 -- September 12, 2016: \"Single Precision FLOPS* … 12\", \"INT8 TOPS* … 47\" (\"* With boost clock on\"); \"346GB/s\"; \"Tesla P4 and P40 are planned to be available in November and October, respectively\"",
@@ -6767,6 +6915,14 @@
       "memoryGB": 32,
       "memoryBandwidthGBs": 1134,
       "tdpW": 250,
+      "pricing": {
+        "street": {
+          "usd": 1080,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf -- V100 datasheet (Jan 2020), V100S PCIe column: \"32 GB HBM2\", \"Memory Bandwidth … 1134 GB/sec\"; \"Max Power Comsumption … 250 W\"; \"System Interface … PCIe Gen3\", \"Interconnect Bandwidth … 32 GB/sec\"; \"PCIe Full Height/Length\"; \"Thermal Solution Passive\"; \"Double-Precision Performance … 8.2 TFLOPS\", \"Single-Precision Performance … 16.4 TFLOPS\", \"Tensor Performance … 130 TFLOPS\"",
         "https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf -- \"Tensor Cores operate on FP16 input data with FP32 accumulation\"",
@@ -6812,6 +6968,14 @@
       "memoryGB": 24,
       "memoryBandwidthGBs": 768,
       "tdpW": 230,
+      "pricing": {
+        "street": {
+          "usd": 2250,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a5000-datasheet.pdf -- \"24GB GDDR6\"; \"Memory interface 384-bit\"; \"Memory bandwidth 768 GB/s\"; \"Total board power: 230 W\"; \"System interface PCIe 4.0 x16\"; \"4.4” H x 10.5” L, dual slot, full height\"; \"Thermal solution Active\"; \"Low profile bridges connect two NVIDIA RTX A5000 GPUs\", \"112.5 GB/s (bidirectional)\"; \"Single-precision performance 27.8 TFLOPS\"; \"Tensor performance 222.2 TFLOPS\" (\"Effective teraFLOPS (TFLOPS) using the new sparsity feature\")",
         "https://nvidianews.nvidia.com/news/new-nvidia-rtx-gpus-power-next-generation-of-workstations-and-pcs-for-millions-of-artists-designers-engineers-and-virtual-desktop-users -- April 12, 2021: \"available from global distribution partners and OEMs starting later this month\"",
@@ -6866,6 +7030,14 @@
       "memoryGB": 32,
       "memoryBandwidthGBs": 870,
       "tdpW": 250,
+      "pricing": {
+        "street": {
+          "usd": 1500,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/productspage/quadro/quadro-desktop/quadro-volta-gv100-data-sheet-us-nvidia-704619-r3-web.pdf -- \"32GB HBM2\"; \"Memory Interface 4096-bit\"; \"Up to 870 GB/s\"; \"Max Power Consumption 250 W\"; \"PCIe 3.0 x 16\"; \"4.4” H x 10.5” L, Dual Slot, Full Height\"; \"Thermal Solution Active\"; \"Connects 2 Quadro GV100 GPUs\"; \"NVIDIA NVLink Bandwidth 200 GB/s\"; \"Tensor Performance 118.5 TFLOPS\"",
         "https://nvidianews.nvidia.com/news/nvidia-reinvents-the-workstation-with-real-time-ray-tracing -- March 27, 2018: \"7.4 teraflops of double-precision, 14.8 teraflops of single-precision and 118.5 teraflops of deep learning performance\"; \"available now on nvidia.com\"",
@@ -6911,11 +7083,17 @@
       "memoryBandwidthGBs": 960,
       "tdpW": 360,
       "pricing": {
+        "street": {
+          "usd": 1800,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. 80% above the $999 launch price."
+        },
         "msrp": {
           "usd": 999,
           "asOf": "2025-01",
           "source": "https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics",
-          "note": "\"will be available on Jan. 30 at … $999\". No street price recorded yet."
+          "note": "\"will be available on Jan. 30 at … $999\"."
         }
       },
       "sources": [
@@ -6972,11 +7150,17 @@
       "memoryBandwidthGBs": 896,
       "tdpW": 300,
       "pricing": {
+        "street": {
+          "usd": 1000,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. 34% above the $749 launch price."
+        },
         "msrp": {
           "usd": 749,
           "asOf": "2025-01",
           "source": "https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics",
-          "note": "\"available starting in February at $749\". No street price recorded yet."
+          "note": "\"available starting in February at $749\"."
         }
       },
       "sources": [
@@ -7033,6 +7217,14 @@
       "memoryGB": 96,
       "memoryBandwidthGBs": 1792,
       "tdpW": 300,
+      "pricing": {
+        "street": {
+          "usd": 15000,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-6000-max-q/workstation-datasheet-blackwell-rtx-pro-6000-max-q-nvidia-us-5349650-web.pdf -- \"96 GB GDDR7 with ECC\"; \"512-bit\"; \"1792 GB/s\"; \"NVIDIA® CUDA® Cores 24,064\"; \"3511 AI TOPS\" (\"Effective FP4 TOPS with sparsity\"); \"Single-Precision Performance 110 TFLOPS\"; \"PCIe 5.0 x16\"; \"Total board power: 300 W\"; \"4.4” x 10.5” L, dual slot, full height\"; \"Thermal Solution Active\"",
         "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1_1.pdf -- Table 4, \"RTX PRO 6000 Blackwell Max-Q Workstation Edition\" column: \"GPU Boost Clock (MHz) 2280\"; \"Peak FP32 TFLOPS (non-Tensor) 109.7\"; dense/sparse \"Peak FP4 Tensor TFLOPS with FP32 Accumulate (FP4 AI TOPS) 1755.7/3511.4\", \"Peak FP8 Tensor TFLOPS with FP32 Accumulate 877.9/1755.7\", \"Peak FP16 Tensor TFLOPS with FP32 Accumulate 438.9/877.9\", \"Peak BF16 Tensor TFLOPS with FP32 Accumulate 438.9/877.9\", \"Peak TF32 Tensor TFLOPS 219.5/438.9\", \"Peak INT8 Tensor TOPS 877.9/1755.7\"; \"TGP 300W\"",
@@ -7088,6 +7280,14 @@
       "memoryGB": 32,
       "memoryBandwidthGBs": 896,
       "tdpW": 200,
+      "pricing": {
+        "street": {
+          "usd": 4200,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf -- \"32 GB GDDR7 with ECC\"; \"256-bit\"; \"Memory bandwidth 896 GB/s\"; \"NVIDIA® CUDA® Cores 10,496\"; \"1,617 AI TOPS\" (\"Effective FP4 TOPS with sparsity.\"); \"Single-precision performance 51 TFLOPS\"; \"PCIe 5.0 x16\"; \"Total board power: 200 W\"; \"4.4” x 10.5” L, dual slot, full height\"; \"Active\"",
         "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4500/ -- \"200 W\"",
@@ -7117,7 +7317,7 @@
           "tf32"
         ]
       },
-      "note": "32 GB at 896 GB/s for 200 W, with 10,496 CUDA cores. Announced for \"the summer\" of 2025; no ship month was found. NVIDIA publishes no price for RTX PRO cards and no street price is recorded yet.",
+      "note": "32 GB at 896 GB/s for 200 W, with 10,496 CUDA cores. Announced for \"the summer\" of 2025; no ship month was found. NVIDIA publishes no price for RTX PRO cards.",
       "peerLink": {
         "maxCards": 0,
         "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf -- \"PCIe 5.0 x16\"",
@@ -7144,6 +7344,14 @@
       "memoryGB": 24,
       "memoryBandwidthGBs": 672,
       "tdpW": 145,
+      "pricing": {
+        "street": {
+          "usd": 2600,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf -- \"24 GB GDDR7 with ECC\"; \"192-bit\"; \"Memory andwidth 672 GB/s\" (sic); \"NVIDIA® CUDA® Cores 8,960\"; \"AI Performance 1,178 AI TOPS\" (\"Theoretical FP4 TOPS using the sparsity feature.\"); \"Single-Precision Performance 37 TFLOPS\"; \"PCIe 5.0 x16\"; \"Total board power: 145 W\"; \"4.4” x 9.5” L, single slot, full height\"; \"Active\"",
         "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4000/ -- \"1290 TOPS\" (\"Theoretical FP4 TOPS using sparsity.\"); \"40 TFLOPS\" (single precision); \"145 W\"",
@@ -7175,7 +7383,7 @@
           "tf32"
         ]
       },
-      "note": "A single-slot, 24 GB card. NVIDIA gives its power two ways: 145 W in the current US datasheet and product page, 140 W in the March 2025 datasheet and several regional product pages; 145 W is recorded. Not the 70 W SFF Edition, which is its own entry. NVIDIA publishes no price for RTX PRO cards and no street price is recorded yet.",
+      "note": "A single-slot, 24 GB card. NVIDIA gives its power two ways: 145 W in the current US datasheet and product page, 140 W in the March 2025 datasheet and several regional product pages; 145 W is recorded. Not the 70 W SFF Edition, which is its own entry. NVIDIA publishes no price for RTX PRO cards.",
       "peerLink": {
         "maxCards": 0,
         "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf -- \"PCIe 5.0 x16\"",
@@ -7202,6 +7410,14 @@
       "memoryGB": 16,
       "memoryBandwidthGBs": 288,
       "tdpW": 70,
+      "pricing": {
+        "street": {
+          "usd": 1200,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded."
+        }
+      },
       "sources": [
         "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-2000/workstation-datasheet-blackwell-rtx-pro-2000-nvidia-us-4016661.pdf -- \"16 GB GDDR7 with ECC\"; \"128-bit\"; \"Memory Bandwidth 288 GB/s\"; \"545 AI TOPS\" (\"Effective FP4 TOPS with sparsity.\"); \"Single-Precision Performance 17 TFLOPS\"; \"PCIe 5.0 x8\" (\"Uses full-length PCIe interface.\"); \"Max power consumption: 70 W\"; \"2.7” H x 6.6” L, dual slot\"; \"Active\"",
         "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-2000/ -- \"AI TOPS 545\"",
@@ -7231,7 +7447,7 @@
           "tf32"
         ]
       },
-      "note": "A 70 W, slot-powered, low-profile (2.7 in tall) Blackwell card with 16 GB. Announced in August 2025 as \"coming later this year\"; no ship date was found. NVIDIA publishes no price for RTX PRO cards and no street price is recorded yet.",
+      "note": "A 70 W, slot-powered, low-profile (2.7 in tall) Blackwell card with 16 GB. Announced in August 2025 as \"coming later this year\"; no ship date was found. NVIDIA publishes no price for RTX PRO cards.",
       "peerLink": {
         "maxCards": 0,
         "source": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-2000/workstation-datasheet-blackwell-rtx-pro-2000-nvidia-us-4016661.pdf -- \"PCIe 5.0 x8\"",
@@ -7260,11 +7476,17 @@
       "memoryBandwidthGBs": 224,
       "tdpW": 70,
       "pricing": {
+        "street": {
+          "usd": 700,
+          "asOf": "2026-12",
+          "source": "eBay Buy It Now asking prices, collected by the maintainer (2026-12-03)",
+          "note": "Asking (Buy It Now); condition not recorded. 12% above the $625 launch price Tom's Hardware reported."
+        },
         "msrp": {
           "usd": 625,
           "asOf": "2024-02",
           "source": "https://www.tomshardware.com/pc-components/gpus/nvidias-new-pro-gpu-costs-less-than-dollar650-rtx-2000-ada-generation-arrives-with-2816-cuda-cores-and-16gb-ecc-vram",
-          "note": "Not from NVIDIA, whose announcement no longer shows a price: \"The RTX 2000 Ada Generation has a $625 MSRP\" (Tom's Hardware, third party). No street price recorded yet."
+          "note": "Not from NVIDIA, whose announcement no longer shows a price: \"The RTX 2000 Ada Generation has a $625 MSRP\" (Tom's Hardware, third party)."
         }
       },
       "sources": [
