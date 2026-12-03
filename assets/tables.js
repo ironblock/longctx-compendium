@@ -301,7 +301,7 @@ export function ceilingRow(m, u, s, efficiency = null) {
   const turn = turnCeiling(m, u, { cards: n, mode, bpw, depth: s.depth, ...kv, experts: f?.experts ?? null, newTokens: s.turnIn, outTokens: s.turnOut, formatKey: s.weights });
   // GPUs on a multi-GPU board are bought a board at a time.
   const cost = u.street != null ? u.street * Math.ceil(n / u.gpus) : null;
-  const eff = efficiency ? efficiencyFor(efficiency, { unit: u, model: s.model, cards: n }) : null;
+  const eff = efficiency ? efficiencyFor(efficiency, { unit: u, model: s.model, cards: n, precision: turn?.prefillKey ?? p?.opsKey ?? null }) : null;
   const expected = eff ? expectedTurn(turn, eff, { newTokens: s.turnIn, outTokens: s.turnOut }) : null;
   const turnsPerK = expected && cost ? 3600 / expected.seconds / (cost / 1000) : null;
   return { u, n, mode, fit: f, draft, ts: s.ts, es: s.es, decode: d?.tps ?? null, ssd: d?.ssd ?? null, cpu: d?.cpu ?? null, prefill: p, turn, eff, expected, cost, turnsPerK };
@@ -340,7 +340,7 @@ function expectedCell(r, m) {
   if (!x) return `<td class="lbl">${DASH}</td>`;
   const { decode, prefill, fixed } = r.eff;
   const p = v => `${Math.round(v * 100)}%`;
-  const said = (name, e) => `${name} at ${p(e.share)} of its ceiling: the median of ${e.lines} line${e.lines === 1 ? '' : 's'} (${e.readings} reading${e.readings === 1 ? '' : 's'}), ${levelWords(e, m, r.u)}.`;
+  const said = (name, e) => `${name} at ${p(e.share)} of its ceiling: the median of ${e.lines} line${e.lines === 1 ? '' : 's'} (${e.readings} reading${e.readings === 1 ? '' : 's'}), ${levelWords(e, m, r.u)}${e.converted ? `; ${e.converted} of them ran at another precision and are converted through the throughput they reached` : ''}.`;
   const title = [said('Decode', decode), said('Prefill', prefill), fixed.n ? `Plus ${secs(fixed.seconds)} a turn: the median fixed cost of ${fixed.n} first tokens measured on cache hits, less their prefill.` : ''].filter(Boolean).join(' ');
   const where = decode.level === prefill.level ? levelWords(decode, m, r.u) : `decode: ${levelWords(decode, m, r.u)}; prefill: ${levelWords(prefill, m, r.u)}`;
   const borrowed = /^ledger/.test(decode.level) || /^ledger/.test(prefill.level);

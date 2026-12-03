@@ -527,6 +527,15 @@ export function computePrecision(unit, formatKey) {
       ? { precision: 'fp8', grounded: true, note: 'FP8 checkpoint on FP8 matrix units' }
       : { precision: 'fp16', grounded: true, note: 'no FP8 matrix units: weights upcast to 16-bit' };
   }
+  if (family === 'exl3') {
+    // ExLlamaV3 rebuilds EXL3 weights to FP16 for any batch over 144 rows and
+    // multiplies in FP16 (modules/quant/exl3.py reconstruct_hgemm; hgemm.cu
+    // takes an FP16-accumulate kernel on Ampere and later where it pays, else
+    // cuBLAS with FP32 accumulation). A prompt is far over 144 rows.
+    return fmt.fp16 === 'absent'
+      ? { precision: 'fp16', grounded: false, note: 'ExLlamaV3 multiplies prompts in FP16, but this card has no FP16 matrix units' }
+      : { precision: 'fp16', grounded: true, note: 'ExLlamaV3 rebuilds EXL3 weights to FP16 for prompt batches and multiplies in FP16' };
+  }
   if (family === 'bf16') {
     // An unquantized checkpoint may be FP16 or BF16; an upper bound takes the
     // faster of the two the card's matrix units take natively.
@@ -626,8 +635,8 @@ function computePrefill(m, unit, { cards, formatKey, depth, cold }) {
   }
   // A ceiling resting on a figure the vendor never published says so.
   if (ops != null && unit.compute?.unofficial?.includes(key)) prec = { ...prec, unofficial: true };
-  if (!flops || ops == null) return { tps: null, precision: prec, flopsPerToken: flops };
-  return { tps: (ops * 1e12 * cards) / flops, precision: prec, flopsPerToken: flops, opsPerSec: ops * cards };
+  if (!flops || ops == null) return { tps: null, precision: prec, flopsPerToken: flops, opsKey: key };
+  return { tps: (ops * 1e12 * cards) / flops, precision: prec, flopsPerToken: flops, opsPerSec: ops * cards, opsKey: key };
 }
 
 /**
@@ -773,7 +782,7 @@ export function ceilingFor(line, point, unitById) {
   if (point.metric === 'prefill') {
     const p = prefillCeiling(m, unit, { cards, formatKey: line.quant.key, depth: point.depth, cold: point.prefillBasis === 'cold' });
     if (p.tps == null) return { why: `no rated ${p.precision.precision.toUpperCase()} throughput for ${unit.label}` };
-    return { tps: p.tps, bound: 'compute', precision: p.precision, offload: line.offload?.metrics.includes('prefill') ? line.offload.to : null };
+    return { tps: p.tps, bound: 'compute', precision: p.precision, opsKey: p.opsKey, offload: line.offload?.metrics.includes('prefill') ? line.offload.to : null };
   }
   return { why: `no ceiling for ${point.metric}` };
 }
@@ -791,7 +800,7 @@ export function turnCeiling(m, unit, { cards = 1, mode = 'single', bpw, depth, k
   if (p?.tps == null || d?.tps == null) return null;
   const ttft = newTokens / p.tps;
   const write = outTokens / d.tps;
-  return { ttft, write, seconds: ttft + write, prefillTps: p.tps, decodeTps: d.tps };
+  return { ttft, write, seconds: ttft + write, prefillTps: p.tps, decodeTps: d.tps, prefillKey: p.opsKey };
 }
 
 /**

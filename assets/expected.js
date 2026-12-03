@@ -20,6 +20,14 @@
  *
  * Only readings with a ceiling of their own count: one stream, no drafter,
  * nothing offloaded to hardware the ceiling does not model.
+ *
+ * A prefill share is a share of the card's rate at the precision the reading's
+ * engine multiplied in: llama.cpp's K-quants at INT8, ExLlamaV3 at FP16. Before
+ * a share is applied to a ceiling at another precision it is converted through
+ * the throughput the reading reached (its share times its own rate, over the
+ * card's rate at the other precision), so an FP16 engine's 45% does not become
+ * 45% of a rate twice as high. A card with no rating at that precision cannot
+ * be converted and gives no vote.
  */
 
 /** Fewest serving lines a level needs before it is used. */
@@ -35,6 +43,9 @@ const median = xs => {
 const decodeShare = p =>
   p.metric === 'decode' && p.ratio != null && (p.streams ?? 1) === 1 && p.basis !== 'aggregate' && !p.ceiling?.speculative && !p.ceiling?.offload;
 const prefillShare = p => p.metric === 'prefill' && p.ratio != null && !p.ceiling?.offload;
+
+/** A card's rated matrix (or vector) throughput at one precision key, in tera-ops. */
+const rated = (unit, key) => (key ? unit?.compute?.values?.[key] ?? null : null);
 
 /**
  * One record per serving line that has a usable reading: its card, chip
@@ -53,9 +64,12 @@ export function efficiencyIndex(lines, unitById) {
     const cards = l.rig.units.reduce((n, u) => n + u.count, 0);
     const pts = l.points ?? [];
     const d = pts.filter(decodeShare).map(p => Math.min(p.ratio, 1));
-    const p = pts.filter(prefillShare).map(p => Math.min(p.ratio, 1));
+    const pp = pts.filter(prefillShare);
+    const p = pp.map(p => Math.min(p.ratio, 1));
+    // One line runs one format on one card, so its readings share a precision.
+    const prefillKey = pp.find(p => p.ceiling?.opsKey)?.ceiling.opsKey ?? null;
     if (d.length || p.length) {
-      votes.push({ line: l.id, unit: unit.id, arch: unit.arch ?? null, model: l.model ?? null, multi: cards > 1, decode: median(d), decodeN: d.length, prefill: median(p), prefillN: p.length });
+      votes.push({ line: l.id, unit: unit.id, arch: unit.arch ?? null, model: l.model ?? null, multi: cards > 1, decode: median(d), decodeN: d.length, prefill: median(p), prefillN: p.length, prefillKey, card: unit });
     }
     for (const t of pts) {
       const seen = t.value ?? (t.range ? t.range[0] : null);
@@ -75,8 +89,17 @@ export function efficiencyIndex(lines, unitById) {
  * level with enough lines. Returns the share, the level it came from, and how
  * many lines and readings stand behind it.
  */
-function shareAt(index, metric, { unit, arch, model, multi }) {
-  const has = v => v[metric] != null;
+function shareAt(index, metric, { unit, arch, model, multi, precision = null }) {
+  // A prefill vote at another precision is converted through the throughput it
+  // reached; one whose card has no rating at the target precision drops out.
+  const shareOf = v => {
+    if (metric !== 'prefill' || !precision || !v.prefillKey || v.prefillKey === precision) return v[metric];
+    const own = rated(v.card, v.prefillKey);
+    const there = rated(v.card, precision);
+    return own && there ? Math.min(1, (v.prefill * own) / there) : null;
+  };
+  const converted = v => metric === 'prefill' && precision && v.prefillKey && v.prefillKey !== precision;
+  const has = v => v[metric] != null && shareOf(v) != null;
   const levels = [
     ['model', v => v.unit === unit && v.model === model && v.multi === multi],
     ['unit', v => v.unit === unit && v.multi === multi],
@@ -89,16 +112,20 @@ function shareAt(index, metric, { unit, arch, model, multi }) {
     const vs = index.votes.filter(v => f(v) && has(v));
     const need = MIN_LINES[level === 'ledger-single' ? 'ledger' : level];
     if (vs.length >= need) {
-      return { share: median(vs.map(v => v[metric])), level, lines: vs.length, readings: vs.reduce((n, v) => n + v[`${metric}N`], 0) };
+      return { share: median(vs.map(shareOf)), level, lines: vs.length, readings: vs.reduce((n, v) => n + v[`${metric}N`], 0), converted: vs.filter(converted).length };
     }
   }
   return null;
 }
 
-/** Expected shares for one card running one model on `cards` cards. */
-export function efficiencyFor(index, { unit, model, cards = 1 }) {
+/**
+ * Expected shares for one card running one model on `cards` cards. `precision`
+ * is the rate key the prefill ceiling uses (the turn's prefillKey); without it
+ * prefill shares are taken as they are.
+ */
+export function efficiencyFor(index, { unit, model, cards = 1, precision = null }) {
   const q = { unit: unit.id, arch: unit.arch ?? null, model, multi: cards > 1 };
-  return { decode: shareAt(index, 'decode', q), prefill: shareAt(index, 'prefill', q), fixed: index.fixed };
+  return { decode: shareAt(index, 'decode', q), prefill: shareAt(index, 'prefill', { ...q, precision }), fixed: index.fixed };
 }
 
 /**

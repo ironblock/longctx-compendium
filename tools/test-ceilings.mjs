@@ -336,6 +336,27 @@ const q32KvPerPos = 64 * 8 * 128 * 2 * 2;
   same('expected turn: none without a share', E.expectedTurn(t, { decode: null, prefill: ax.prefill, fixed: I.fixed }, { newTokens: 1, outTokens: 1 }), null);
 }
 
+// Prefill shares are shares of a rate at the precision the engine multiplied
+// in. Card C rates INT8 at 200 and FP16 at 100: an INT8 line at 10% reached 20
+// tera-ops, an FP16 line at 30% reached 30. Against INT8 they are 10% and 15%;
+// against FP16, 20% and 30%. Card D has no INT8 rating, so its FP16 line cannot
+// be converted to INT8 and drops out there.
+{
+  const E = await import('../assets/expected.js');
+  const C2 = { id: 'C', arch: 'g', compute: { values: { int8: 200, fp16: 100 } } };
+  const D = { id: 'D', arch: 'g', compute: { values: { fp16: 100 } } };
+  const pre = (ratio, opsKey) => ({ metric: 'prefill', ratio, ceiling: { opsKey } });
+  const line = (id, unit, points) => ({ id, model: 'X', rig: { units: [{ unit, count: 1 }] }, points });
+  const I = E.efficiencyIndex([line('c1', 'C', [pre(0.1, 'int8')]), line('c2', 'C', [pre(0.3, 'fp16')]), line('d1', 'D', [pre(0.4, 'fp16')])], { C: C2, D });
+  const asInt8 = E.efficiencyFor(I, { unit: C2, model: 'X', cards: 1, precision: 'int8' });
+  near('precision: an FP16 share is converted to INT8 through the throughput it reached', asInt8.prefill.share, (0.1 + 0.15) / 2);
+  same('precision: the conversion is counted', asInt8.prefill.converted, 1);
+  near('precision: and the other way', E.efficiencyFor(I, { unit: C2, model: 'X', cards: 1, precision: 'fp16' }).prefill.share, (0.2 + 0.3) / 2);
+  near('precision: without a target precision shares stand as recorded', E.efficiencyFor(I, { unit: C2, model: 'X', cards: 1 }).prefill.share, 0.2);
+  const dInt8 = E.efficiencyFor(I, { unit: D, model: 'X', cards: 1, precision: 'int8' });
+  same('precision: a card with no rating there cannot vote; its generation answers', `${dInt8.prefill.level} ${dInt8.prefill.lines}`, 'arch 2');
+}
+
 // A checkpoint that mixes widths records the bytes a step reads, and the
 // decode ceiling uses them instead of one width: 9.89 GB of weights on four
 // V100s (3,600 GB/s) at an empty context, plus Flash-Next's recurrent state.
