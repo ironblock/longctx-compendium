@@ -20477,6 +20477,1285 @@
           "note": "Fresh prompt of about 21.9K tokens."
         }
       ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10-06",
+      "recorded": "2026-12-03",
+      "id": "x_p100x2_qwen38_flash_next_iq3s_strata",
+      "label": "Qwen3.8-Flash-Next · IQ3_S · Strata 0.1.39 · MTP · 2× P100 PCIe, layer split",
+      "model": "qwen38_flash_next",
+      "rig": {
+        "units": [
+          {
+            "unit": "p100_pcie_16",
+            "count": 2
+          }
+        ],
+        "host": {
+          "note": "Xeon E5-2699 v4 (22 cores), 125.67 GiB RAM, Fedora 44; driver 580.178.04, CUDA 12.8."
+        },
+        "note": "Both cards on PCIe 3.0 x16, 250 W each. A Tesla P4 and a display card were also in the machine, unused by Strata."
+      },
+      "parallel": {
+        "mode": "layer",
+        "degree": 2,
+        "note": "--layer-split auto: layers 0-22 on one card, 23-47 on the other."
+      },
+      "engine": {
+        "name": "Strata",
+        "version": "0.1.39",
+        "commit": "6f32ec070f23ced9f50e704d854d775da52591ab",
+        "note": "setup.sh CUDA 12 build; Pascal (sm_60) is an experimental path. Context limit 128,000."
+      },
+      "quant": {
+        "key": "iq",
+        "format": "IQ3_S (ISTA-DASLab Qwen3.8-Flash-Next-GSQ-RCO GGUF)",
+        "note": "An IQ-series recipe whose bits per weight the folder does not give, so the line has no ceiling."
+      },
+      "kvCache": {
+        "k": "int8",
+        "v": "int8",
+        "note": "Strata --kv int8, with 32,768 cells per attention layer resident on the GPU and the rest in pinned host RAM."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 4,
+        "note": "--spec 4 --spec-min-p 0.5; the built-in suffix drafting stayed on."
+      },
+      "offload": {
+        "to": "host RAM and CPU",
+        "metrics": [
+          "prefill",
+          "decode"
+        ],
+        "note": "9,858 of the 24,576 experts resident on the two cards; the rest in host RAM, run by a CPU worker pool (--remote-expert-opt)."
+      },
+      "hazards": [
+        "MTP drafting is on, so decode is not a plain bandwidth reading: it moves with draft acceptance, which depends on the prompt.",
+        "Experts that do not fit on the card are served from host RAM, so the host's CPU, RAM and PCIe link are part of every figure.",
+        "A community submission to the engine's repository, not reproduced here.",
+        "One prompt size only. The client's time to first token (350.9 s) is well above the engine's prompt time (about 240 s); one of the three runs gave 240.4 s."
+      ],
+      "provenance": {
+        "kind": "review",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/niko1221/strata/blob/03bb4f48bad58361bd44a3a5b360fa20ab0de6a8/docs/bench-results/2026-10-06-community-2x-p100/README.md, \"Results\": \"| 127,736-token fresh prompt, 256-token cap | 127,736 | 0 | 256 (all runs hit the cap, `finish=length`) | 3 | 531.4 [526.6–532.1] | 31.2 [28.2–31.7] | 350.9 [240.4–352.4] |\" (columns: configuration, actual prompt tokens, reused tokens, generated tokens, runs, prompt tok/s median and range, decode tok/s median and range, TTFT seconds median and range)"
+      },
+      "note": "The only P100 reading found in the six engine repositories.",
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 127736,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 531.4,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "127,736-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 127736,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 31.2,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 127,736-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 127736,
+          "newTokens": 127736,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 350.9,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3. Client clock; see the hazards."
+        }
+      ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10-10",
+      "recorded": "2026-12-03",
+      "id": "x_p40x2_qwen38_flash_next_iq3s_strata",
+      "label": "Qwen3.8-Flash-Next · IQ3_S · Strata 0.1.41 · MTP · 2× P40, layer split",
+      "model": "qwen38_flash_next",
+      "rig": {
+        "units": [
+          {
+            "unit": "p40",
+            "count": 2
+          }
+        ],
+        "host": {
+          "note": "Xeon E5-2699 v3 (18 cores, AVX2), 125 GB RAM, Ubuntu 22.04; both cards on PCIe 3.0 x16."
+        }
+      },
+      "parallel": {
+        "mode": "layer",
+        "degree": 2,
+        "note": "Layer split auto, K=24: layers 0-23 on one card, 24-47 and the head on the other."
+      },
+      "engine": {
+        "name": "Strata",
+        "version": "0.1.41",
+        "commit": "fb58e0d",
+        "note": "CUDA 12 source build, sm_61 experimental path; --max-context 131072, tuned with setup.sh --calibrate (pcie-frac 0.34, spec-min-p 0.70)."
+      },
+      "quant": {
+        "key": "iq",
+        "format": "IQ3_S (Qwen3.8-Flash-Next)",
+        "note": "An IQ-series recipe whose bits per weight the folder does not give, so the line has no ceiling."
+      },
+      "kvCache": {
+        "k": "int8",
+        "v": "int8",
+        "note": "Strata --kv int8 --kv-resident 32768."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 4,
+        "note": "--spec 4 --spec-min-p 0.70 with the default suffix drafting; 69% of drafts accepted after calibration (51% before)."
+      },
+      "offload": {
+        "to": "host RAM and CPU",
+        "metrics": [
+          "prefill",
+          "decode"
+        ],
+        "note": "9,820 of the 24,576 experts resident on the cards (17.69 GiB); a 46.84 GiB expert arena in host RAM, run by 17 CPU workers."
+      },
+      "hazards": [
+        "MTP drafting is on, so decode is not a plain bandwidth reading: it moves with draft acceptance, which depends on the prompt.",
+        "Experts that do not fit on the card are served from host RAM, so the host's CPU, RAM and PCIe link are part of every figure.",
+        "A community submission to the engine's repository, not reproduced here."
+      ],
+      "provenance": {
+        "kind": "review",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/niko1221/strata/blob/03bb4f48bad58361bd44a3a5b360fa20ab0de6a8/docs/bench-results/2026-10-10-community-2x-p40-iq3_s/README.md, \"Prompt / decode (engine timings; temp 0, reasoning_effort none; medians of 3, all values)\": \"| short system prompt (15-27 tok) | — | **35.0** (34.8/35.0/35.1) | 0.29-0.68 s |\", \"| 3,918 tok | 350.1 | — | 11.2 s |\", \"| 21,858 tok | 558.3 | — | 39.2 s |\" (columns: leg (fresh tokens), prompt tok/s, decode tok/s, TTFT)"
+      },
+      "note": "The same machine and folder as the llama.cpp 2× P40 line of the dense 27B.",
+      "results": [
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 35,
+          "confidence": "m",
+          "reps": 3,
+          "depthNote": "After a 15-27-token system prompt.",
+          "note": "Median of 3 (34.8, 35.0, 35.1), MTP on."
+        },
+        {
+          "metric": "prefill",
+          "depth": 3918,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 350.1,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "3,918-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "ttft",
+          "depth": 3918,
+          "newTokens": 3918,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 11.2,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        },
+        {
+          "metric": "prefill",
+          "depth": 21858,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 558.3,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "21,858-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "ttft",
+          "depth": 21858,
+          "newTokens": 21858,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 39.2,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        }
+      ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10-04",
+      "recorded": "2026-12-03",
+      "id": "x_mi50_qwen38_flash_next_iq2xs_strata",
+      "label": "Qwen3.8-Flash-Next · IQ2_XS · Strata 0.1.38 · MTP · MI50 32GB",
+      "model": "qwen38_flash_next",
+      "rig": {
+        "units": [
+          {
+            "unit": "mi50_32",
+            "count": 1
+          }
+        ],
+        "host": {
+          "ramGB": 64,
+          "note": "Core i5-12400F, 64 GB RAM (61.50 GiB visible), Linux."
+        },
+        "note": "PCIe 4.0 x16. The GFX current limit (TDC) was pinned to 150 W at boot; clocks were not otherwise fixed."
+      },
+      "engine": {
+        "name": "Strata",
+        "version": "0.1.38",
+        "commit": "99f3dbd0b21d1401b3769e0c0d963913607f380b",
+        "note": "131,072-token context, --prefill 2048."
+      },
+      "quant": {
+        "key": "iq",
+        "format": "IQ2_XS (ISTA-DASLab Qwen3.8-Flash-Next-GSQ-RCO GGUF)",
+        "note": "An IQ-series recipe whose bits per weight the folder does not give, so the line has no ceiling."
+      },
+      "kvCache": {
+        "k": "int8",
+        "v": "int8",
+        "note": "INT8 with KV streaming (--kv-resident 32768): 32,768 cells per attention layer on the card, the full K/V in pinned host RAM."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 3,
+        "note": "--spec 3 --spec-min-p 0.9, with suffix drafting."
+      },
+      "offload": {
+        "to": "host RAM and CPU",
+        "metrics": [
+          "prefill",
+          "decode"
+        ],
+        "note": "19,304 of the 24,576 expert slots on the card with no eviction; the rest in host RAM (peak 40.96 GiB)."
+      },
+      "hazards": [
+        "MTP drafting is on, so decode is not a plain bandwidth reading: it moves with draft acceptance, which depends on the prompt.",
+        "Experts that do not fit on the card are served from host RAM, so the host's CPU, RAM and PCIe link are part of every figure.",
+        "A community submission to the engine's repository, not reproduced here.",
+        "The power limit was lowered to 150 W."
+      ],
+      "provenance": {
+        "kind": "review",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/niko1221/strata/blob/03bb4f48bad58361bd44a3a5b360fa20ab0de6a8/docs/bench-results/2026-10-04-community-mi50/README.md, results table: \"| 4,096 | 0 | 331.9 [330.1–332.3] | 36.0 [35.9–37.4] | 12.4 [12.4–12.5] | 19.4 [19.3–19.5] |\", \"| 32,768 | 0 | 327.2 [327.2–327.3] | 34.0 [33.9–34.1] | 100.2 [100.2–100.2] | 107.7 [107.7–107.7] |\", \"| 128,000 | 0 | 305.2 [304.7–305.2] | 33.5 [32.4–34.0] | 419.6 [419.4–419.7] | 427.2 [426.8–430.0] |\" (columns: prompt tokens, reused, prompt tok/s, decode tok/s, TTFT seconds, total seconds)"
+      },
+      "note": "A community MI50 run in the Strata repository (its PR #758).",
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 4096,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 331.9,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "4,096-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 4096,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 36,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 4,096-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 4096,
+          "newTokens": 4096,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 12.4,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        },
+        {
+          "metric": "prefill",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 327.2,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "32,768-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 34,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 32,768-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 32768,
+          "newTokens": 32768,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 100.2,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        },
+        {
+          "metric": "prefill",
+          "depth": 128000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 305.2,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "128,000-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 128000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 33.5,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 128,000-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 128000,
+          "newTokens": 128000,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 419.6,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        }
+      ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10-03",
+      "recorded": "2026-12-03",
+      "id": "x_r9700_qwen38_flash_next_iq2xs_strata",
+      "label": "Qwen3.8-Flash-Next · IQ2_XS · Strata 0.1.38 (Windows) · MTP · Radeon AI PRO R9700",
+      "model": "qwen38_flash_next",
+      "rig": {
+        "units": [
+          {
+            "unit": "radeon_r9700",
+            "count": 1
+          }
+        ],
+        "host": {
+          "note": "Ryzen 9 9950X (16 cores, AVX-512; 15 expert workers), 61.5 GiB RAM, Windows 11."
+        }
+      },
+      "engine": {
+        "name": "Strata",
+        "version": "0.1.38",
+        "note": "The prebuilt Windows HIP engine; --max-context 262144."
+      },
+      "quant": {
+        "key": "iq",
+        "format": "IQ2_XS (ISTA-DASLab Qwen3.8-Flash-Next-GSQ-RCO GGUF)",
+        "note": "An IQ-series recipe whose bits per weight the folder does not give, so the line has no ceiling."
+      },
+      "kvCache": {
+        "k": "int8",
+        "v": "int8",
+        "note": "Strata --kv int8 --kv-resident 32768."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 4,
+        "note": "--spec 4 --spec-min-p 0.5, with suffix drafting."
+      },
+      "offload": {
+        "to": "host RAM and CPU",
+        "metrics": [
+          "prefill",
+          "decode"
+        ],
+        "note": "18,575 of the 24,576 expert slots on the card (24.95 GiB); the rest read through --mmap-experts with a 16 GiB RAM budget, so partly from the page cache."
+      },
+      "hazards": [
+        "MTP drafting is on, so decode is not a plain bandwidth reading: it moves with draft acceptance, which depends on the prompt.",
+        "Experts that do not fit on the card are served from host RAM, so the host's CPU, RAM and PCIe link are part of every figure.",
+        "A community submission to the engine's repository, not reproduced here.",
+        "At the time the engine's AMD notes marked contexts beyond 16K as not validated on RDNA4.",
+        "The same configuration run again moved the prompt medians by up to 11.5% at 32K and 14.2% at 4K, by the folder's own account."
+      ],
+      "provenance": {
+        "kind": "review",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/niko1221/strata/blob/03bb4f48bad58361bd44a3a5b360fa20ab0de6a8/docs/bench-results/2026-10-03-community-r9700-windows/README.md, top results table: \"| 4,198 (4,195–4,199) | 0 | 256 (236–256) | 3 | **855.8** (820.7 – 863.5) | **99.8** (95.3 – 101.3) | 4.95 (4.89 – 5.16) | 7.4 |\", \"| 33,467 | 0 | 256 | 3 | **1,182.1** (1,181.1 – 1,191.2) | **97.8** (95.3 – 101.2) | 28.39 (28.18 – 28.43) | 30.9 |\", \"| 131,388 | 0 | 256 (249–256) | 3 | **1,231.7** (1,225.0 – 1,233.3) | **89.9** (86.2 – 91.0) | 106.90 (106.77 – 107.49) | 109.7 |\", \"| 247,990 | 0 | 256 (250–256) | 3 | **1,130.1** (1,127.2 – 1,132.0) | **87.5** (75.1 – 87.5) | 219.84 (219.49 – 220.42) | 222.7 |\" (columns: prompt tokens, reused, generated, runs, prompt tok/s, decode tok/s, TTFT s, total s)"
+      },
+      "note": "A community R9700 run in the Strata repository (its PR #618).",
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 4198,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 855.8,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "4,198-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 4198,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 99.8,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 4,198-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 4198,
+          "newTokens": 4198,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 4.95,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        },
+        {
+          "metric": "prefill",
+          "depth": 33467,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1182.1,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "33,467-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 33467,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 97.8,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 33,467-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 33467,
+          "newTokens": 33467,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 28.39,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        },
+        {
+          "metric": "prefill",
+          "depth": 131388,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1231.7,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "131,388-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 131388,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 89.9,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 131,388-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 131388,
+          "newTokens": 131388,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 106.9,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        },
+        {
+          "metric": "prefill",
+          "depth": 247990,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1130.1,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "247,990-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 247990,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 87.5,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 247,990-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 247990,
+          "newTokens": 247990,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 219.84,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        }
+      ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10-04",
+      "recorded": "2026-12-03",
+      "id": "x_7900xtx_qwen38_flash_next_iq3s_strata",
+      "label": "Qwen3.8-Flash-Next · IQ3_S · Strata nightly (0.1.38 line) · MTP · RX 7900 XTX",
+      "model": "qwen38_flash_next",
+      "rig": {
+        "units": [
+          {
+            "unit": "rx_7900_xtx",
+            "count": 1
+          }
+        ],
+        "host": {
+          "ramGB": 96,
+          "note": "Ryzen 9 7900X, 96 GB DDR5, Fedora 44 with a nightly ROCm 10.2."
+        },
+        "note": "PCIe 4.0 x16; 3,072 MiB of VRAM held back for the desktop."
+      },
+      "engine": {
+        "name": "Strata",
+        "version": "0.1.38 line, nightly",
+        "note": "One-shot strata generate, not the server; ROCm 10.2 nightly with a hipBLASLt tuning table for gfx1100; prefill chunk 8,192, --max-context 139264."
+      },
+      "quant": {
+        "key": "iq",
+        "format": "IQ3_S (ISTA-DASLab Qwen3.8-Flash-Next-GSQ-RCO GGUF)",
+        "note": "An IQ-series recipe whose bits per weight the folder does not give, so the line has no ceiling."
+      },
+      "kvCache": {
+        "k": "int8",
+        "v": "int8",
+        "note": "Strata --kv int8 --kv-resident 32768."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 3,
+        "note": "--spec 3, greedy."
+      },
+      "offload": {
+        "to": "host RAM and CPU",
+        "metrics": [
+          "prefill",
+          "decode"
+        ],
+        "note": "About 46.8 GiB of experts in host memory; the expert cache on the card sized itself (auto)."
+      },
+      "hazards": [
+        "MTP drafting is on, so decode is not a plain bandwidth reading: it moves with draft acceptance, which depends on the prompt.",
+        "Experts that do not fit on the card are served from host RAM, so the host's CPU, RAM and PCIe link are part of every figure.",
+        "A community submission to the engine's repository, not reproduced here.",
+        "Prefill is prompt tokens over the engine's GPU-timeline seconds, not wall time, so it runs above what a served turn sees; there is no time to first token.",
+        "A nightly ROCm with a hand-tuned hipBLASLt table: without the table the same folder gives 926.1 tok/s prefill and 60.69 tok/s decode."
+      ],
+      "provenance": {
+        "kind": "review",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/niko1221/strata/blob/03bb4f48bad58361bd44a3a5b360fa20ab0de6a8/docs/bench-results/2026-10-04-community-rx7900xtx-hipblaslt-100500/README.md, \"Results\": \"| nightly 10.2 + gfx1100-100500 table | 131071 | 0 | 256 | 3 | **1687.0** (1679.6–1694.0) | 62.26 (62.19–62.41) | n/a |\" (columns: configuration, actual prompt tokens, reused tokens, generated tokens, runs, prefill tok/s median (range), decode tok/s median (range), TTFT); method: \"**prefill tok/s** = prompt tokens / GPU-timeline seconds (engine's `STRATA_PREFILL_TIMING` line) — not derived from wall time.\""
+      },
+      "note": "A community RX 7900 XTX run in the Strata repository.",
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 131071,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1687,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "131,071-token fresh prompt; median of 3. GPU-timeline seconds, not wall time."
+        },
+        {
+          "metric": "decode",
+          "depth": 131071,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 62.26,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 131,071-token prompt; median of 3, MTP on."
+        }
+      ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10-09",
+      "recorded": "2026-12-03",
+      "id": "x_5080_qwen38_flash_next_udiq4xs_strata",
+      "label": "Qwen3.8-Flash-Next · UD-IQ4_XS · Strata 0.1.41 · MTP · RTX 5080 (memory overclocked)",
+      "model": "qwen38_flash_next",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_5080",
+            "count": 1
+          }
+        ],
+        "host": {
+          "ramGB": 128,
+          "note": "Xeon w7-2475X (20 cores, all-core 4.5 GHz overclock, AVX-512), 128 GB DDR5-4800 RDIMM in four channels, Windows 11."
+        },
+        "note": "Power limit 360 W. VRAM clock raised to 2125 MHz, about 1,088 GB/s against 960 GB/s stock by the submitter's measurement."
+      },
+      "engine": {
+        "name": "Strata",
+        "version": "0.1.41",
+        "commit": "fb58e0d",
+        "note": "Source build; --max-context 786432 through YaRN x3; --prefill auto picked 8,192-token chunks; STRATA_PREFILL_CPU_SHARE=0."
+      },
+      "quant": {
+        "key": "iq",
+        "format": "Unsloth Qwen3.8-Flash-Next UD-IQ4_XS GGUF",
+        "note": "An IQ-series recipe whose bits per weight the folder does not give, so the line has no ceiling."
+      },
+      "kvCache": {
+        "k": "int8",
+        "v": "int8",
+        "note": "Strata --kv int8 --kv-resident 32768; the rest of the K/V (9.3 GiB) pinned in host RAM."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 5,
+        "note": "--spec 5 --spec-min-p 0.8; suffix drafting off (--suffix-draft 0). Acceptance 0.70-0.82 on these synthetic prompts."
+      },
+      "offload": {
+        "to": "host RAM and CPU",
+        "metrics": [
+          "prefill",
+          "decode"
+        ],
+        "note": "2,671 of the 24,576 expert slots on the card (6.0 GiB); every expert resident in host RAM (49.6 GiB pinned)."
+      },
+      "hazards": [
+        "MTP drafting is on, so decode is not a plain bandwidth reading: it moves with draft acceptance, which depends on the prompt.",
+        "Experts that do not fit on the card are served from host RAM, so the host's CPU, RAM and PCIe link are part of every figure.",
+        "A community submission to the engine's repository, not reproduced here.",
+        "The card's memory is overclocked about 13% above stock, so it is faster than the catalog's 5080.",
+        "The context runs through YaRN x3 scaling to 786,432 tokens; the prompts here sit inside the native window."
+      ],
+      "provenance": {
+        "kind": "review",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/niko1221/strata/blob/03bb4f48bad58361bd44a3a5b360fa20ab0de6a8/docs/bench-results/2026-10-09-community-rtx-5080-w7-2475x-ud-iq4xs-786k/README.md, \"Results\", synthetic sweep: \"| 4K synthetic | 4,093 | 0 | 256 | 3 | 1,814 (1,663-1,816) | 68.6 (66.1-70.3) | 2.28 (2.27-2.48) |\", \"| 32K synthetic | 32,708 | 0 | 256 | 3 | 3,299 (3,285-3,306) | 70.2 (68.3-71.2) | 9.96 (9.93-9.98) |\", \"| 128K synthetic | 128,835 | 0 | 256 | 3 | 3,398 (3,366-3,402) | 64.1 (63.5-69.2) | 38.0 (37.96-38.36) |\" (columns: configuration, actual prompt tokens, reused tokens, generated tokens, runs, prompt tok/s median and range, decode tok/s median and range, TTFT seconds median and range)"
+      },
+      "note": "A community RTX 5080 run in the Strata repository. The same folder has a 352K real conversation, not recorded here.",
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 4093,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1814,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "4,093-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 4093,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 68.6,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 4,093-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 4093,
+          "newTokens": 4093,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2.28,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        },
+        {
+          "metric": "prefill",
+          "depth": 32708,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 3299,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "32,708-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 32708,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 70.2,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 32,708-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 32708,
+          "newTokens": 32708,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 9.96,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        },
+        {
+          "metric": "prefill",
+          "depth": 128835,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 3398,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "128,835-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 128835,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 64.1,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 128,835-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 128835,
+          "newTokens": 128835,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 38,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        }
+      ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10-04",
+      "recorded": "2026-12-03",
+      "id": "x_5070ti_qwen38_flash_next_iq3s_strata",
+      "label": "Qwen3.8-Flash-Next · IQ3_S · Strata 0.1.39 (Windows) · MTP · RTX 5070 Ti",
+      "model": "qwen38_flash_next",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_5070_ti",
+            "count": 1
+          }
+        ],
+        "host": {
+          "ramGB": 64,
+          "note": "Ryzen 7 9800X3D, 64 GB RAM (61.7 GiB visible), Windows 11."
+        },
+        "note": "Power limit 300 W; PCIe 5.0."
+      },
+      "engine": {
+        "name": "Strata",
+        "version": "0.1.39",
+        "note": "Release zip; --max-context 262144."
+      },
+      "quant": {
+        "key": "iq",
+        "format": "IQ3_S (Qwen3.8-Flash-Next)",
+        "note": "An IQ-series recipe whose bits per weight the folder does not give, so the line has no ceiling."
+      },
+      "kvCache": {
+        "k": "q4_0",
+        "v": "q4_0",
+        "note": "Q4_0 KV with 32,768 cells per attention layer on the GPU; the folder says Q4_0 without separating K and V."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 4,
+        "note": "--spec 4 --spec-min-p 0.70; the built-in suffix drafting on."
+      },
+      "offload": {
+        "to": "host RAM and CPU",
+        "metrics": [
+          "prefill",
+          "decode"
+        ],
+        "note": "4,234 of the 24,576 expert slots on the card (8.08 GiB); the rest in host RAM, run by a CPU worker pool."
+      },
+      "hazards": [
+        "MTP drafting is on, so decode is not a plain bandwidth reading: it moves with draft acceptance, which depends on the prompt.",
+        "Experts that do not fit on the card are served from host RAM, so the host's CPU, RAM and PCIe link are part of every figure.",
+        "A community submission to the engine's repository, not reproduced here.",
+        "Decode rises with prompt size here (75.8 at 5K, 82.8 at 131K), which points at draft acceptance, not memory, setting it."
+      ],
+      "provenance": {
+        "kind": "review",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/niko1221/strata/blob/03bb4f48bad58361bd44a3a5b360fa20ab0de6a8/docs/bench-results/2026-10-04-community-rtx-5070ti-windows/README.md, results table: \"| 5,213–5,217 | 3012 / 3022 / 3001 | **3,012** | 74.4 / 76.5 / 75.8 | **75.8** | 92–112 of 115–148 |\", \"| 41,411–41,413 | 3487 / 3486 / 3490 | **3,487** | 73.8 / 74.7 / 83.3 | **74.7** | 98–105 of 135–140 |\", \"| 131,186–131,188 | 3526 / 3521 / 3523 | **3,523** | 81.0 / 83.1 / 82.8 | **82.8** | 91–113 of 126–153 |\", \"| 164,055–164,058 | 3443 / 3442 / 3442 | **3,442** | 82.3 / 69.6 / 79.6 | **79.6** | 86–103 of 117–132 |\" (columns: prompt tokens, prefill tok/s (3 runs), median, decode tok/s (3 runs), median, drafts accepted)"
+      },
+      "note": "A community RTX 5070 Ti run in the Strata repository (its PR #832). The folder gives no time to first token.",
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 5213,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 3012,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "5,213-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 5213,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 75.8,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 5,213-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "prefill",
+          "depth": 41411,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 3487,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "41,411-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 41411,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 74.7,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 41,411-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "prefill",
+          "depth": 131186,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 3523,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "131,186-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 131186,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 82.8,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 131,186-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "prefill",
+          "depth": 164055,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 3442,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "164,055-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 164055,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 79.6,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 164,055-token prompt; median of 3, MTP on."
+        }
+      ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10-01",
+      "recorded": "2026-12-03",
+      "id": "x_pro4500_qwen38_flash_next_iq3s_strata",
+      "label": "Qwen3.8-Flash-Next · IQ3_S · Strata 0.1.31 · MTP · RTX PRO 4500 Blackwell",
+      "model": "qwen38_flash_next",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_pro_4500",
+            "count": 1
+          }
+        ],
+        "host": {
+          "ramGB": 512,
+          "note": "Threadripper PRO 3975WX (32 cores, AVX2; 31 expert workers), 512 GB DDR4 in eight channels, Arch Linux; driver 615.71.09, CUDA 13.4."
+        },
+        "note": "Power limit 200 W (the default); in a PCIe 4.0 x16 slot."
+      },
+      "engine": {
+        "name": "Strata",
+        "version": "0.1.31",
+        "commit": "9259cad4cfa3543cd3b8decab5962672b968c649",
+        "note": "One server per context limit: 8,192 for the short prompt, 81,920 for 64K and 139,264 for 128K; a unique tag on each prompt so nothing was reused."
+      },
+      "quant": {
+        "key": "iq",
+        "format": "IQ3_S (ISTA-DASLab Qwen3.8-Flash-Next-GSQ-RCO GGUF)",
+        "note": "An IQ-series recipe whose bits per weight the folder does not give, so the line has no ceiling."
+      },
+      "kvCache": {
+        "k": "int8",
+        "v": "int8",
+        "note": "Strata --kv int8."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 4,
+        "note": "--spec 4 --spec-min-p 0.5."
+      },
+      "offload": {
+        "to": "host RAM and CPU",
+        "metrics": [
+          "prefill",
+          "decode"
+        ],
+        "note": "12,812, 12,240 and 11,800 of the 24,576 expert slots on the card at the three context limits; the rest resident in host RAM."
+      },
+      "hazards": [
+        "MTP drafting is on, so decode is not a plain bandwidth reading: it moves with draft acceptance, which depends on the prompt.",
+        "Experts that do not fit on the card are served from host RAM, so the host's CPU, RAM and PCIe link are part of every figure.",
+        "A community submission to the engine's repository, not reproduced here.",
+        "Each prompt size ran on its own server with its own context limit, so the share of experts on the card differs between rows."
+      ],
+      "provenance": {
+        "kind": "review",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/niko1221/strata/blob/03bb4f48bad58361bd44a3a5b360fa20ab0de6a8/docs/bench-results/2026-10-01-community-rtx-pro-4500/README.md, \"ISTA-DASLab GSQ-RCO IQ3_S (engine 0.1.31, same engine build as the two packs above)\": \"| short | 2,700 | 3 | 1,855.1 [1,834.3-1,867.4] | 106.29 [105.78-111.21] | 1.46 [1.45-1.47] |\", \"| long64k | 63,997 | 2 | 3,281.15 [3,279.8-3,282.5] | 120.31 [116.14-124.47] | 19.50 [19.50-19.51] |\", \"| long128k | 127,999 | 2 | 3,101.85 [3,100.5-3,103.2] | 116.5 [111.82-121.19] | 41.27 [41.25-41.28] |\" (columns: prompt, prompt tokens (server), runs, prefill tok/s, decode tok/s, TTFT s)"
+      },
+      "note": "A community RTX PRO 4500 run in the Strata repository; the same folder also runs two and three of these cards.",
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 2700,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1855.1,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "2,700-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 2700,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 106.29,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 2,700-token prompt; median of 3, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 2700,
+          "newTokens": 2700,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1.46,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        },
+        {
+          "metric": "prefill",
+          "depth": 63997,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 3281.15,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 2,
+          "note": "63,997-token fresh prompt; median of 2."
+        },
+        {
+          "metric": "decode",
+          "depth": 63997,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 120.31,
+          "confidence": "m",
+          "reps": 2,
+          "note": "After the 63,997-token prompt; median of 2, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 63997,
+          "newTokens": 63997,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 19.5,
+          "confidence": "m",
+          "reps": 2,
+          "note": "Cold request, nothing reused; median of 2."
+        },
+        {
+          "metric": "prefill",
+          "depth": 127999,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 3101.85,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 2,
+          "note": "127,999-token fresh prompt; median of 2."
+        },
+        {
+          "metric": "decode",
+          "depth": 127999,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 116.5,
+          "confidence": "m",
+          "reps": 2,
+          "note": "After the 127,999-token prompt; median of 2, MTP on."
+        },
+        {
+          "metric": "ttft",
+          "depth": 127999,
+          "newTokens": 127999,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 41.27,
+          "confidence": "m",
+          "reps": 2,
+          "note": "Cold request, nothing reused; median of 2."
+        }
+      ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10-07",
+      "recorded": "2026-12-03",
+      "id": "x_b65_qwen38_flash_next_iq2xs_strata",
+      "label": "Qwen3.8-Flash-Next · IQ2_XS · Strata 0.1.40.2 (SYCL) · MTP · Arc Pro B65, 8K window",
+      "model": "qwen38_flash_next",
+      "rig": {
+        "units": [
+          {
+            "unit": "arc_b65",
+            "count": 1
+          }
+        ],
+        "host": {
+          "ramGB": 128,
+          "note": "Core i5-12600K, 128 GB DDR4-3200, Ubuntu 26.04.1; xe driver with NEO 26.22, oneAPI 2026.1."
+        },
+        "note": "PCIe 4.0 x16, 200 W cap."
+      },
+      "engine": {
+        "name": "Strata",
+        "version": "0.1.40.2",
+        "commit": "e8ca9afd03d839d4f8dbbe82dffce7f8a3bafd7a",
+        "note": "Official SYCL release with no local patches; an 8,192-token context (8,184 usable) and 512-token prefill batches."
+      },
+      "quant": {
+        "key": "iq",
+        "format": "IQ2_XS (ISTA-DASLab Qwen3.8-Flash-Next-GSQ-RCO GGUF, full 512 experts)",
+        "note": "An IQ-series recipe whose bits per weight the folder does not give, so the line has no ceiling."
+      },
+      "kvCache": {
+        "k": "int8",
+        "v": "int8",
+        "note": "INT8, resident on the card."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 3,
+        "note": "MTP window 4, max 4, min-p 0.5: up to three drafts."
+      },
+      "offload": {
+        "to": "pinned host RAM, read by the GPU",
+        "metrics": [
+          "prefill",
+          "decode"
+        ],
+        "note": "17,881 hot expert slots on the card; the missing experts in a pinned host mirror (16 GiB cap) that the GPU reads directly over PCIe, with no expert compute on the CPU."
+      },
+      "hazards": [
+        "MTP drafting is on, so decode is not a plain bandwidth reading: it moves with draft acceptance, which depends on the prompt.",
+        "Experts that do not fit on the card are served from host RAM, so the host's CPU, RAM and PCIe link are part of every figure.",
+        "A community submission to the engine's repository, not reproduced here.",
+        "An 8K window: the longest prompt is 7,000 tokens, so this says nothing about long context on this card."
+      ],
+      "provenance": {
+        "kind": "review",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/niko1221/strata/blob/03bb4f48bad58361bd44a3a5b360fa20ab0de6a8/docs/bench-results/2026-10-07-community-arc-b65-v01402/README.md, results for the 8K / 512 profile: \"| 8192 | 512 | 512, five tasks | 640 | 3 | 352.37 (352.28–352.81) | 45.01 (44.99–45.02) | 1.486 (1.485–1.487) |\", \"| 8192 | 512 | 7000, five tasks | 640 | 3 | 315.44 (315.31–315.46) | 43.49 (43.49–43.49) | 22.226 (22.225–22.236) |\" (columns: native context allocation, prefill, input/workload, output, runs, prompt tok/s, decode tok/s, TTFT seconds)"
+      },
+      "note": "A community Arc Pro B65 run in the Strata repository.",
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 512,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 352.37,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "512-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 512,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 45.01,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 512-token prompt; median of 3, MTP on. 640 tokens generated."
+        },
+        {
+          "metric": "ttft",
+          "depth": 512,
+          "newTokens": 512,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1.486,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        },
+        {
+          "metric": "prefill",
+          "depth": 7000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 315.44,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "7,000-token fresh prompt; median of 3."
+        },
+        {
+          "metric": "decode",
+          "depth": 7000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 43.49,
+          "confidence": "m",
+          "reps": 3,
+          "note": "After the 7,000-token prompt; median of 3, MTP on. 640 tokens generated."
+        },
+        {
+          "metric": "ttft",
+          "depth": 7000,
+          "newTokens": 7000,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 22.226,
+          "confidence": "m",
+          "reps": 3,
+          "note": "Cold request, nothing reused; median of 3."
+        }
+      ]
     }
   ],
   "candidates": [
