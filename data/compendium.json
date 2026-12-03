@@ -4045,15 +4045,36 @@
         "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3090-ti-out-now/",
         "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/ -- Founders Edition thermal and power specs, 3090 Ti then 3090: \"Graphics Card Power (W) 450 350\""
       ],
-      "note": "fp16:sparse=320 is NVIDIA's own headline \"320 Tensor-TFLOPs\" figure from the launch announcement -- peak FP16 tensor throughput WITH 2:4 structured sparsity (FP16-accumulate basis). NVIDIA does not separately publish the dense FP16 rate for this specific SKU, unlike sibling GA102 parts (3090, A6000) whose full per-format dense/sparse tables are in the architecture whitepaper -- the 3090 Ti launched later and never got the same treatment. Third-party derivations exist (WareDB, back-calculated from GA102 whitepaper formulas) but are explicitly unofficial and not used here.",
+      "note": "fp16:sparse=320 is NVIDIA's own headline \"320 Tensor-TFLOPs\" figure from the launch announcement -- peak FP16 tensor throughput WITH 2:4 structured sparsity (FP16-accumulate basis). NVIDIA does not separately publish the dense FP16 rate for this specific SKU, unlike sibling GA102 parts (3090, A6000) whose full per-format dense/sparse tables are in the architecture whitepaper -- the 3090 Ti launched later and never got the same treatment. The dense figures here are derived from it (see the compute note) and marked unofficial.",
       "arch": "ampere",
       "compute": {
         "unit": "Tops",
         "values": {
           "fp32": 40,
-          "fp16:sparse": 320
+          "fp16": 160,
+          "fp16:sparse": 320,
+          "bf16": 80,
+          "bf16:sparse": 160,
+          "tf32": 40,
+          "tf32:sparse": 80,
+          "int8": 320,
+          "int8:sparse": 640,
+          "int4": 640,
+          "int4:sparse": 1280
         },
-        "source": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3090-ti-out-now/"
+        "source": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3090-ti-out-now/",
+        "note": "Only two figures are NVIDIA's: 40 TFLOPS FP32 and the launch announcement's 320 \"Tensor-TFLOPs\", FP16 with 2:4 sparsity on an FP16-accumulate basis. The rest are derived with the ratios NVIDIA's GA102 whitepaper gives the RTX 3090, the same die: dense FP16 (FP16 accumulate) is half the sparse figure, BF16 (and FP16 with FP32 accumulate) half of that on a GeForce card, TF32 a quarter of dense FP16, INT8 twice it and INT4 four times; each sparse figure doubles its dense one. Dense FP16 at 160 is four times the FP32 figure, the same ratio as the 3090's 142 to 35.6, so NVIDIA's two published numbers agree with each other on this basis.",
+        "unofficial": [
+          "fp16",
+          "bf16",
+          "bf16:sparse",
+          "tf32",
+          "tf32:sparse",
+          "int8",
+          "int8:sparse",
+          "int4",
+          "int4:sparse"
+        ]
       },
       "peerLink": {
         "maxCards": 2,
@@ -21765,7 +21786,7 @@
       "status": "measured",
       "recorded": "2026-12-03",
       "id": "l_3090_ink2mini_exl3_tabby_c2048",
-      "label": "Inkling 2 Mini · EXL3 (sc_5.10bpw assumed) · TabbyAPI + ExLlamaV3 · 8-bit cache · chunk 2,048",
+      "label": "Inkling 2 Mini · EXL3 sc_5.10bpw · TabbyAPI + ExLlamaV3 · 8-bit cache · chunk 2,048",
       "model": "inkling2_mini",
       "rig": {
         "units": [
@@ -21787,10 +21808,10 @@
         "note": "Served through TabbyAPI with chunk_size 2048, ExLlamaV3's counterpart of llama.cpp's -ub: a larger chunk prefills faster but takes activation memory out of the context budget. The note gives no versions; the 2026-12-01 report served ExLlamaV3 1.6.8 through tabbyAPI main (220bcaa)."
       },
       "quant": {
-        "format": "EXL3 sc_5.10bpw (turboderp), assumed: the note does not name the quant",
+        "format": "EXL3 sc_5.10bpw (turboderp), the largest published",
         "key": "exl3",
         "bpw": 5.12,
-        "note": "Assumed to be the sc_5.10bpw checkpoint the same TabbyAPI service ran in the 2026-12-01 report; the ceiling depends on that."
+        "note": "The sc_5.10bpw checkpoint the same TabbyAPI service ran in the 2026-12-01 report. The tuning note does not name it; the maintainer confirmed it on 2026-12-03."
       },
       "kvCache": {
         "k": "8bit",
@@ -21803,7 +21824,6 @@
         "note": "MTP as served; the note gives no decode figure without it."
       },
       "hazards": [
-        "The note does not name the quant; this line assumes the EXL3 sc_5.10bpw from the 2026-12-01 report.",
         "Single figures with no repetition count, as the note gives them."
       ],
       "provenance": {
@@ -21829,7 +21849,7 @@
       "status": "measured",
       "recorded": "2026-12-03",
       "id": "l_3090_ink2mini_exl3_tabby_c4096",
-      "label": "Inkling 2 Mini · EXL3 (sc_5.10bpw assumed) · TabbyAPI + ExLlamaV3 · 8-bit cache · chunk 4,096",
+      "label": "Inkling 2 Mini · EXL3 sc_5.10bpw · TabbyAPI + ExLlamaV3 · 8-bit cache · chunk 4,096",
       "model": "inkling2_mini",
       "rig": {
         "units": [
@@ -21851,10 +21871,10 @@
         "note": "Served through TabbyAPI with chunk_size 4096, ExLlamaV3's counterpart of llama.cpp's -ub: a larger chunk prefills faster but takes activation memory out of the context budget. The note gives no versions; the 2026-12-01 report served ExLlamaV3 1.6.8 through tabbyAPI main (220bcaa)."
       },
       "quant": {
-        "format": "EXL3 sc_5.10bpw (turboderp), assumed: the note does not name the quant",
+        "format": "EXL3 sc_5.10bpw (turboderp), the largest published",
         "key": "exl3",
         "bpw": 5.12,
-        "note": "Assumed to be the sc_5.10bpw checkpoint the same TabbyAPI service ran in the 2026-12-01 report; the ceiling depends on that."
+        "note": "The sc_5.10bpw checkpoint the same TabbyAPI service ran in the 2026-12-01 report. The tuning note does not name it; the maintainer confirmed it on 2026-12-03."
       },
       "kvCache": {
         "k": "8bit",
@@ -21870,7 +21890,6 @@
         "note": "MTP as served; the note gives no decode figure without it."
       },
       "hazards": [
-        "The note does not name the quant; this line assumes the EXL3 sc_5.10bpw from the 2026-12-01 report.",
         "Single figures with no repetition count, as the note gives them."
       ],
       "provenance": {
@@ -21907,7 +21926,7 @@
       "status": "measured",
       "recorded": "2026-12-03",
       "id": "l_3090_ink2mini_exl3_tabby_c8192",
-      "label": "Inkling 2 Mini · EXL3 (sc_5.10bpw assumed) · TabbyAPI + ExLlamaV3 · 8-bit cache · chunk 8,192 (served)",
+      "label": "Inkling 2 Mini · EXL3 sc_5.10bpw · TabbyAPI + ExLlamaV3 · 8-bit cache · chunk 8,192 (served)",
       "model": "inkling2_mini",
       "rig": {
         "units": [
@@ -21929,10 +21948,10 @@
         "note": "Served through TabbyAPI with chunk_size 8192, ExLlamaV3's counterpart of llama.cpp's -ub: a larger chunk prefills faster but takes activation memory out of the context budget. The note gives no versions; the 2026-12-01 report served ExLlamaV3 1.6.8 through tabbyAPI main (220bcaa)."
       },
       "quant": {
-        "format": "EXL3 sc_5.10bpw (turboderp), assumed: the note does not name the quant",
+        "format": "EXL3 sc_5.10bpw (turboderp), the largest published",
         "key": "exl3",
         "bpw": 5.12,
-        "note": "Assumed to be the sc_5.10bpw checkpoint the same TabbyAPI service ran in the 2026-12-01 report; the ceiling depends on that."
+        "note": "The sc_5.10bpw checkpoint the same TabbyAPI service ran in the 2026-12-01 report. The tuning note does not name it; the maintainer confirmed it on 2026-12-03."
       },
       "kvCache": {
         "k": "8bit",
@@ -21949,7 +21968,6 @@
         "note": "MTP as served; the note gives no decode figure without it."
       },
       "hazards": [
-        "The note does not name the quant; this line assumes the EXL3 sc_5.10bpw from the 2026-12-01 report.",
         "Single figures with no repetition count, as the note gives them.",
         "ExLlamaV3's load-time memory check is optimistic: at this chunk size a 240k context loaded, then ran out of memory partway through a real prefill."
       ],
@@ -22006,7 +22024,7 @@
       "status": "measured",
       "recorded": "2026-12-03",
       "id": "l_3090_ink2mini_exl3_tabby_c16384",
-      "label": "Inkling 2 Mini · EXL3 (sc_5.10bpw assumed) · TabbyAPI + ExLlamaV3 · 8-bit cache · chunk 16,384",
+      "label": "Inkling 2 Mini · EXL3 sc_5.10bpw · TabbyAPI + ExLlamaV3 · 8-bit cache · chunk 16,384",
       "model": "inkling2_mini",
       "rig": {
         "units": [
@@ -22028,10 +22046,10 @@
         "note": "Served through TabbyAPI with chunk_size 16384, ExLlamaV3's counterpart of llama.cpp's -ub: a larger chunk prefills faster but takes activation memory out of the context budget. The note gives no versions; the 2026-12-01 report served ExLlamaV3 1.6.8 through tabbyAPI main (220bcaa)."
       },
       "quant": {
-        "format": "EXL3 sc_5.10bpw (turboderp), assumed: the note does not name the quant",
+        "format": "EXL3 sc_5.10bpw (turboderp), the largest published",
         "key": "exl3",
         "bpw": 5.12,
-        "note": "Assumed to be the sc_5.10bpw checkpoint the same TabbyAPI service ran in the 2026-12-01 report; the ceiling depends on that."
+        "note": "The sc_5.10bpw checkpoint the same TabbyAPI service ran in the 2026-12-01 report. The tuning note does not name it; the maintainer confirmed it on 2026-12-03."
       },
       "kvCache": {
         "k": "8bit",
@@ -22044,7 +22062,6 @@
         "note": "MTP as served; the note gives no decode figure without it."
       },
       "hazards": [
-        "The note does not name the quant; this line assumes the EXL3 sc_5.10bpw from the 2026-12-01 report.",
         "Single figures with no repetition count, as the note gives them.",
         "Only about 190k of context fits at this chunk size, by the load check alone; no near-full prompt was run."
       ],

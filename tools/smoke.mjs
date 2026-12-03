@@ -497,7 +497,8 @@ await settle();
     const m = /^([\d.]+) (ms|s|min)/.exec(s.trim());
     return m ? Number(m[1]) * { ms: 1e-3, s: 1, min: 60 }[m[2]] : null;
   };
-  const row = page.locator('#ceilTable tbody tr', { hasText: 'GeForce RTX 3090 24GB' }).first();
+  // Match the label cell: other rows can name the 3090 as their evidence.
+  const row = page.locator('#ceilTable tbody tr').filter({ has: page.locator('td:first-child', { hasText: /^GeForce RTX 3090 24GB/ }) }).first();
   const bound = seconds(await row.locator('td').nth(5).locator('.num').textContent());
   const expected = await row.locator('td').nth(6).textContent();
   check('the expected turn is slower than its ceiling', bound != null && seconds(expected) > bound, `${bound} vs ${expected}`);
@@ -506,6 +507,8 @@ await settle();
   check('a card with no readings says its shares are borrowed', /borrowed from every card/.test(p40), p40);
   const maxq = await page.locator('#ceilTable tbody tr', { hasText: 'RTX PRO 6000 Blackwell Max-Q' }).first().locator('td').nth(6).textContent();
   check('the Max-Q edition takes its shares from the same chip', /same chip \(RTX PRO 6000 Blackwell 96GB\)/.test(maxq), maxq);
+  const ti = await page.locator('#ceilTable tbody tr', { hasText: 'GeForce RTX 3090 Ti 24GB' }).first().locator('td').nth(6).textContent();
+  check("the 3090 Ti's derived ratings give it a turn, on the 3090's Inkling lines", /same chip \(GeForce RTX 3090 24GB\) with Inkling 2 Mini/.test(ti), ti);
   await page.selectOption('#modelSelect', before);
   await settle();
 }
