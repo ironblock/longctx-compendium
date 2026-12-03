@@ -9,7 +9,9 @@ hardware you could buy, in three layers ordered by how long they stay true:
 2. **Ceilings** — what physics allows a given model at a given depth on that
    hardware, per token and per turn (a message appended to a cached
    conversation, then the reply), computed from datasheet figures and the
-   model's published shape.
+   model's published shape. Beside each turn ceiling, an expected turn scales
+   it by the share of their ceilings that recorded readings reach, and the
+   value column ranks on that.
 3. **Observations** — every measured number, as a dated reading from one rig,
    engine, model, quant and cache, each compared with its own ceiling. Nothing
    is interpolated or extrapolated.

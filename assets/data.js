@@ -5,6 +5,7 @@
 // on the page can disagree with it.
 
 import { ceilingFor, ratioOf } from './ceiling.js';
+import { efficiencyIndex } from './expected.js';
 
 const DATA_URL = new URL('../data/compendium.json', import.meta.url);
 
@@ -197,6 +198,9 @@ export function normalize(doc) {
     }),
   }));
 
+  // What share of their ceilings recorded readings reach: the expected figures scale by it.
+  const EFFICIENCY = efficiencyIndex(LINES, unitById);
+
   const CANDIDATES = (doc.candidates ?? []).map(c => ({ ...c, link: linkOf(c.rig), rigTotals: rigTotals(c.rig) }));
   const QI = doc.meta?.qualityIndex ?? null;
   const FRONTIER = frontierOf(doc.openModels, QI);
@@ -207,6 +211,7 @@ export function normalize(doc) {
     ARCHS: doc.architectures ?? [],
     archById,
     LINES,
+    EFFICIENCY,
     CANDIDATES,
     CARRIERS,
     carrierById,

@@ -19,6 +19,7 @@ import {
   TABLE_BITS,
   HOST_RESERVE_BYTES,
 } from './ceiling.js';
+import { efficiencyFor, expectedTurn } from './expected.js';
 
 /** The lookup-table settings, with the drive resolved; `hostGB` is the host's memory when it is known. */
 export const tableSettings = (model, s, hostGB = s.ram ?? null) => ({
@@ -284,8 +285,8 @@ export function renderHardwareTable(model, state, matches) {
 
 // --- 2. Ceilings ------------------------------------------------------------
 
-/** Every ceiling figure for one unit at the calculator's settings. */
-export function ceilingRow(m, u, s) {
+/** Every ceiling figure for one unit at the calculator's settings, and, given the ledger's efficiency index, the expected turn. */
+export function ceilingRow(m, u, s, efficiency = null) {
   const { bpw } = bpwOf(s.weights);
   const draft = draftFor(s.model, s.spec);
   const table = tablePlan(m, s.ts ?? {});
@@ -300,7 +301,10 @@ export function ceilingRow(m, u, s) {
   const turn = turnCeiling(m, u, { cards: n, mode, bpw, depth: s.depth, ...kv, experts: f?.experts ?? null, newTokens: s.turnIn, outTokens: s.turnOut, formatKey: s.weights });
   // GPUs on a multi-GPU board are bought a board at a time.
   const cost = u.street != null ? u.street * Math.ceil(n / u.gpus) : null;
-  return { u, n, mode, fit: f, draft, ts: s.ts, es: s.es, decode: d?.tps ?? null, ssd: d?.ssd ?? null, cpu: d?.cpu ?? null, prefill: p, turn, cost, perK: d?.tps && cost ? d.tps / (cost / 1000) : null };
+  const eff = efficiency ? efficiencyFor(efficiency, { unit: u, model: s.model, cards: n }) : null;
+  const expected = eff ? expectedTurn(turn, eff, { newTokens: s.turnIn, outTokens: s.turnOut }) : null;
+  const turnsPerK = expected && cost ? 3600 / expected.seconds / (cost / 1000) : null;
+  return { u, n, mode, fit: f, draft, ts: s.ts, es: s.es, decode: d?.tps ?? null, ssd: d?.ssd ?? null, cpu: d?.cpu ?? null, prefill: p, turn, eff, expected, cost, turnsPerK };
 }
 
 /** What copying CPU-held experts to the GPU for each prompt batch does to prefill, as sub-lines. */
@@ -318,6 +322,31 @@ function ssdPrefillSub(ssd) {
   return `<span class="sub">${ssd.bound ? `SSD-capped; compute ${n0(ssd.computeTps)}` : `SSD allows ${n0(ssd.cap)}`}</span><span class="sub">one at a time: ${n0(ssd.serialCap)}</span>`;
 }
 
+/** Where an expected share comes from, in a few words. */
+function levelWords(x, m, u) {
+  if (!x) return 'no readings';
+  return {
+    model: `this card with ${m.label}`,
+    unit: 'this card, other models',
+    arch: `${u.archLabel ?? 'same-generation'} cards`,
+    ledger: 'borrowed from every card',
+    'ledger-single': 'borrowed from one-card rigs',
+  }[x.level];
+}
+
+/** The expected-turn cell: the time, its split, and where its shares come from. */
+function expectedCell(r, m) {
+  const x = r.expected;
+  if (!x) return `<td class="lbl">${DASH}</td>`;
+  const { decode, prefill, fixed } = r.eff;
+  const p = v => `${Math.round(v * 100)}%`;
+  const said = (name, e) => `${name} at ${p(e.share)} of its ceiling: the median of ${e.lines} line${e.lines === 1 ? '' : 's'} (${e.readings} reading${e.readings === 1 ? '' : 's'}), ${levelWords(e, m, r.u)}.`;
+  const title = [said('Decode', decode), said('Prefill', prefill), fixed.n ? `Plus ${secs(fixed.seconds)} a turn: the median fixed cost of ${fixed.n} first tokens measured on cache hits, less their prefill.` : ''].filter(Boolean).join(' ');
+  const where = decode.level === prefill.level ? levelWords(decode, m, r.u) : `decode: ${levelWords(decode, m, r.u)}; prefill: ${levelWords(prefill, m, r.u)}`;
+  const borrowed = /^ledger/.test(decode.level) || /^ledger/.test(prefill.level);
+  return `<td class="lbl" title="${esc(title)}"><span class="num">${secs(x.seconds)}</span><span class="sub">first token ${secs(x.ttft)} · writing ${secs(x.write)}</span><span class="sub">decode ${p(decode.share)} · prefill ${p(prefill.share)} of ceiling</span><span class="sub${borrowed ? ' t-warn' : ''}">${esc(where)}</span></td>`;
+}
+
 const barCell = (v, max, extra = '') =>
   v == null
     ? `<td class="lbl">${DASH}${extra}</td>`
@@ -327,12 +356,12 @@ export function renderCeilingTable(model, state, units) {
   const m = modelById(state.model);
   const tb = el('ceilTable').querySelector('tbody');
   if (!m?.params?.active) {
-    tb.innerHTML = `<tr><td class="lbl" colspan="8">No parameter count recorded for this model.</td></tr>`;
+    tb.innerHTML = `<tr><td class="lbl" colspan="9">No parameter count recorded for this model.</td></tr>`;
     return;
   }
   const ts = tableSettings(model, state);
   const es = expertSettings(model, state);
-  const rows = units.filter(u => u.memoryBandwidthGBs).map(u => ceilingRow(m, u, { ...state, ts, es }));
+  const rows = units.filter(u => u.memoryBandwidthGBs).map(u => ceilingRow(m, u, { ...state, ts, es }, model.EFFICIENCY));
   const fitting = rows.filter(r => r.n != null && r.fit?.fits);
   const tight = rows.filter(r => r.n != null && !r.fit?.fits);
   const none = rows.filter(r => r.n == null);
@@ -343,7 +372,7 @@ export function renderCeilingTable(model, state, units) {
     const u = r.u;
     if (r.n == null) {
       return `<tr><td class="lbl">${esc(u.label)}<span class="sub">${esc(u.archLabel ?? '')}</span></td><td class="num">${DASH}</td>` +
-        `<td class="lbl t-bad" colspan="6">Does not fit in 8 cards at this depth.</td></tr>`;
+        `<td class="lbl t-bad" colspan="7">Does not fit in 8 cards at this depth.</td></tr>`;
     }
     const f = r.fit;
     const mem = f
@@ -368,14 +397,15 @@ export function renderCeilingTable(model, state, units) {
       barCell(r.decode, max, [cpuDecodeSub(r.cpu), ...ssdDecodeSubs(r.ssd)].filter(Boolean).map(x => `<span class="sub">${x}</span>`).join('')) +
       pre +
       turnCell +
+      expectedCell(r, m) +
       `<td class="num">${usd(r.cost) ?? DASH}</td>` +
-      `<td class="num">${r.perK != null ? sig(r.perK) : DASH}</td>` +
+      `<td class="num">${r.turnsPerK != null ? sig(r.turnsPerK) : DASH}</td>` +
       '</tr>'
     );
   };
   tb.innerHTML =
     [...fitting.sort(byDecode), ...tight.sort(byDecode), ...none].map(row).join('') ||
-    `<tr><td class="lbl" colspan="8" style="color:var(--muted);padding:16px">No unit in scope has a bandwidth figure.</td></tr>`;
+    `<tr><td class="lbl" colspan="9" style="color:var(--muted);padding:16px">No unit in scope has a bandwidth figure.</td></tr>`;
 
   const w = WEIGHT_FORMATS[state.weights];
   const beyond = m.maxPositions && state.depth > m.maxPositions
@@ -385,12 +415,13 @@ export function renderCeilingTable(model, state, units) {
     beyond +
     `Decode: tokens/sec for one stream, one token per pass, at ${fmtDepth(state.depth)} deep. ` +
     `Prefill: tokens/sec appended to a cached conversation at that depth, at the precision shown (hover for the kernel finding; "assumed" means no grounded finding, FP16 used; "unofficial" means the rate is not the vendor's own figure for that card). ` +
-    `Turn: the fastest a turn can go at that depth, ${tokWord(state.turnIn)} new tokens appended (the first token waits on these) and ${tokWord(state.turnOut)} written back; fixed costs such as scheduling are left out, so real turns take longer. A cold prompt, prefilled from nothing, happens only when the cache is missed. ` +
+    `Turn ceiling: the fastest a turn can go at that depth, ${tokWord(state.turnIn)} new tokens appended (the first token waits on these) and ${tokWord(state.turnOut)} written back; fixed costs such as scheduling are left out. A cold prompt, prefilled from nothing, happens only when the cache is missed. ` +
+    `Expected turn: the same turn with each ceiling scaled by the share of it recorded readings reach (the median serving line, from this card with this model if any, else this card, else its chip generation, else every card, marked as borrowed), plus the fixed cost measured on cache-hit first tokens; hover for the counts. It is only as good as the readings behind it. ` +
     `Weights at ${w.label}${w.bpw ? ` ≈ ${w.bpw} bits per weight` : ''}; ${state.cards === 'auto' ? 'cards: the fewest of 1, 2, 4 or 8 that fit' : `${state.cards} card${state.cards === '1' ? '' : 's'} each`}. ` +
     (es.place !== 'gpu'
       ? `Routed experts: ${es.place === 'cpu' ? 'all' : 'what does not fit'} in host RAM, computed by ${es.host ? `the ${hostWords(es.host)}` : 'a host with no bandwidth recorded'}; the GPU's own experts are taken to run alongside the CPU's, and taking turns, as llama.cpp does by default, is shown beside it. ${m.moe?.routed ? '' : `${m.label} records no routed-expert weights, so they stay on the GPUs. `}`
       : '') +
-    `Price is the cards alone at their dated street price — no host, bridge or board.`;
+    `Price is the cards alone at their dated street price — no host, bridge or board. Turns/h per $1k is expected turns an hour for each $1,000 of cards.`;
 }
 
 // --- 3. Observations --------------------------------------------------------

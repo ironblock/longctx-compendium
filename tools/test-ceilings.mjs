@@ -290,6 +290,52 @@ const q32KvPerPos = 64 * 8 * 128 * 2 * 2;
   near('turn: the two together', t.seconds, t.ttft + t.write);
 }
 
+// Expected figures. Five hand-made lines: card A runs model X twice (decode
+// shares 0.4 and 0.6 on one line, 0.5 on the other: votes 0.5 and 0.5) and
+// model Y once (0.3); card B, same generation, once (0.7); a two-card rig of A
+// once (0.2). A speculative reading and an aggregate one must not count.
+// First tokens on cache hits: 0.6 s and 1.0 s against floors of 0.1 s, so the
+// fixed cost is the median of 0.5 and 0.9, 0.7 s.
+{
+  const E = await import('../assets/expected.js');
+  const units = { A: { id: 'A', arch: 'g' }, B: { id: 'B', arch: 'g' }, Z: { id: 'Z', arch: 'h' } };
+  const dec = (ratio, extra = {}) => ({ metric: 'decode', ratio, streams: 1, ceiling: {}, ...extra });
+  const pre = ratio => ({ metric: 'prefill', ratio, ceiling: {} });
+  const hit = (value, floor) => ({ metric: 'ttft', cache: 'hit', value, ceiling: { seconds: floor } });
+  const line = (id, unit, count, model, points) => ({ id, model, rig: { units: [{ unit, count }] }, points });
+  const lines = [
+    line('a1', 'A', 1, 'X', [dec(0.4), dec(0.6), dec(2, { ceiling: { speculative: true } }), dec(0.01, { streams: 4, basis: 'aggregate' }), pre(0.1), hit(0.6, 0.1)]),
+    line('a2', 'A', 1, 'X', [dec(0.5), pre(0.3), hit(1.0, 0.1)]),
+    line('a3', 'A', 1, 'Y', [dec(0.3)]),
+    line('b1', 'B', 1, 'X', [dec(0.7), pre(0.5)]),
+    line('a4', 'A', 2, 'X', [dec(0.2), pre(0.05)]),
+  ];
+  const I = E.efficiencyIndex(lines, units);
+  near('expected: the fixed cost is the median first-token overhead', I.fixed.seconds, 0.7);
+  const ax = E.efficiencyFor(I, { unit: units.A, model: 'X', cards: 1 });
+  same('expected: this card with this model is used first', ax.decode.level, 'model');
+  near('expected: one vote a line, then the median', ax.decode.share, 0.5);
+  same('expected: drafted and aggregate readings do not count', ax.decode.readings, 3);
+  near('expected: prefill from the same lines', ax.prefill.share, 0.2);
+  const ay = E.efficiencyFor(I, { unit: units.A, model: 'Q', cards: 1 });
+  same('expected: an untested model falls back to the card', ay.decode.level, 'unit');
+  near('expected: the card is the median of its lines', ay.decode.share, 0.5);
+  const b = E.efficiencyFor(I, { unit: units.B, model: 'Q', cards: 1 });
+  same('expected: one line on the card is too few; the generation answers', b.decode.level, 'arch');
+  near('expected: the generation is the median of its one-card lines', b.decode.share, 0.5);
+  const z = E.efficiencyFor(I, { unit: units.Z, model: 'X', cards: 1 });
+  same('expected: no card or generation evidence borrows from every one-card line', z.decode.level, 'ledger');
+  const az2 = E.efficiencyFor(I, { unit: units.A, model: 'X', cards: 2 });
+  near('expected: a split rig is compared only with split rigs', az2.decode.share, 0.2);
+  const zz2 = E.efficiencyFor(I, { unit: units.Z, model: 'X', cards: 2 });
+  same('expected: one split line is enough for the ledger level', zz2.decode.level, 'ledger');
+  const t = { prefillTps: 1000, decodeTps: 100 };
+  const x = E.expectedTurn(t, ax, { newTokens: 2000, outTokens: 500 });
+  near('expected turn: fixed cost plus the new tokens at the scaled prefill', x.ttft, 0.7 + 2000 / (1000 * 0.2));
+  near('expected turn: the reply at the scaled decode', x.write, 500 / (100 * 0.5));
+  same('expected turn: none without a share', E.expectedTurn(t, { decode: null, prefill: ax.prefill, fixed: I.fixed }, { newTokens: 1, outTokens: 1 }), null);
+}
+
 // A checkpoint that mixes widths records the bytes a step reads, and the
 // decode ceiling uses them instead of one width: 9.89 GB of weights on four
 // V100s (3,600 GB/s) at an empty context, plus Flash-Next's recurrent state.

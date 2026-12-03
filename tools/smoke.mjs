@@ -486,6 +486,28 @@ await settle();
   await settle();
 }
 
+// The expected turn: slower than the ceiling, and it names its evidence. The
+// RTX 3090 has lines of its own running Inkling 2 Mini; a card with no
+// readings borrows from the ledger and says so.
+{
+  const before = await page.locator('#modelSelect').inputValue();
+  await page.selectOption('#modelSelect', 'inkling2_mini');
+  await settle();
+  const seconds = s => {
+    const m = /^([\d.]+) (ms|s|min)/.exec(s.trim());
+    return m ? Number(m[1]) * { ms: 1e-3, s: 1, min: 60 }[m[2]] : null;
+  };
+  const row = page.locator('#ceilTable tbody tr', { hasText: 'GeForce RTX 3090 24GB' }).first();
+  const bound = seconds(await row.locator('td').nth(5).locator('.num').textContent());
+  const expected = await row.locator('td').nth(6).textContent();
+  check('the expected turn is slower than its ceiling', bound != null && seconds(expected) > bound, `${bound} vs ${expected}`);
+  check("the 3090's expected turn rests on its own Inkling lines", /this card with Inkling 2 Mini/.test(expected), expected);
+  const p40 = await page.locator('#ceilTable tbody tr', { hasText: 'Tesla P40 24GB' }).first().locator('td').nth(6).textContent();
+  check('a card with no readings says its shares are borrowed', /borrowed from every card/.test(p40), p40);
+  await page.selectOption('#modelSelect', before);
+  await settle();
+}
+
 // The physics, through the UI: going from 4K to 256K costs a full-attention
 // dense model far more decode ceiling than a hybrid with a quarter of its
 // layers on full attention.

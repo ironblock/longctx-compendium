@@ -259,7 +259,13 @@ formula against what first-party lines actually allocated.
   tokens ÷ the decode ceiling at the output's mean depth. A single user's
   context grows a few thousand tokens a turn on a cached conversation, so this,
   not a cold prompt, is what they wait on; a cold prompt is the cost of a cache
-  miss. Fixed costs are left out, so it is a floor. The precision comes from `assets/dequant-map.js`,
+  miss. Fixed costs are left out, so it is a floor. The **expected turn**
+  (`assets/expected.js`) scales each ceiling by the median share of it that
+  serving lines in this file reach (one vote a line; this card with this
+  model, else this card, else its generation, else every card, marked as
+  borrowed; one-card and multi-card rigs apart) and adds the median fixed cost
+  of first tokens measured on cache hits. Every reading added here moves it.
+  The precision comes from `assets/dequant-map.js`,
   which records llama.cpp's own kernel dispatch per quant family and chip
   generation (`docs/roofline-dequant-paths.md`); anything ungrounded falls back
   to FP16 and says so. Datacenter Blackwell (`blackwell_dc`: B200, B300) is
