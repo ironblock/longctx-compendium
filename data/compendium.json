@@ -19834,6 +19834,549 @@
       },
       "note": "From the first working bring-up on this machine: cold 32K prefill 992 to about 3,450 tok/s, decode about 60 to about 112 tok/s.",
       "recorded": "2026-11-15"
+    },
+    {
+      "status": "measured",
+      "observed": "2026-02-05",
+      "recorded": "2026-12-03",
+      "id": "x_spark_gpt_oss_120b_llamacpp_ggml",
+      "label": "gpt-oss-120b · MXFP4 · llama.cpp b7941 (ggml-org's own run)",
+      "model": "gpt_oss_120b",
+      "rig": {
+        "units": [
+          {
+            "unit": "dgx_spark",
+            "count": 1
+          }
+        ]
+      },
+      "engine": {
+        "name": "llama.cpp",
+        "version": "b7941",
+        "commit": "11fb327bf",
+        "note": "llama-bench, CUDA backend, every layer on the GPU (ngl 99), flash attention on, n_ubatch 2048, direct I/O on; NVIDIA driver 580.95.05, CUDA 13.0."
+      },
+      "quant": {
+        "format": "MXFP4 MoE GGUF (ggml-org/gpt-oss-120b-GGUF, 59.02 GiB)",
+        "key": "mxfp4"
+      },
+      "kvCache": {
+        "k": "f16",
+        "v": "f16",
+        "note": "Not printed: llama-bench adds a column only for a setting that differs from its default, and the table has no cache-type column, so the default F16 cache applies."
+      },
+      "hazards": [
+        "llama-bench times bare forward passes: no server, tokenizer, sampler or request scheduling, so it runs closer to the ceiling than a served turn does.",
+        "Each figure is llama-bench's mean over its repetitions (the ± standard deviation is under 1%); the repetition count is not printed."
+      ],
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/ggml-org/llama.cpp/blob/8c447d583f5705723106cd989ea4c2e1019214f4/benches/dgx-spark/dgx-spark.md, section \"ggml-org/gpt-oss-120b-GGUF\", llama-bench table (lines 106-119), \"build: 11fb327bf (7941)\"; cells as printed, padding removed: \"pp2048 | 2443.91\", \"tg32 | 58.72\", \"\"pp2048 @ d4096 | 2309.84\", \"tg32 @ d4096 | 55.67\", \"\"pp2048 @ d8192 | 2216.68\", \"tg32 @ d8192 | 52.87\", \"\"pp2048 @ d16384 | 1956.31\", \"tg32 @ d16384 | 49.45\", \"\"pp2048 @ d32768 | 1567.08\", \"tg32 @ d32768 | 42.76\""
+      },
+      "note": "ggml-org's own benchmark of a DGX Spark, kept in the llama.cpp repository (benches/dgx-spark).",
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 58.72,
+          "confidence": "m",
+          "note": "llama-bench tg32 from an empty context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 2048,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2443.91,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "llama-bench pp2048"
+        },
+        {
+          "metric": "decode",
+          "depth": 4096,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 55.67,
+          "confidence": "m",
+          "note": "llama-bench tg32 @ d4096: 32 tokens after a 4,096-token context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 6144,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2309.84,
+          "confidence": "m",
+          "prefillBasis": "new-tokens",
+          "note": "llama-bench pp2048 @ d4096: 2,048 new tokens over a 4,096-token context"
+        },
+        {
+          "metric": "decode",
+          "depth": 8192,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 52.87,
+          "confidence": "m",
+          "note": "llama-bench tg32 @ d8192: 32 tokens after a 8,192-token context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 10240,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2216.68,
+          "confidence": "m",
+          "prefillBasis": "new-tokens",
+          "note": "llama-bench pp2048 @ d8192: 2,048 new tokens over a 8,192-token context"
+        },
+        {
+          "metric": "decode",
+          "depth": 16384,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 49.45,
+          "confidence": "m",
+          "note": "llama-bench tg32 @ d16384: 32 tokens after a 16,384-token context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 18432,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1956.31,
+          "confidence": "m",
+          "prefillBasis": "new-tokens",
+          "note": "llama-bench pp2048 @ d16384: 2,048 new tokens over a 16,384-token context"
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 42.76,
+          "confidence": "m",
+          "note": "llama-bench tg32 @ d32768: 32 tokens after a 32,768-token context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 34816,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1567.08,
+          "confidence": "m",
+          "prefillBasis": "new-tokens",
+          "note": "llama-bench pp2048 @ d32768: 2,048 new tokens over a 32,768-token context"
+        }
+      ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-02-05",
+      "recorded": "2026-12-03",
+      "id": "x_spark_qwen3_coder_30b_a3b_llamacpp_ggml",
+      "label": "Qwen3-Coder-30B-A3B-Instruct · Q8_0 · llama.cpp b7941 (ggml-org's own run)",
+      "model": "qwen3_coder_30b_a3b",
+      "rig": {
+        "units": [
+          {
+            "unit": "dgx_spark",
+            "count": 1
+          }
+        ]
+      },
+      "engine": {
+        "name": "llama.cpp",
+        "version": "b7941",
+        "commit": "11fb327bf",
+        "note": "llama-bench, CUDA backend, every layer on the GPU (ngl 99), flash attention on, n_ubatch 2048, direct I/O on; NVIDIA driver 580.95.05, CUDA 13.0."
+      },
+      "quant": {
+        "format": "Q8_0 GGUF (ggml-org/Qwen3-Coder-30B-A3B-Instruct-Q8_0-GGUF, 30.25 GiB)",
+        "key": "q8_0"
+      },
+      "kvCache": {
+        "k": "f16",
+        "v": "f16",
+        "note": "Not printed: llama-bench adds a column only for a setting that differs from its default, and the table has no cache-type column, so the default F16 cache applies."
+      },
+      "hazards": [
+        "llama-bench times bare forward passes: no server, tokenizer, sampler or request scheduling, so it runs closer to the ceiling than a served turn does.",
+        "Each figure is llama-bench's mean over its repetitions (the ± standard deviation is under 1%); the repetition count is not printed."
+      ],
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/ggml-org/llama.cpp/blob/8c447d583f5705723106cd989ea4c2e1019214f4/benches/dgx-spark/dgx-spark.md, section \"ggml-org/Qwen3-Coder-30B-A3B-Instruct-Q8_0-GGUF\", llama-bench table (lines 154-167), \"build: 11fb327bf (7941)\"; cells as printed, padding removed: \"pp2048 | 2986.97\", \"tg32 | 61.06\", \"\"pp2048 @ d4096 | 2633.45\", \"tg32 @ d4096 | 54.77\", \"\"pp2048 @ d8192 | 2354.14\", \"tg32 @ d8192 | 48.02\", \"\"pp2048 @ d16384 | 1908.86\", \"tg32 @ d16384 | 40.23\", \"\"pp2048 @ d32768 | 1348.17\", \"tg32 @ d32768 | 30.21\""
+      },
+      "note": "ggml-org's own benchmark of a DGX Spark, kept in the llama.cpp repository (benches/dgx-spark).",
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 61.06,
+          "confidence": "m",
+          "note": "llama-bench tg32 from an empty context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 2048,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2986.97,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "llama-bench pp2048"
+        },
+        {
+          "metric": "decode",
+          "depth": 4096,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 54.77,
+          "confidence": "m",
+          "note": "llama-bench tg32 @ d4096: 32 tokens after a 4,096-token context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 6144,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2633.45,
+          "confidence": "m",
+          "prefillBasis": "new-tokens",
+          "note": "llama-bench pp2048 @ d4096: 2,048 new tokens over a 4,096-token context"
+        },
+        {
+          "metric": "decode",
+          "depth": 8192,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 48.02,
+          "confidence": "m",
+          "note": "llama-bench tg32 @ d8192: 32 tokens after a 8,192-token context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 10240,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2354.14,
+          "confidence": "m",
+          "prefillBasis": "new-tokens",
+          "note": "llama-bench pp2048 @ d8192: 2,048 new tokens over a 8,192-token context"
+        },
+        {
+          "metric": "decode",
+          "depth": 16384,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 40.23,
+          "confidence": "m",
+          "note": "llama-bench tg32 @ d16384: 32 tokens after a 16,384-token context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 18432,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1908.86,
+          "confidence": "m",
+          "prefillBasis": "new-tokens",
+          "note": "llama-bench pp2048 @ d16384: 2,048 new tokens over a 16,384-token context"
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 30.21,
+          "confidence": "m",
+          "note": "llama-bench tg32 @ d32768: 32 tokens after a 32,768-token context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 34816,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1348.17,
+          "confidence": "m",
+          "prefillBasis": "new-tokens",
+          "note": "llama-bench pp2048 @ d32768: 2,048 new tokens over a 32,768-token context"
+        }
+      ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-02-05",
+      "recorded": "2026-12-03",
+      "id": "x_spark_glm47_flash_llamacpp_ggml",
+      "label": "GLM-4.7-Flash · Q8_0 · llama.cpp b7941 (ggml-org's own run)",
+      "model": "glm47_flash",
+      "rig": {
+        "units": [
+          {
+            "unit": "dgx_spark",
+            "count": 1
+          }
+        ]
+      },
+      "engine": {
+        "name": "llama.cpp",
+        "version": "b7941",
+        "commit": "11fb327bf",
+        "note": "llama-bench, CUDA backend, every layer on the GPU (ngl 99), flash attention on, n_ubatch 2048, direct I/O on; NVIDIA driver 580.95.05, CUDA 13.0."
+      },
+      "quant": {
+        "format": "Q8_0 GGUF (ggml-org/GLM-4.7-Flash-GGUF, 29.65 GiB)",
+        "key": "q8_0"
+      },
+      "kvCache": {
+        "k": "f16",
+        "v": "f16",
+        "note": "Not printed: llama-bench adds a column only for a setting that differs from its default, and the table has no cache-type column, so the default F16 cache applies."
+      },
+      "hazards": [
+        "llama-bench times bare forward passes: no server, tokenizer, sampler or request scheduling, so it runs closer to the ceiling than a served turn does.",
+        "Each figure is llama-bench's mean over its repetitions (the ± standard deviation is under 1%); the repetition count is not printed."
+      ],
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/ggml-org/llama.cpp/blob/8c447d583f5705723106cd989ea4c2e1019214f4/benches/dgx-spark/dgx-spark.md, section \"ggml-org/GLM-4.7-Flash-GGUF\", llama-bench table (lines 298-311), \"build: 11fb327bf (7941)\"; cells as printed, padding removed: \"pp2048 | 2364.18\", \"tg32 | 48.68\", \"\"pp2048 @ d4096 | 1684.13\", \"tg32 @ d4096 | 44.62\", \"\"pp2048 @ d8192 | 1314.68\", \"tg32 @ d8192 | 42.59\", \"\"pp2048 @ d16384 | 914.05\", \"tg32 @ d16384 | 38.72\", \"\"pp2048 @ d32768 | 567.2\", \"tg32 @ d32768 | 32.65\""
+      },
+      "note": "ggml-org's own benchmark of a DGX Spark, kept in the llama.cpp repository (benches/dgx-spark).",
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 48.68,
+          "confidence": "m",
+          "note": "llama-bench tg32 from an empty context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 2048,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2364.18,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "llama-bench pp2048"
+        },
+        {
+          "metric": "decode",
+          "depth": 4096,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 44.62,
+          "confidence": "m",
+          "note": "llama-bench tg32 @ d4096: 32 tokens after a 4,096-token context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 6144,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1684.13,
+          "confidence": "m",
+          "prefillBasis": "new-tokens",
+          "note": "llama-bench pp2048 @ d4096: 2,048 new tokens over a 4,096-token context"
+        },
+        {
+          "metric": "decode",
+          "depth": 8192,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 42.59,
+          "confidence": "m",
+          "note": "llama-bench tg32 @ d8192: 32 tokens after a 8,192-token context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 10240,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1314.68,
+          "confidence": "m",
+          "prefillBasis": "new-tokens",
+          "note": "llama-bench pp2048 @ d8192: 2,048 new tokens over a 8,192-token context"
+        },
+        {
+          "metric": "decode",
+          "depth": 16384,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 38.72,
+          "confidence": "m",
+          "note": "llama-bench tg32 @ d16384: 32 tokens after a 16,384-token context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 18432,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 914.05,
+          "confidence": "m",
+          "prefillBasis": "new-tokens",
+          "note": "llama-bench pp2048 @ d16384: 2,048 new tokens over a 16,384-token context"
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 32.65,
+          "confidence": "m",
+          "note": "llama-bench tg32 @ d32768: 32 tokens after a 32,768-token context"
+        },
+        {
+          "metric": "prefill",
+          "depth": 34816,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 567.2,
+          "confidence": "m",
+          "prefillBasis": "new-tokens",
+          "note": "llama-bench pp2048 @ d32768: 2,048 new tokens over a 32,768-token context"
+        }
+      ]
+    },
+    {
+      "status": "measured",
+      "observed": "2026-08-25",
+      "recorded": "2026-12-03",
+      "id": "x_v100x4_qwen38_27b_nvfp4_1cat_nomtp",
+      "label": "Qwen3.8-27B · NVFP4 · 1Cat-vLLM (development route) · no MTP · 4× V100 SXM2, tensor parallel",
+      "model": "qwen38_27b",
+      "modelNote": "A compressed-tensors NVFP4 checkpoint of Qwen3.8-27B (the note gives its config SHA-256, not its repository); the page assumes the architecture is unchanged.",
+      "rig": {
+        "units": [
+          {
+            "unit": "v100_sxm2",
+            "count": 4
+          }
+        ],
+        "note": "The note says \"four V100-SXM2-32GB GPUs, TP4\" and nothing about the interconnect."
+      },
+      "parallel": {
+        "mode": "tensor",
+        "degree": 4
+      },
+      "engine": {
+        "name": "1Cat-vLLM",
+        "lineage": "fork of vLLM for SM70",
+        "note": "The maintainer's acceptance runs in a design note, not a release: FP16 activations, Flash-V100 attention, full CUDA graphs, prefix caching, chunked prefill with an 8,192-token budget, one sequence slot, max_model_len 262144; Torch 2.10.0+cu128, CUDA 12.8. Whether this route has shipped in a release is not stated."
+      },
+      "quant": {
+        "format": "NVFP4 (compressed-tensors Qwen3.8-27B-NVFP4)",
+        "key": "nvfp4",
+        "note": "The note runs the NVFP4 projections through W4A16 kernels and the channel-FP8 ones, the LM head among them, through FP8 kernels. How much of the model stays in FP8 is not stated, so the ceiling at 4.5 bits is generous."
+      },
+      "kvCache": {
+        "k": "fp8",
+        "v": "fp8",
+        "note": "E4M3"
+      },
+      "hazards": [
+        "Development acceptance runs: each long-context figure is one request, and the 1K figure is one of several repeats. The same table gives the previous attention route at 40.561 tok/s (128K) and 27.456 (256K), so these numbers move with the build.",
+        "Sampling at temperature 1.0, top-p 0.95, top-k 20."
+      ],
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/1CatAI/1Cat-vLLM/blob/bc0c16c5d0317ea5bb38d847414bd211c031c885/docs/design/sm70_qwen38_nvfp4_decode.md, \"2026-08-25 No-MTP Long-Context Decode Acceptance\": \"| 128K | LUT merged-wave | 283.127 s | 283.154 s | **16.172 ms** | **61.834 tok/s** | pass, +3.06% |\", \"| 256K | LUT merged-wave | 1085.519 s | 1085.568 s | **19.851 ms** | **50.376 tok/s** | pass, +11.95% |\" (columns: final context, route, prefill, TTFT, pure TPOT, steady decode, target); \"Each request ends at an exact 128K or 256K context after 64 generated tokens. Pure decode is the 63 steady token intervals and excludes prefill and TTFT.\"; the 1K guard: \"the graph-specialized candidate is 83.184/83.187 tok/s\""
+      },
+      "note": "The fork's own no-MTP acceptance for the dense 27B on four V100s. The 1Cat lines with DFlash2 are the same model with a drafter.",
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 1024,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 83.184,
+          "confidence": "m",
+          "reps": 2,
+          "note": "Input 1,024, output 256; steady intervals only. The two repeats were 83.184 and 83.187."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 61.834,
+          "confidence": "m",
+          "reps": 1,
+          "note": "64 tokens ending at exactly 128K; TPOT 16.172 ms over the 63 steady intervals."
+        },
+        {
+          "metric": "decode",
+          "depth": 262144,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 50.376,
+          "confidence": "m",
+          "reps": 1,
+          "note": "64 tokens ending at exactly 256K; TPOT 19.851 ms."
+        },
+        {
+          "metric": "prefill",
+          "depth": 131008,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 462.7,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 1,
+          "note": "131,008 prompt tokens (128K less the 64 generated, taking 128K as 131,072, as the repository's max_model_len 262144 does for 256K) in the reported 283.127 s of prefill."
+        },
+        {
+          "metric": "prefill",
+          "depth": 262080,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 241.4,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 1,
+          "note": "262,080 prompt tokens in the reported 1,085.519 s of prefill, as above."
+        },
+        {
+          "metric": "ttft",
+          "depth": 131008,
+          "newTokens": 131008,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 283.154,
+          "confidence": "m",
+          "reps": 1,
+          "note": "Cold request; prompt size as for the prefill reading."
+        },
+        {
+          "metric": "ttft",
+          "depth": 262080,
+          "newTokens": 262080,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1085.568,
+          "confidence": "m",
+          "reps": 1,
+          "note": "Cold request; prompt size as for the prefill reading."
+        }
+      ]
     }
   ],
   "candidates": [
