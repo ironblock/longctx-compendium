@@ -7780,13 +7780,15 @@
       "slots": 2,
       "peer": {
         "kind": "nvlink",
-        "wiring": "per the listing title (\"300G NVlink interconnect\")",
-        "source": "https://www.ebay.com/itm/128047450781 -- title \"2-card NVIDIA V100 SXM2 300G NVlink interconnect Dual Card SXM2 Adapter PCI-E\", per the maintainer's screenshot (2026-12-06); eBay refused automated reading of the page",
-        "note": "No link count, peer bandwidth or owner report beyond the title. \"300G\" is NVIDIA's rating for all six V100 links, the same claim the switch version makes."
+        "wiring": "all six links between the pair, per the seller's screenshot",
+        "linksPerGpu": 6,
+        "peakP2pGBsPerGpu": 300,
+        "source": "https://www.ebay.com/itm/128047450781 -- a listing photo of nvidia-smi nvlink -s with two Tesla V100-SXM2-32GB, \"Link 0: 25.781 GB/s\" through \"Link 5: 25.781 GB/s\" on each GPU, and the title \"2-card NVIDIA V100 SXM2 300G NVlink interconnect Dual Card SXM2 Adapter PCI-E\", per the maintainer's screenshots (2026-12-06); eBay refused automated reading of the page",
+        "note": "The photo is a link-rate readout, not a transfer: six links at 25.781 GB/s each way is about 155 GB/s per direction, NVIDIA's 300 GB/s bidirectional rating. A link shows a rate only when it is trained to a partner, and the card carries only two GPUs, so all six run between them. It is the seller's watermarked photo; nothing but the listing ties it to this card, and no peer bandwidth, latency or all-reduce figure is shown."
       },
       "switch": {
         "present": false,
-        "note": "None seen. The listing's photos, including a thumbnail of the back, show no heatsink and no chip large enough to be a 48-lane switch, where the switch version's photo has a finned heatsink beside the edge connector (this page's reading of the photos). The same seller lists the switch version as \"Split Free\" for $37 more. The listing text read here does not say the card needs bifurcation; that is inferred from the missing switch and the seller's naming."
+        "note": "None seen. The listing's photos, including a thumbnail of the back, show no heatsink and no chip large enough to be a 48-lane switch, where the switch version's photo has a finned heatsink beside the edge connector (this page's reading of the photos). The same seller lists the switch version as \"Split Free\" for $37 more. The listing text read here does not say the card needs bifurcation; that is inferred from the missing switch and the seller's naming. The listing's nvidia-smi photo puts the two GPUs on PCI buses 01 and 68. Two GPUs behind one switch would normally sit on adjacent buses below it, so this fits the no-switch reading; but the two halves of one split slot would normally sit on nearby buses too, so the gap is not explained, and the seller's motherboard is not shown (this page's reading)."
       },
       "hostLink": {
         "gen": 3,
@@ -7802,7 +7804,7 @@
       },
       "cooling": {
         "included": false,
-        "note": "Not stated; the title names only the adapter."
+        "note": "Not stated; the title names only the adapter. The listing's photos show the card with two copper water blocks on a three-fan all-in-one liquid cooler; whether any of it ships with the card is not stated in what was read."
       },
       "pricing": {
         "usd": 293,
@@ -7823,8 +7825,8 @@
           "unit": "v100_sxm2",
           "status": "reported",
           "peer": "nvlink",
-          "source": "https://www.ebay.com/itm/128047450781 -- \"NVIDIA V100 SXM2\" in the title, per the maintainer's screenshot (2026-12-06); eBay refused automated reading of the page",
-          "note": "The title does not say which memory size."
+          "source": "https://www.ebay.com/itm/128047450781 -- listing photos of nvidia-smi showing two Tesla V100-SXM2-32GB, per the maintainer's screenshots (2026-12-06); eBay refused automated reading of the page",
+          "note": "The seller's photos, on Windows with driver 553.62 in WDDM mode, show both modules enumerated with a 300 W cap, idle at 39-40 W, and all six NVLink links up. A seller's claim, so reported rather than verified."
         },
         {
           "unit": "pg199_card",
@@ -7837,7 +7839,7 @@
         "https://www.ebay.com/itm/128047450781 -- the listing: title, price and photos, per the maintainer's screenshot (2026-12-06); eBay refused automated reading of the page",
         "https://www.ebay.com/itm/128156888291 -- the same seller's switch version, \"Split Free\", $329.88, for comparison"
       ],
-      "note": "Sold by the same eBay seller as a switch version, $37 cheaper. Whether the two come from the same maker is not stated."
+      "note": "Sold by the same eBay seller as a switch version, $37 cheaper. Whether the two come from the same maker is not stated. A listing diagram gives the card's length as 30 cm."
     },
     {
       "id": "dual_sxm2_external_39com",
