@@ -19287,7 +19287,7 @@
       "hazards": [
         "Filed under the PCIe V100 at a 200 W cap, against the card's 250 W rating; the ceiling assumes full clocks.",
         "The issue body was revised as the build moved (opened 2026-10-01, updated through 2026-10-21); the readings are its tables as they stood when read on 2026-11-05.",
-        "Later comments report a PCIe decode build that roughly doubled single-request decode; they were read only through a summary and are not recorded."
+        "A later build on this rig roughly doubled single-request decode on short prompts; its figures, from a comment comparing it with an NVLink rig, are x_v100pcie4_flashnext_awq_1cat_mtp4_oct14."
       ],
       "provenance": {
         "kind": "issue-report",
@@ -19296,6 +19296,366 @@
         "source": "https://github.com/1CatAI/1Cat-vLLM/issues/746 (Leonccaa, \"[Report] Qwen3.8-Flash-Next on 4x V100-32G (200 W cap)\"), table \"Decode, MTP4 with the fused GDN path and NCCL_GRAPH_REGISTER=0\": 1 request 1K \"67.7\", 8K \"75.9\", 32K \"75.8\"; 4 requests aggregate \"163.7\", \"160.3\", \"97.9\"; 512K build: \"211,271\" TTFT \"97.1 s\" decode \"78.0 tok/s\", \"496,907\" TTFT \"260.1 s\" decode \"72.8 tok/s\"; \"Mean accepted draft tokens per step: 2.65.\""
       },
       "note": "The author's production report. In 22 hours of production: \"aggregate decode is around 100 tok/s, with 25–40 tok/s per request at 3–4 concurrent long-context requests\"; \"Two concurrent ~400K prefills achieved 1,067 tok/s in total, against 1,949 tok/s for a single one.\""
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10",
+      "recorded": "2026-12-06",
+      "id": "x_v100pcie4_flashnext_awq_1cat_mtp4_oct14",
+      "label": "Qwen3.8-Flash-Next · AWQ g32 · 1Cat-vLLM (Oct 14 production) · MTP n=4 · 4× V100 PCIe at 200 W, one switch, P2P on",
+      "model": "qwen38_flash_next",
+      "rig": {
+        "units": [
+          {
+            "unit": "v100_pcie_32",
+            "count": 4
+          }
+        ],
+        "powerCapW": 200,
+        "interconnect": {
+          "kind": "pcie",
+          "topology": "all four GPUs behind one PCIe switch",
+          "p2p": true,
+          "source": "https://github.com/1CatAI/1Cat-vLLM/pull/1245 -- Leonccaa, 2026-10-28: \"all four GPUs behind one PCIe switch, P2P on\"",
+          "note": "No NVLink. The issue itself: \"4x Tesla V100-PCIE-32GB, PCIe only (PIX/PXB, no NVLink)\"."
+        }
+      },
+      "parallel": {
+        "mode": "tensor",
+        "degree": 4,
+        "note": "Plus decode context parallel 2 (DCP2)."
+      },
+      "engine": {
+        "name": "1Cat-vLLM",
+        "lineage": "fork of vLLM for SM70",
+        "note": "The reporter's production build of 2026-10-14. It loads an out-of-tree hook and sets switches a plain branch build leaves off (Leonccaa, 2026-10-18), and runs a custom all-reduce over PCIe \"only for payloads up to 80 KiB and only inside CUDA graphs\" (Leonccaa, 2026-10-14), past the stock rule that turns custom all-reduce off for more than two GPUs without NVLink. Vision tower on; gpu_memory_utilization 0.94."
+      },
+      "quant": {
+        "format": "AWQ W4A16 g32 (leoncca/Qwen3.8-Flash-Next-AWQ-g32) with an FP8 MTP draft",
+        "key": "w4a16",
+        "readPerToken": {
+          "bytes": 9922287456,
+          "source": "safetensors headers of leoncca/Qwen3.8-Flash-Next-AWQ-g32 at c6d84ec54771, the revision current on 2026-11-15 (the line does not pin one): routed experts 69.84 GB (INT4, group 32, with scales and zero points, 4.63 bits a weight), a token reading 10/512 of them, plus 8.56 GB of everything else in 16-bit; the input embedding, MTP head, vision tower and n-gram table left out"
+        },
+        "note": "Everything but the routed experts stays 16-bit, so a decode step reads 9.92 GB; the ceiling uses that rather than a single width."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 4,
+        "note": "2.56 accepted tokens per step on this prompt set."
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 160.7,
+          "confidence": "m~",
+          "depthNote": "The thread's short code prompt; its length is not given.",
+          "note": "Solo, code prompt."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 116.9,
+          "confidence": "m~",
+          "depthNote": "The thread's short Chinese prompt; its length is not given.",
+          "note": "Solo, Chinese prompt."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 164.9,
+          "confidence": "m~",
+          "depthNote": "The thread's short reasoning prompt; its length is not given.",
+          "note": "Solo, reasoning prompt."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 4,
+          "basis": "aggregate",
+          "value": 285,
+          "confidence": "m~",
+          "depthNote": "The same short prompts; lengths not given.",
+          "note": "4 clients, read as the total: per stream it would beat the solo rate."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 8,
+          "basis": "aggregate",
+          "range": [
+            395,
+            416
+          ],
+          "confidence": "m~",
+          "depthNote": "The same short prompts; lengths not given.",
+          "note": "8 clients, read as the total: per stream it would beat the solo rate."
+        }
+      ],
+      "hazards": [
+        "Read from jttdev's comparison table, where the row is labelled \"yours, 10-14 production\"; the reporter's own post of these figures was not read.",
+        "The 200 W cap is the issue's; a later benchmark on this rig in PR #1245 ran at 250 W, and the table does not restate the limit.",
+        "Prompt lengths are not given; the prompts are short, so these say nothing about decode at depth."
+      ],
+      "provenance": {
+        "kind": "issue-report",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/1CatAI/1Cat-vLLM/issues/746#issuecomment-6261191854 (jttdev, 2026-10-19), row \"yours, 10-14 production, PCIe, 0.94 | 160.7 / 116.9 / 164.9 | – | 285 | 395–416 | 2.56\" (solo code / zh / reasoning, then 2, 4 and 8 clients, then accepted tokens per step)"
+      },
+      "note": "One arm of the closest NVLink-against-PCIe comparison on record: the same three short prompts on Flash-Next AWQ with MTP4, posted side by side by jttdev with matching acceptance. jttdev: \"Acceptance matches yours on this set, so the remaining difference is the hardware: about 8 % solo, about 20 % at 4–8 streams.\" On the decode figures NVLink leads by 9%, 10% and 15% solo, 16% at four streams and 20–26% at eight. The builds, power limits and memory settings differ, so not all of that is the link. The other arm is x_v100x4_flashnext_awq_1cat_mtp4_nvlink."
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10",
+      "recorded": "2026-12-06",
+      "id": "x_v100x4_flashnext_awq_1cat_mtp4_nvlink",
+      "label": "Qwen3.8-Flash-Next · AWQ g32 · 1Cat-vLLM branch build · MTP n=4 · 4× V100 SXM2, full NVLink mesh",
+      "model": "qwen38_flash_next",
+      "rig": {
+        "units": [
+          {
+            "unit": "v100_sxm2",
+            "count": 4
+          }
+        ],
+        "interconnect": {
+          "kind": "nvlink",
+          "topology": "NV2 between every pair",
+          "source": "https://github.com/1CatAI/1Cat-vLLM/issues/746 -- jttdev, 2026-10-18: \"4x Tesla V100-SXM2-32GB on an SXM2 carrier, full NV2 mesh (`nvidia-smi topo -m`: NV2 between every pair)\""
+        },
+        "note": "The carrier is not named; power limit and clocks are not stated."
+      },
+      "parallel": {
+        "mode": "tensor",
+        "degree": 4,
+        "note": "Plus decode context parallel 2 (DCP2), as in the PCIe arm."
+      },
+      "engine": {
+        "name": "1Cat-vLLM",
+        "lineage": "fork of vLLM for SM70",
+        "note": "A branch build, \"the same branch build (bfac710312 + #1230 cherry-picked, source-built)\", which the PCIe arm's reporter says does not reproduce their production hook and switches. Vision tower on; gpu_memory_utilization 0.925, since at 0.94 the draft profile run ran out of memory in NCCL."
+      },
+      "quant": {
+        "format": "AWQ W4A16 g32 (leoncca/Qwen3.8-Flash-Next-AWQ-g32) with an FP8 MTP draft",
+        "key": "w4a16",
+        "readPerToken": {
+          "bytes": 9922287456,
+          "source": "safetensors headers of leoncca/Qwen3.8-Flash-Next-AWQ-g32 at c6d84ec54771, the revision current on 2026-11-15 (the line does not pin one): routed experts 69.84 GB (INT4, group 32, with scales and zero points, 4.63 bits a weight), a token reading 10/512 of them, plus 8.56 GB of everything else in 16-bit; the input embedding, MTP head, vision tower and n-gram table left out"
+        },
+        "note": "Everything but the routed experts stays 16-bit, so a decode step reads 9.92 GB; the ceiling uses that rather than a single width."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 4,
+        "note": "2.62 accepted tokens per step solo, 2.53–2.55 with several clients."
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 174.6,
+          "confidence": "m~",
+          "depthNote": "The thread's short code prompt; its length is not given.",
+          "note": "Solo, code prompt. Decode excluding time to first token; 164.8 as tokens over wall time."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 128.2,
+          "confidence": "m~",
+          "depthNote": "The thread's short Chinese prompt; its length is not given.",
+          "note": "Solo, Chinese prompt. Decode excluding time to first token; 122.9 as tokens over wall time."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 189.7,
+          "confidence": "m~",
+          "depthNote": "The thread's short reasoning prompt; its length is not given.",
+          "note": "Solo, reasoning prompt. Decode excluding time to first token; 177.9 as tokens over wall time."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 2,
+          "basis": "aggregate",
+          "value": 228,
+          "confidence": "m~",
+          "depthNote": "The same short prompts; lengths not given.",
+          "note": "2 clients, read as the total: per stream it would beat the solo rate."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 4,
+          "basis": "aggregate",
+          "value": 332,
+          "confidence": "m~",
+          "depthNote": "The same short prompts; lengths not given.",
+          "note": "4 clients, read as the total: per stream it would beat the solo rate."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 8,
+          "basis": "aggregate",
+          "value": 498,
+          "confidence": "m~",
+          "depthNote": "The same short prompts; lengths not given.",
+          "note": "8 clients, read as the total: per stream it would beat the solo rate."
+        }
+      ],
+      "hazards": [
+        "The PCIe arm it is compared with ran a different build at a 200 W cap and a higher memory setting; the comparison is the poster's, not a controlled test.",
+        "Prompt lengths are not given; the prompts are short."
+      ],
+      "provenance": {
+        "kind": "issue-report",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/1CatAI/1Cat-vLLM/issues/746#issuecomment-6261191854 (jttdev, 2026-10-19), row \"ours, same set, NVLink, 0.925 | 174.6 / 128.2 / 189.7 (decode, excl. TTFT; 164.8 / 122.9 / 177.9 as tokens over wall) | 228 | 332 | 498 | 2.62 solo, 2.53–2.55 concurrent\""
+      },
+      "note": "One arm of the closest NVLink-against-PCIe comparison on record: the same three short prompts on Flash-Next AWQ with MTP4, posted side by side by jttdev with matching acceptance. jttdev: \"Acceptance matches yours on this set, so the remaining difference is the hardware: about 8 % solo, about 20 % at 4–8 streams.\" On the decode figures NVLink leads by 9%, 10% and 15% solo, 16% at four streams and 20–26% at eight. The builds, power limits and memory settings differ, so not all of that is the link. The other arm is x_v100pcie4_flashnext_awq_1cat_mtp4_oct14. In the same comment, \"1.56x solo and 1.21x at 8\" compares jttdev's own runs build over build, not the two rigs."
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10",
+      "recorded": "2026-12-06",
+      "id": "x_v100sxm2x2_pcie_27b_dflash2_1cat_hoststaged",
+      "label": "A packed 27B model · 1Cat-vLLM · DFlash2 · 2× V100 SXM2 over PCIe, before peer access worked",
+      "model": null,
+      "modelNote": "The PR says only \"the same packed 27B model\"; neither the model nor its quantization is named.",
+      "rig": {
+        "units": [
+          {
+            "unit": "v100_sxm2_16",
+            "count": 2
+          }
+        ],
+        "interconnect": {
+          "kind": "pcie",
+          "p2p": false,
+          "source": "https://github.com/1CatAI/1Cat-vLLM/pull/1245 -- \"The measured PCIe path uses SXM2 V100s communicating over PCIe.\"",
+          "note": "\"before direct PCIe peer access worked\"; the reduction went through the host."
+        }
+      },
+      "parallel": {
+        "mode": "tensor",
+        "degree": 2,
+        "note": "Assumed: the PR calls it a two-GPU test with a peer-write reduction, which only tensor parallelism needs."
+      },
+      "engine": {
+        "name": "1Cat-vLLM",
+        "lineage": "fork of vLLM for SM70",
+        "note": "An earlier runtime than the PR's branch, which the PR says this test does not validate. Same launch options and prompt in both arms."
+      },
+      "quant": {
+        "format": "not stated (\"packed\")"
+      },
+      "spec": {
+        "method": "dflash2",
+        "note": "60 draft rounds for 256 tokens in both arms."
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 87.47,
+          "confidence": "m~",
+          "depthNote": "One prompt, 256 tokens out; its length is not given.",
+          "note": "11.43 ms per emitted token. Concurrency not stated; read as one request."
+        }
+      ],
+      "hazards": [
+        "The two arms differ in two things at once, peer access and the reduction kernel. The PR: \"This measures that complete configuration change, rather than an algorithm change with peer access already enabled.\"",
+        "The PR does not tie this test to a machine. The 16 GB modules are assumed from its eight-GPU benchmark host, whose PCIe pair is also SXM2; whether the pair had NVLink unused or none is not said."
+      ],
+      "provenance": {
+        "kind": "issue-report",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/1CatAI/1Cat-vLLM/pull/1245 (trademark789, \"[Perf][Distributed] Add topology-aware all-reduce selection and extend to any p2p\", merged 2026-11-16): \"An earlier two-GPU PCIe model test, with DFlash2 enabled, measured 87.47 tok/s before direct PCIe peer access worked\" and \"118.43 tok/s with direct peer-write reduction afterward: 35.4% higher TG\"; \"Average decode time fell from 11.43 to 8.44 ms per emitted token\""
+      },
+      "note": "The before arm of the one same-rig peer-access comparison on record; the other is x_v100sxm2x2_pcie_27b_dflash2_1cat_p2p. The PR also times all-reduce on one host of eight V100-SXM2-16GB with NVLink pairs and a PCIe pair under one switch (PIX). With its extended kernel, FP16: at 5 KiB, about one token's message, NVLink 3.73–3.82 µs against PCIe 4.648 µs; at 80 KiB, 16 tokens, NVLink 4.17–5.29 µs against PCIe 16.188 µs. vLLM's peer-read path, for comparison, takes 9.14–10.04 µs and 11.264 µs at 5 KiB."
+    },
+    {
+      "status": "measured",
+      "observed": "2026-10",
+      "recorded": "2026-12-06",
+      "id": "x_v100sxm2x2_pcie_27b_dflash2_1cat_p2p",
+      "label": "A packed 27B model · 1Cat-vLLM · DFlash2 · 2× V100 SXM2 over PCIe, peer access on, direct peer-write reduction",
+      "model": null,
+      "modelNote": "The PR says only \"the same packed 27B model\"; neither the model nor its quantization is named.",
+      "rig": {
+        "units": [
+          {
+            "unit": "v100_sxm2_16",
+            "count": 2
+          }
+        ],
+        "interconnect": {
+          "kind": "pcie",
+          "p2p": true,
+          "source": "https://github.com/1CatAI/1Cat-vLLM/pull/1245 -- \"The measured PCIe path uses SXM2 V100s communicating over PCIe.\"",
+          "note": "After \"the IOMMU/ACS configuration changes\", with \"direct PCIe push\" for the reduction."
+        }
+      },
+      "parallel": {
+        "mode": "tensor",
+        "degree": 2,
+        "note": "Assumed: the PR calls it a two-GPU test with a peer-write reduction, which only tensor parallelism needs."
+      },
+      "engine": {
+        "name": "1Cat-vLLM",
+        "lineage": "fork of vLLM for SM70",
+        "note": "An earlier runtime than the PR's branch, which the PR says this test does not validate. Same launch options and prompt in both arms."
+      },
+      "quant": {
+        "format": "not stated (\"packed\")"
+      },
+      "spec": {
+        "method": "dflash2",
+        "note": "60 draft rounds for 256 tokens in both arms."
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 118.43,
+          "confidence": "m~",
+          "depthNote": "One prompt, 256 tokens out; its length is not given.",
+          "note": "8.44 ms per emitted token. Concurrency not stated; read as one request."
+        }
+      ],
+      "hazards": [
+        "The two arms differ in two things at once, peer access and the reduction kernel. The PR: \"This measures that complete configuration change, rather than an algorithm change with peer access already enabled.\"",
+        "The PR does not tie this test to a machine. The 16 GB modules are assumed from its eight-GPU benchmark host, whose PCIe pair is also SXM2; whether the pair had NVLink unused or none is not said."
+      ],
+      "provenance": {
+        "kind": "issue-report",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/1CatAI/1Cat-vLLM/pull/1245 (trademark789, \"[Perf][Distributed] Add topology-aware all-reduce selection and extend to any p2p\", merged 2026-11-16): \"An earlier two-GPU PCIe model test, with DFlash2 enabled, measured 87.47 tok/s before direct PCIe peer access worked\" and \"118.43 tok/s with direct peer-write reduction afterward: 35.4% higher TG\"; \"Average decode time fell from 11.43 to 8.44 ms per emitted token\""
+      },
+      "note": "The after arm of the one same-rig peer-access comparison on record; the other is x_v100sxm2x2_pcie_27b_dflash2_1cat_hoststaged. The PR also times all-reduce on one host of eight V100-SXM2-16GB with NVLink pairs and a PCIe pair under one switch (PIX). With its extended kernel, FP16: at 5 KiB, about one token's message, NVLink 3.73–3.82 µs against PCIe 4.648 µs; at 80 KiB, 16 tokens, NVLink 4.17–5.29 µs against PCIe 16.188 µs. vLLM's peer-read path, for comparison, takes 9.14–10.04 µs and 11.264 µs at 5 KiB."
     },
     {
       "status": "measured",
