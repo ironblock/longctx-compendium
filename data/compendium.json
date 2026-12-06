@@ -22934,6 +22934,41 @@
       "note": "93 layers (1 dense, 92 MoE); 896 routed experts with 16 active plus 2 shared, the routed experts working in a 3,584-wide latent space; 69 KDA linear-attention and 24 gated DSA layers; 1,048,576-token context; no MTP layers (config.json). Released date is Artificial Analysis's."
     },
     {
+      "id": "ergo_10",
+      "label": "Amazon Ergo-1.0",
+      "creator": "Amazon",
+      "repo": "https://huggingface.co/Amazon-FMR/Ergo",
+      "revision": "6c3135eb42c8ef2ae46eb693e1a503f57432ff26",
+      "released": "2026-12-01",
+      "model": "ergo_10",
+      "params": {
+        "total": 1100000000000,
+        "active": 55000000000,
+        "source": "https://huggingface.co/Amazon-FMR/Ergo -- \"Ergo is a 1.1 trillion parameter mixture-of-experts model with 55 billion active parameters and a 1M-token context window.\"",
+        "mtp": 0,
+        "split": "safetensors headers of Amazon-FMR/Ergo at 6c3135eb42c8: no MTP tensors among its 1,275 tensors",
+        "routed": 1082463879168,
+        "nonRouted": 23087054592,
+        "routedSplit": "safetensors headers of Amazon-FMR/Ergo at 6c3135eb42c8: feed_forward.up_proj, down_proj and expert_output_norm in 63 MoE layers, packed 4-bit storage counted at two weights a byte; the shared expert and quantization scales left out. nonRouted is the rest of the decode pass in the same headers."
+      },
+      "weights": {
+        "precision": "MXFP4 routed experts, BF16 elsewhere",
+        "sizeGB": 626,
+        "note": "config.json: quantization_config mxfp4. The headers carry the routed experts as packed 4-bit blocks with one 8-bit scale per 32 weights; attention, the shared expert, the dense first layer, the router and lm_head are BF16, and the input embedding F32. The model card lists 626 GB, with MXFP8 (1.17 TB) and BF16 (2.22 TB) checkpoints in separate repositories."
+      },
+      "scores": [
+        {
+          "index": "aa_intelligence",
+          "version": 5,
+          "value": 38.0,
+          "asOf": "2026-12-06",
+          "variant": "Amazon Ergo",
+          "slug": "amazon-ergo"
+        }
+      ],
+      "note": "64 layers (1 dense, 63 MoE); 256 routed experts with 8 active plus 1 shared, each with up and down projections only; 64 query heads and 8 KV heads of 128, every fourth layer global and the rest on a 512-token sliding window; 1,048,576-token context; no MTP layers (config.json and headers). Released date is the Bedrock model card's (https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.md). The score was read from Artificial Analysis's model page (38.02) on 2026-12-06, not from its API."
+    },
+    {
       "id": "qwen38_27b",
       "label": "Qwen3.8 27B",
       "creator": "Alibaba (Qwen)",

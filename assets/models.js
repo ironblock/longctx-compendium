@@ -547,6 +547,43 @@ export const MODELS = {
     maxPositions: 131072,
     note: "Experts are MXFP4; attention, router, embeddings and output head stay BF16, so a ceiling computed at one width throughout is higher than the true one. Sliding-window (128) and full-attention layers alternate."
   },
+  ergo_10: {
+    label: "Ergo-1.0",
+    repo: "Amazon-FMR/Ergo",
+    source: "https://huggingface.co/Amazon-FMR/Ergo/raw/main/config.json",
+    revision: "6c3135eb42c8ef2ae46eb693e1a503f57432ff26",
+    params: {
+      total: 1105550933760,
+      active: 56914050816,
+      source: "https://huggingface.co/Amazon-FMR/Ergo/blob/main/README.md",
+      quote: "Ergo is a 1.1 trillion parameter mixture-of-experts model with 55 billion active parameters and a 1M-token context window.",
+      counted: "safetensors headers of Amazon-FMR/Ergo at 6c3135eb42c8: total sums the decode pass's tensors, packed MXFP4 blocks at two weights a byte and their scales left out; active is everything outside the routed experts plus expertsPerToken / experts of them. The card gives 1.1T total and 55B active; the 55B matches this count without the input embedding (54.8B)",
+      inputEmbedding: 2147483648,
+      tiedEmbeddings: false,
+      mtp: 0,
+      split: "safetensors headers of Amazon-FMR/Ergo at 6c3135eb42c8: no MTP tensors or lookup tables among its 1,275 tensors"
+    },
+    layers: 64,
+    layerTypes: {
+      full_attention: 16,
+      sliding_attention: 48
+    },
+    slidingWindow: 512,
+    heads: 64,
+    kvHeads: 8,
+    headDim: 128,
+    moe: {
+      experts: 256,
+      expertsPerToken: 8,
+      shared: 1,
+      layers: 63,
+      routed: 1082463879168,
+      sharedParams: 8456232960,
+      split: "safetensors headers of Amazon-FMR/Ergo at 6c3135eb42c8: feed_forward.up_proj, down_proj and expert_output_norm in the 63 MoE layers (the experts are packed per layer, not under .experts.); the shared expert counted apart (sharedParams); quantization scales left out, MXFP4 blocks counted at two weights a byte"
+    },
+    maxPositions: 1048576,
+    note: "Routed experts are MXFP4; attention, the shared expert, the dense first layer, the router and the output head stay BF16, and the input embedding F32 (headers). At those widths a decoded token reads about 59.9 GB of weights, against about 29 GB if every weight were MXFP4, so a ceiling computed at MXFP4 throughout is about twice the true one. The layer types come from the config's global_attention_every_n_layers (4) and local_attention_window (512), not from model code: every fourth layer attends over the full context and the rest over 512 tokens. One dense layer, then 63 MoE layers of 256 experts with up and down projections only (no gate), 8 picked by a sigmoid router, plus a shared expert."
+  },
   inkling2_mini: {
     label: "Inkling 2 Mini",
     repo: "thinkingmachines/Inkling-2-Mini",
