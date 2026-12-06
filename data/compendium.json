@@ -7727,7 +7727,7 @@
         "gpusPerUplink": 2,
         "attach": "One x16 slot (\"zero motherboard BIOS tweaking required\"), no bifurcation needed, and four PCIe 8-pin leads from the host supply.",
         "source": "https://miyagadget.page/en/blog/2026/09/17/tesla-v100-dual-sxm2-nvlink-review-en/ -- \"Broadcom / PLX PEX8747 or PEX8749 onboard\" ... \"Standard PCIe 3.0 x16 edge connector\" ... \"without requiring motherboard PCIe bifurcation\"; listing caption \"SXM2×2 to PCIe x8/x8\"",
-        "note": "One PCIe 3.0 x16 uplink shared by two GPUs; 16 GB/s per GPU (both directions, line rate) is each GPU's share when both stream and, if the listing's \"x8/x8\" describes this card's switch ports rather than the no-switch version, also its ceiling when the other is idle. No host-to-device bandwidth has been measured. A consumer board that drops to x8/x8 with two cards installed halves each carrier's uplink. GPUs on different carriers talk over PCIe, so tensor parallel across two carriers puts PCIe back into every all-reduce."
+        "note": "One PCIe 3.0 x16 uplink shared by two GPUs; 16 GB/s per GPU (both directions, line rate) is each GPU's share when both stream and, if the listing's \"x8/x8\" describes this card's switch ports rather than the no-switch version recorded separately, also its ceiling when the other is idle. No host-to-device bandwidth has been measured. A consumer board that drops to x8/x8 with two cards installed halves each carrier's uplink. GPUs on different carriers talk over PCIe, so tensor parallel across two carriers puts PCIe back into every all-reduce."
       },
       "power": {
         "input": "four PCIe 8-pin",
@@ -7743,7 +7743,7 @@
         "asOf": "2026-12",
         "includes": "the carrier card",
         "source": "eBay asking prices, collected by the maintainer (2026-11-06 and 2026-12-06)",
-        "note": "$329.88 for a card titled \"NVIDIA V100 SXM2 300GB NVlink interconnect Dual Card SXM2*2 PCI-E Split Free\", whose photo shows a finned heatsink beside the edge connector (the maintainer, 2026-12-06), to $349.88 new from a US seller (2026-11-06), whose version was not noted. The same seller as the $329.88 card asks $292.88 for a card without the heatsink, the no-switch version (\"2-card NVIDIA V100 SXM2 300G NVlink interconnect Dual Card SXM2 Adapter PCI-E\"). An earlier listing at $314.88 plus $2.98 delivery from China (\"Nvidia V100 SXM2 Dual GPU 300Gb/s 16G/32G NVLink PCIe x8/x8 adapter card\") may be either version and is no longer counted here. The maintainer considers eBay prices marked up over AliExpress and Taobao. The review's yen listings (¥52,634 and ¥42,942 tax included) and its \"$700 – $800 (for 64GB setup)\" total do not reconcile with these. Pre-populated cards: two V100 16GB for $680 (the maintainer, 2026-11-07; version not noted), and two V100 16GB with two water blocks for $849.99 on a card whose photo shows a heatsinked chip by the edge connector (the maintainer, 2026-12-06). At $190 a module, the first leaves about $300 for the card; the second, less two blocks at $64.98, about $340."
+        "note": "$329.88 for a card titled \"NVIDIA V100 SXM2 300GB NVlink interconnect Dual Card SXM2*2 PCI-E Split Free\", whose photo shows a finned heatsink beside the edge connector (the maintainer, 2026-12-06), to $349.88 new from a US seller (2026-11-06), whose version was not noted. The same seller as the $329.88 card asks $292.88 for a card without the heatsink, the no-switch version, recorded separately. An earlier listing at $314.88 plus $2.98 delivery from China (\"Nvidia V100 SXM2 Dual GPU 300Gb/s 16G/32G NVLink PCIe x8/x8 adapter card\") may be either version and is no longer counted here. The maintainer considers eBay prices marked up over AliExpress and Taobao. The review's yen listings (¥52,634 and ¥42,942 tax included) and its \"$700 – $800 (for 64GB setup)\" total do not reconcile with these. Pre-populated cards: two V100 16GB for $680 (the maintainer, 2026-11-07; version not noted), and two V100 16GB with two water blocks for $849.99 on a card whose photo shows a heatsinked chip by the edge connector (the maintainer, 2026-12-06). At $190 a module, the first leaves about $300 for the card; the second, less two blocks at $64.98, about $340."
       },
       "fits": [
         {
@@ -7767,9 +7767,77 @@
         }
       ],
       "sources": [
-        "https://miyagadget.page/en/blog/2026/09/17/tesla-v100-dual-sxm2-nvlink-review-en/ -- the card, its switch, power headers and cooling"
+        "https://miyagadget.page/en/blog/2026/09/17/tesla-v100-dual-sxm2-nvlink-review-en/ -- the card, its switch, power headers and cooling",
+        "https://www.ebay.com/itm/128156888291 -- the \"Split Free\" listing at $329.88 with the switch heatsink in its photo, per the maintainer's screenshot (2026-12-06); eBay refused automated reading of the page"
       ],
-      "note": "Made by 39com, \"working in close collaboration with the AI hardware initiative 1CATai\", per the review, which is a secondary source. A cheaper version without the switch, which by the seller's naming needs the slot split x8/x8, is sold alongside it (the maintainer, 2026-12-06)."
+      "note": "Made by 39com, \"working in close collaboration with the AI hardware initiative 1CATai\", per the review, which is a secondary source. A cheaper version without the switch, which by the seller's naming needs the slot split x8/x8, is recorded separately."
+    },
+    {
+      "id": "dual_sxm2_pcie_bifurcated",
+      "label": "Dual-SXM2 PCIe x16 carrier without a switch (bifurcated)",
+      "maker": "not stated",
+      "socket": "SXM2",
+      "slots": 2,
+      "peer": {
+        "kind": "nvlink",
+        "wiring": "per the listing title (\"300G NVlink interconnect\")",
+        "source": "https://www.ebay.com/itm/128047450781 -- title \"2-card NVIDIA V100 SXM2 300G NVlink interconnect Dual Card SXM2 Adapter PCI-E\", per the maintainer's screenshot (2026-12-06); eBay refused automated reading of the page",
+        "note": "No link count, peer bandwidth or owner report beyond the title. \"300G\" is NVIDIA's rating for all six V100 links, the same claim the switch version makes."
+      },
+      "switch": {
+        "present": false,
+        "note": "None seen. The listing's photos, including a thumbnail of the back, show no heatsink and no chip large enough to be a 48-lane switch, where the switch version's photo has a finned heatsink beside the edge connector (this page's reading of the photos). The same seller lists the switch version as \"Split Free\" for $37 more. The listing text read here does not say the card needs bifurcation; that is inferred from the missing switch and the seller's naming."
+      },
+      "hostLink": {
+        "gen": 3,
+        "lanes": 8,
+        "gpusPerUplink": 1,
+        "attach": "One x16 slot split x8/x8 by the motherboard (bifurcation set in the BIOS), plus four 8-pin power leads along the top edge. In a slot that cannot split, presumably only one GPU is seen; not tested here.",
+        "source": "https://www.ebay.com/itm/128047450781 -- the listing's photos, per the maintainer's screenshot (2026-12-06); eBay refused automated reading of the page; read against the same seller's \"Split Free\" listing for the switch version (https://www.ebay.com/itm/128156888291)",
+        "note": "Each GPU gets its own PCIe 3.0 x8 to the CPU, 16 GB/s (both directions, line rate). That equals each GPU's share on the switch version when both stream, as they do in tensor parallel; the switch version lets one GPU use the whole x16 uplink only while the other is idle. The V100 is a PCIe 3.0 device, so a Gen4 or Gen5 slot does not raise either figure. The pair's own peer traffic goes over NVLink, so having no switch costs no peer path; traffic to GPUs on another card goes through the CPU on either version."
+      },
+      "power": {
+        "input": "four 8-pin",
+        "note": "Four 8-pin connectors along the top edge and four small headers at the far end, presumably for fans (this page's reading of the photo). No power rating is stated in what was read."
+      },
+      "cooling": {
+        "included": false,
+        "note": "Not stated; the title names only the adapter."
+      },
+      "pricing": {
+        "usd": 293,
+        "asOf": "2026-12",
+        "includes": "the carrier card",
+        "source": "eBay asking price seen by the maintainer (2026-12-06)",
+        "note": "$292.88, delivery not shown. The same seller asks $329.88 for the switch version. An earlier eBay listing titled \"Nvidia V100 SXM2 Dual GPU 300Gb/s 16G/32G NVLink PCIe x8/x8 adapter card\", $314.88 plus $2.98 delivery from China (the maintainer, 2026-11-06), may be this version; it is not counted here."
+      },
+      "fits": [
+        {
+          "unit": "v100_sxm2_16",
+          "status": "reported",
+          "peer": "nvlink",
+          "source": "https://www.ebay.com/itm/128047450781 -- \"NVIDIA V100 SXM2\" in the title, per the maintainer's screenshot (2026-12-06); eBay refused automated reading of the page",
+          "note": "The title does not say which memory size."
+        },
+        {
+          "unit": "v100_sxm2",
+          "status": "reported",
+          "peer": "nvlink",
+          "source": "https://www.ebay.com/itm/128047450781 -- \"NVIDIA V100 SXM2\" in the title, per the maintainer's screenshot (2026-12-06); eBay refused automated reading of the page",
+          "note": "The title does not say which memory size."
+        },
+        {
+          "unit": "pg199_card",
+          "status": "untested",
+          "peer": "pcie",
+          "note": "No report either way. The PG199 has no NVLink, and with no switch on the card the pair would meet over PCIe through the CPU. A PG199 draws 400-465 W under dense work with no power limit, against the V100's 300 W rating; in inference it stays near 250 W."
+        }
+      ],
+      "sources": [
+        "https://www.ebay.com/itm/128047450781 -- the listing: title, price and photos, per the maintainer's screenshot (2026-12-06); eBay refused automated reading of the page",
+        "https://www.ebay.com/itm/128156888291 -- the same seller's switch version, \"Split Free\", $329.88, for comparison"
+      ],
+      "note": "Sold by the same eBay seller as a switch version, $37 cheaper. Whether the two come from the same maker is not stated."
     },
     {
       "id": "dual_sxm2_external_39com",
