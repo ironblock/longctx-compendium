@@ -7703,7 +7703,7 @@
     },
     {
       "id": "dual_sxm2_pcie_card",
-      "label": "Dual-SXM2 PCIe x16 carrier",
+      "label": "Dual-SXM2 PCIe x16 carrier with a switch",
       "maker": "39com (per a secondary source)",
       "socket": "SXM2",
       "slots": 2,
@@ -7727,23 +7727,23 @@
         "gpusPerUplink": 2,
         "attach": "One x16 slot (\"zero motherboard BIOS tweaking required\"), no bifurcation needed, and four PCIe 8-pin leads from the host supply.",
         "source": "https://miyagadget.page/en/blog/2026/09/17/tesla-v100-dual-sxm2-nvlink-review-en/ -- \"Broadcom / PLX PEX8747 or PEX8749 onboard\" ... \"Standard PCIe 3.0 x16 edge connector\" ... \"without requiring motherboard PCIe bifurcation\"; listing caption \"SXM2×2 to PCIe x8/x8\"",
-        "note": "One PCIe 3.0 x16 uplink shared by two GPUs; 16 GB/s per GPU (both directions, line rate) is each GPU's share when both stream and, if the listing's \"x8/x8\" is right, also its ceiling when the other is idle. No host-to-device bandwidth has been measured. A consumer board that drops to x8/x8 with two cards installed halves each carrier's uplink. GPUs on different carriers talk over PCIe, so tensor parallel across two carriers puts PCIe back into every all-reduce."
+        "note": "One PCIe 3.0 x16 uplink shared by two GPUs; 16 GB/s per GPU (both directions, line rate) is each GPU's share when both stream and, if the listing's \"x8/x8\" describes this card's switch ports rather than the no-switch version, also its ceiling when the other is idle. No host-to-device bandwidth has been measured. A consumer board that drops to x8/x8 with two cards installed halves each carrier's uplink. GPUs on different carriers talk over PCIe, so tensor parallel across two carriers puts PCIe back into every all-reduce."
       },
       "power": {
         "input": "four PCIe 8-pin",
-        "note": "\"PCIe 8-pin × 4 Headers (up to 600W)\", 300 W per module; the board also has 4 PWM fan headers."
+        "note": "\"PCIe 8-pin × 4 Headers (up to 600W)\", 300 W per module; the board also has 4 PWM fan headers. A 2026-12 listing photo of the switch version shows its power inputs at the far end of the board, not along the top edge where the no-switch version has four 8-pin connectors, so boards may differ by revision (this page's reading of the photos)."
       },
       "cooling": {
         "included": false,
         "note": "It usually sells with short acrylic-and-copper SXM2 water blocks, per the maintainer (2026-11-05), so a loaded carrier fits dual-slot spacing; one eBay listing offers an SXM2 water block (\"Dual interface water cooling head suitable for Tesla V100 P100 GPU SXM2\") at $64.98. Blocks and the rest of the loop are not in the price."
       },
       "pricing": {
-        "usd": 318,
+        "usd": 330,
         "highUsd": 350,
-        "asOf": "2026-11",
+        "asOf": "2026-12",
         "includes": "the carrier card",
-        "source": "eBay asking prices, collected by the maintainer (2026-11-06)",
-        "note": "$314.88 plus $2.98 delivery from China (\"Nvidia V100 SXM2 Dual GPU 300Gb/s 16G/32G NVLink PCIe x8/x8 adapter card\") to $349.88 new from a US seller; the maintainer considers them marked up over AliExpress and Taobao. The review's yen listings (¥52,634 and ¥42,942 tax included) and its \"$700 – $800 (for 64GB setup)\" total do not reconcile with these. eBay sellers also offer the card pre-populated with two V100 16GB for $680 (the maintainer, 2026-11-07); at $190 a module that leaves about $300 for the card, below the bare card's listings."
+        "source": "eBay asking prices, collected by the maintainer (2026-11-06 and 2026-12-06)",
+        "note": "$329.88 for a card titled \"NVIDIA V100 SXM2 300GB NVlink interconnect Dual Card SXM2*2 PCI-E Split Free\", whose photo shows a finned heatsink beside the edge connector (the maintainer, 2026-12-06), to $349.88 new from a US seller (2026-11-06), whose version was not noted. The same seller as the $329.88 card asks $292.88 for a card without the heatsink, the no-switch version (\"2-card NVIDIA V100 SXM2 300G NVlink interconnect Dual Card SXM2 Adapter PCI-E\"). An earlier listing at $314.88 plus $2.98 delivery from China (\"Nvidia V100 SXM2 Dual GPU 300Gb/s 16G/32G NVLink PCIe x8/x8 adapter card\") may be either version and is no longer counted here. The maintainer considers eBay prices marked up over AliExpress and Taobao. The review's yen listings (¥52,634 and ¥42,942 tax included) and its \"$700 – $800 (for 64GB setup)\" total do not reconcile with these. Pre-populated cards: two V100 16GB for $680 (the maintainer, 2026-11-07; version not noted), and two V100 16GB with two water blocks for $849.99 on a card whose photo shows a heatsinked chip by the edge connector (the maintainer, 2026-12-06). At $190 a module, the first leaves about $300 for the card; the second, less two blocks at $64.98, about $340."
       },
       "fits": [
         {
@@ -7769,7 +7769,7 @@
       "sources": [
         "https://miyagadget.page/en/blog/2026/09/17/tesla-v100-dual-sxm2-nvlink-review-en/ -- the card, its switch, power headers and cooling"
       ],
-      "note": "Made by 39com, \"working in close collaboration with the AI hardware initiative 1CATai\", per the review, which is a secondary source."
+      "note": "Made by 39com, \"working in close collaboration with the AI hardware initiative 1CATai\", per the review, which is a secondary source. A cheaper version without the switch, which by the seller's naming needs the slot split x8/x8, is sold alongside it (the maintainer, 2026-12-06)."
     },
     {
       "id": "dual_sxm2_external_39com",
@@ -22596,7 +22596,7 @@
         "qwen3_coder_30b_a3b"
       ],
       "status": "preregistered",
-      "note": "The cheap end of the dual carrier. eBay sellers offer the card pre-populated with two 16 GB modules for $680 (the maintainer, 2026-11-07), below this page's sum of two $190 modules and the bare card. 32 GB in total is one 32 GB card's worth, less a little for each GPU's own context and workspace, so it should not hold Qwen3.8-27B NVFP4 with DFlash2 (a single 32 GB V100 cannot, per 1Cat-vLLM #1087), and nothing near Qwen3.8-Flash-Next; the fit shown here leaves any drafter out. What it buys over one 32 GB card is twice the memory bandwidth and SMs, if tensor parallel scales. From the bandwidth ceilings alone, TP2 falls behind one card only above about 60-70 µs per all-reduce for the dense 27B (128 per token), but above about 12-13 µs for the 3B-active Qwen3-Coder (96 per token); that arithmetic is this page's, and no V100 all-reduce latency is recorded. Whether these listings carry the -N variant (160 W, about 830 GB/s) is not stated."
+      "note": "The cheap end of the dual carrier. eBay sellers offer the card pre-populated with two 16 GB modules for $680 (the maintainer, 2026-11-07), below this page's sum of two $190 modules and the bare card. 32 GB in total is one 32 GB card's worth, less a little for each GPU's own context and workspace, so it should not hold Qwen3.8-27B NVFP4 with DFlash2 (a single 32 GB V100 cannot, per 1Cat-vLLM #1087), and nothing near Qwen3.8-Flash-Next; the fit shown here leaves any drafter out. What it buys over one 32 GB card is twice the memory bandwidth and SMs, if tensor parallel scales. From the bandwidth ceilings alone, TP2 falls behind one card only above about 60-70 µs per all-reduce for the dense 27B (128 per token), but above about 12-13 µs for the 3B-active Qwen3-Coder (96 per token); that arithmetic is this page's. 1Cat-vLLM PR #1245 times an FP16 all-reduce between two V100-SXM2s at 3.7-3.8 µs over NVLink and 4.6 µs for a PCIe pair under one switch at one token's message (5 KiB), below both thresholds; at 16 tokens' message (80 KiB), 4.2-5.3 µs over NVLink and 16.2 µs over PCIe. Whether these listings carry the -N variant (160 W, about 830 GB/s) is not stated."
     },
     {
       "id": "c_v100x2_dual_external_board",
