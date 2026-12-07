@@ -1051,6 +1051,10 @@
         "modelNote": {
           "type": "string"
         },
+        "openModel": {
+          "type": "string",
+          "description": "With no model: the model's id in openModels, when the source names it but the calculator has no shape for it. It names the model on the line; the line still has no ceiling."
+        },
         "parallel": {
           "description": "How a multi-card rig split the model. Without it there is no single ceiling to compare against.",
           "type": "object",

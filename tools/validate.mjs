@@ -300,7 +300,12 @@ for (const l of doc.lines ?? []) {
   const at = `line "${l.id}"`;
   if (l.model == null) {
     if (!l.modelNote) fail(at, 'has no model and no modelNote saying what the source did call it');
+    if (l.openModel != null) {
+      if (MODELS[l.openModel]) fail(at, `openModel "${l.openModel}" has a shape in MODELS -- set model instead`);
+      else if (!(doc.openModels ?? []).some(m => m.id === l.openModel)) fail(at, `openModel "${l.openModel}" is not in openModels`);
+    }
   } else {
+    if (l.openModel != null) fail(at, 'gives openModel for a model with a shape -- model already names it');
     modelKnown(l.model, at);
     if (l.modelParams) fail(at, 'gives modelParams for a named model -- its shape in MODELS already says this');
   }

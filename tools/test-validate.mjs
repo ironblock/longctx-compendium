@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { MODELS } from '../assets/models.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const good = JSON.parse(fs.readFileSync(path.join(root, 'data/compendium.json'), 'utf8'));
@@ -123,6 +124,14 @@ const CASES = [
   }],
   ['a line with no model and no note saying why', 'no modelNote', d => {
     line(d, R).model = null;
+  }],
+  ['an open-model link to a model that is not in openModels', 'is not in openModels', d => {
+    line(d, R).model = null;
+    line(d, R).modelNote = 'The calculator has no shape for it.';
+    line(d, R).openModel = 'no_such_model';
+  }],
+  ['an open-model link on a line whose model has a shape', 'model already names it', d => {
+    line(d, R).openModel = d.openModels[0].id;
   }],
   ['a weight format the ceiling code does not know', 'not in WEIGHT_FORMATS', d => {
     line(d, R).quant.key = 'q9_z';
@@ -433,6 +442,11 @@ const ACCEPTED = [
   ['a line from a source that did not name its model', null, d => {
     line(d, R).model = null;
     line(d, R).modelNote = 'The source says only "a 32B".';
+  }],
+  ['a named model the calculator has no shape for, linked to openModels', null, d => {
+    line(d, R).model = null;
+    line(d, R).modelNote = 'The calculator has no shape for it.';
+    line(d, R).openModel = d.openModels.find(m => !MODELS[m.id]).id;
   }],
   ['a multi-card line that does not say how it split', 'without saying how the model was split', d => {
     line(d, R).rig.units[0].count = 2;

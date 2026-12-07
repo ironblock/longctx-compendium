@@ -19603,6 +19603,198 @@
     },
     {
       "status": "measured",
+      "observed": "2026-10-27",
+      "recorded": "2026-12-07",
+      "id": "x_v100x4_ds41flash_iq2xxs_1cat_dspark5_nvlink",
+      "label": "DeepSeek V4.1 Flash · IQ2_XXS + Engram IQ4_NL · 1Cat-vLLM · DSpark5 · 4× V100 SXM2, NVLink, a third of the experts in host RAM",
+      "model": null,
+      "modelNote": "DeepSeek-V4.1-Flash-1017. The calculator has no shape for it yet (a 20-layer encoder ahead of a 20-layer decoder, plus the Engram lookup), so the line has no ceiling.",
+      "openModel": "deepseek_v41_flash_1017",
+      "rig": {
+        "units": [
+          {
+            "unit": "v100_sxm2",
+            "count": 4
+          }
+        ],
+        "interconnect": {
+          "kind": "nvlink",
+          "source": "https://github.com/1CatAI/1Cat-vLLM/blob/bc0c16c5d0317ea5bb38d847414bd211c031c885/benchmarks/deepseek_v41/HANDOFF.md -- \"4× V100-SXM2 32G with NVLink. All four GPUs sit behind one x16 Gen3 uplink (12.2 GB/s aggregate).\""
+        },
+        "host": {
+          "ramGB": 62,
+          "note": "The compute container is held to 54 GiB."
+        },
+        "note": "All four GPUs share one x16 Gen3 uplink to the host, 12.2 GB/s in aggregate, and every cold expert crosses it. The carrier board, its switch and the NVLink topology are not named."
+      },
+      "parallel": {
+        "mode": "tensor",
+        "degree": 4,
+        "note": "Down projections split by output rows (1,280 rows a rank) rather than by K."
+      },
+      "engine": {
+        "name": "1Cat-vLLM",
+        "lineage": "fork of vLLM for SM70",
+        "note": "Merged as PR #1277 on 2026-10-27, from the branch codex/ds41-flash-sm70-20261024. Its own CUDA extension (v41k). The 512K serving profile: TP4, chunk 8192, KV 256 MiB for the window layers, expert offload 0.33, prefix caching on, thinking on by default."
+      },
+      "quant": {
+        "format": "ISTA-DASLab DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS GGUF (138.24 GB) with the Engram table as IQ4_NL GGUF (110.60 GB)",
+        "key": "iq",
+        "note": "Routed experts are 132.07 GB of the backbone. Dense matrices keep their packed GGUF storage and run as FP16 GEMMs; there is no full FP16 copy of the experts."
+      },
+      "offload": {
+        "to": "host RAM (cold experts) and the model files (Engram)",
+        "metrics": [
+          "decode",
+          "prefill"
+        ],
+        "note": "A third of the routed experts live in one shared host memfd, as unsliced GGUF bytes (39.55 GB at 0.30; the long-context and serving runs use 0.33), and are swapped into GPU slots on a miss, with a staging ring issuing them ahead across layers. The 110.6 GB Engram table cannot sit in 62 GB of host RAM beside that pool; one node-level reader fetches its rows from the model files (1Cat counts them as Engram file reads)."
+      },
+      "kvCache": {
+        "k": "FP4 latent with E4M3 scales (packed)",
+        "v": "the same latent",
+        "note": "Packed KV: compressed latents at 288 B a row, held once in a shared host memfd with a 32K-position hot ring on each GPU; index keys at 68 B a row stay on the GPU. 1Cat reports tokens identical to the FP16 cache up to 16K. The handoff puts KV per token at \"12.4 KB paged (packed: about 1 KB GPU + host)\"."
+      },
+      "spec": {
+        "method": "dspark",
+        "draftN": 5,
+        "drafter": "DSpark5 draft from the base repository (7.93 GB)",
+        "note": "About 2.9 tokens a verification round on the fresh-text corpus (54.5 tok/s at 53.5 ms a round). The first qualification run accepted 5.0 and 4.86 drafts a round, but on a fixed JSON integer-array workload that says nothing about chat."
+      },
+      "results": [
+        {
+          "metric": "decode",
+          "depth": null,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 54.5,
+          "confidence": "m",
+          "depthNote": "24 short first-seen prompts (tools/fresh_prompts.py: chat, code, maths and translation, in Chinese and English); output lengths are not given.",
+          "note": "53.5 ms a round, 27 cold-expert misses a round. 1Cat: the misses \"dominate\"; a warm round takes about 25 ms. 55.0 ms a round with packed KV and 512K max length."
+        },
+        {
+          "metric": "ttft",
+          "depth": null,
+          "newTokens": null,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "range": [
+            0.8,
+            1.1
+          ],
+          "confidence": "m",
+          "depthNote": "A short prompt, \"≤100 tok\".",
+          "newTokensNote": "The whole prompt, at most about 100 tokens."
+        },
+        {
+          "metric": "ttft",
+          "depth": 2048,
+          "newTokens": 2048,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 4.2,
+          "confidence": "m",
+          "depthNote": "The handoff writes 2K; the depth here reads K as 1,024. The prompt is source code with a needle a third of the way in (tools/longctx_test.py)."
+        },
+        {
+          "metric": "ttft",
+          "depth": 8192,
+          "newTokens": 8192,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 5.8,
+          "confidence": "m",
+          "depthNote": "The handoff writes 8K; the depth here reads K as 1,024. The prompt is source code with a needle a third of the way in (tools/longctx_test.py)."
+        },
+        {
+          "metric": "ttft",
+          "depth": 15360,
+          "newTokens": 15360,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 11.1,
+          "confidence": "m",
+          "depthNote": "The handoff writes 15K; the depth here reads K as 1,024. The prompt is source code with a needle a third of the way in (tools/longctx_test.py)."
+        },
+        {
+          "metric": "ttft",
+          "depth": 32768,
+          "newTokens": 32768,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 25,
+          "confidence": "m",
+          "depthNote": "The handoff writes 32K; the depth here reads K as 1,024. The prompt is source code with a needle a third of the way in (tools/longctx_test.py).",
+          "note": "Packed KV."
+        },
+        {
+          "metric": "ttft",
+          "depth": 131072,
+          "newTokens": 131072,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 110,
+          "confidence": "m",
+          "depthNote": "The handoff writes 128K; the depth here reads K as 1,024. The prompt is source code with a needle a third of the way in (tools/longctx_test.py).",
+          "note": "Packed KV."
+        },
+        {
+          "metric": "ttft",
+          "depth": 512000,
+          "newTokens": 512000,
+          "cache": "miss",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 651,
+          "confidence": "m",
+          "depthNote": "The handoff writes 500K; the depth here reads K as 1,024. The prompt is source code with a needle a third of the way in (tools/longctx_test.py).",
+          "note": "Packed KV. Free VRAM fell to 25 MiB during this prefill (1Cat open item 1)."
+        },
+        {
+          "metric": "ttft",
+          "depth": null,
+          "newTokens": null,
+          "cache": "hit",
+          "streams": 1,
+          "basis": "per-stream",
+          "range": [
+            0.9,
+            1.7
+          ],
+          "confidence": "m",
+          "depthNote": "Follow-up turns on conversations of 4K to 500K tokens; the handoff gives the range, not each point.",
+          "newTokensNote": "The first answer (at most 48 tokens) plus a one-line follow-up request, about 20 tokens (tools/longctx_test.py).",
+          "note": "Raw token continuation of the previous turn. Over the API with thinking on, the default, earlier reasoning is dropped from the history and the follow-up runs a full prefill instead (1Cat open item 3)."
+        }
+      ],
+      "reuse": {
+        "extension": "reused",
+        "rollback": "untested",
+        "toolsChange": "untested",
+        "offload": "untested",
+        "note": "A same-session prefix cache for one conversation: a hit is taken only when the request continues the last executed sequence, at most 128 tokens back from where it stopped. The packed KV's host copy holds that one session; nothing is said about evicting a session and bringing it back. With thinking on, the default, follow-ups miss (see the follow-up reading)."
+      },
+      "hazards": [
+        "A 2-bit backbone. Quality is checked only by 1Cat's own end-to-end set (5/5, including a 16K check), needle retrieval at 4K, 32K, 128K and 500K, and an 80-request API soak; there is no benchmark score.",
+        "The decode figure is on short prompts, and 1Cat says cold-expert misses still dominate it. The long-context test also times decode after each follow-up, but the handoff does not report those figures.",
+        "The zero-miss decode in the first qualification report came from a fixed JSON integer-array workload with 100% draft acceptance; it does not describe chat.",
+        "One request at a time; the board and the uplink are not named beyond \"one x16 Gen3 uplink\"."
+      ],
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "source": "https://github.com/1CatAI/1Cat-vLLM/blob/bc0c16c5d0317ea5bb38d847414bd211c031c885/benchmarks/deepseek_v41/HANDOFF.md, Results table: \"| Fresh-text decode, 24 prompts (`real_decode --corpus fresh`) | 57.8 ms/round, 50.8 tok/s | 53.5 ms (55.0 packed+512K), 54.5 tok/s |\", \"| TTFT 2K / 8K / 15K | 5.7 / 27.7 / 44.0 s | 4.2 / 5.8 / 11.1 s |\", \"| TTFT 32K / 128K / 500K (packed) | n/a (16K max) | 25 / 110 / 651 s |\", \"| Follow-up turn TTFT (session prefix hit, 4K–500K) | full prefill | 0.9–1.7 s |\"; open item 4: \"Fresh-text decode: 27 cold-expert misses per round dominate.\""
+      },
+      "note": "A 748B-total model on 128 GB of V100s by streaming: a third of the routed experts in host RAM, the Engram table read from the model files, every miss through one shared Gen3 x16 link. The first qualification report (16K, 0.30 offload, no packed KV) is the earlier phase: https://github.com/1CatAI/1Cat-vLLM/blob/bc0c16c5d0317ea5bb38d847414bd211c031c885/benchmarks/deepseek_v41/results/54633-20261024.md"
+    },
+    {
+      "status": "measured",
       "observed": "2026-10",
       "recorded": "2026-12-06",
       "id": "x_v100sxm2x2_pcie_27b_dflash2_1cat_hoststaged",

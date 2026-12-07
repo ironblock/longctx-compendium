@@ -523,7 +523,7 @@ function lineHead(model, l) {
     `<tr class="line-head"><td colspan="5">` +
     `<div class="title">${esc(l.label)}${l.status === 'withdrawn' ? ' <span class="t-bad">withdrawn</span>' : ''}</div>` +
     `<div class="meta">` +
-    `<span><b>${esc(m?.label ?? 'model not recorded')}</b></span>` +
+    `<span><b>${esc(m?.label ?? openModelLabel(model, l) ?? 'model not recorded')}</b></span>` +
     `<span>on <b>${esc(rigLabel(model, l.rig))}</b>${split ? ` · ${split}` : ''}</span>` +
     `<span>${engine}</span>` +
     `<span>weights ${weights}</span>` +
@@ -583,9 +583,14 @@ function pointRow(l, r) {
   );
 }
 
+// A line whose model the calculator has no shape for can still name it, by its
+// entry in the open-model table.
+export const openModelLabel = (model, l) => (l.openModel ? model.raw.openModels?.find(o => o.id === l.openModel)?.label ?? null : null);
+
 export function obsMatches(l, r, s) {
   if (s.obsDevice && !l.rig.units.some(u => u.unit === s.obsDevice)) return false;
-  if (s.obsModel === '__none' ? l.model != null : s.obsModel && l.model !== s.obsModel) return false;
+  const named = l.model ?? l.openModel ?? null;
+  if (s.obsModel === '__none' ? named != null : s.obsModel && named !== s.obsModel) return false;
   if (s.obsMetric !== 'all' && r.metric !== s.obsMetric) return false;
   if (s.obsProv !== 'all' && l.provenance.attestation !== s.obsProv) return false;
   // Speculation is a property of decode; prefill readings pass either way.

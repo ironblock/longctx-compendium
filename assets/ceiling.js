@@ -747,7 +747,7 @@ const weightsOnly = p => ({
 
 export function ceilingFor(line, point, unitById) {
   const m = modelById(line.model) ?? (line.model == null && line.modelParams ? weightsOnly(line.modelParams) : null);
-  if (!m) return { why: line.model ? `no shape recorded for ${line.model}` : 'the model was not recorded' };
+  if (!m) return { why: line.model ? `no shape recorded for ${line.model}` : line.openModel ? 'the calculator has no shape for this model' : 'the model was not recorded' };
   if (!m.params?.active) return { why: `no parameter count recorded for ${m.label}` };
 
   const kinds = [...new Set(line.rig.units.map(u => u.unit))];

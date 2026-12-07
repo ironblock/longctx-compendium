@@ -768,8 +768,17 @@ check('one row per reading', (await count('#obsTable tr.pt')) === totalPoints, `
 {
   await page.selectOption('#obsModel', '__none');
   await settle();
-  const want = model.LINES.filter(l => l.model == null).length;
+  const want = model.LINES.filter(l => l.model == null && l.openModel == null).length;
   check('"Not recorded" isolates the lines with no model', (await count('#obsTable tr.line-head')) === want, `got ${await count('#obsTable tr.line-head')} of ${want}`);
+  // A line linked to the open-model table is filed under that model's name.
+  const linked = model.LINES.find(l => l.model == null && l.openModel);
+  if (linked) {
+    await page.selectOption('#obsModel', linked.openModel);
+    await settle();
+    const head = await page.$eval('#obsTable tr.line-head', tr => tr.innerText).catch(() => '');
+    const name = model.raw.openModels.find(o => o.id === linked.openModel).label;
+    check('a line linked to openModels is filed and named under it', head.includes(name) && !head.includes('model not recorded'), head.slice(0, 160));
+  }
   await page.selectOption('#obsModel', '');
   await settle();
   const withdrawn = model.LINES.filter(l => l.status === 'withdrawn').length;

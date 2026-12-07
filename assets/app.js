@@ -33,6 +33,7 @@ import {
   renderHardwareTable,
   renderCeilingTable,
   renderObservations,
+  openModelLabel,
   renderCandidates,
   renderCarriers,
   renderSystems,
@@ -566,9 +567,11 @@ try {
       state.obsDevice = dev.value;
       update('obs');
     };
-    const models = [...new Set(model.LINES.map(l => l.model ?? ''))].sort((a, b) => (MODELS[a]?.label ?? 'zz').localeCompare(MODELS[b]?.label ?? 'zz'));
+    const openLabel = Object.fromEntries(model.LINES.filter(l => l.model == null && l.openModel).map(l => [l.openModel, openModelLabel(model, l) ?? l.openModel]));
+    const labelOf = id => MODELS[id]?.label ?? openLabel[id];
+    const models = [...new Set(model.LINES.map(l => l.model ?? l.openModel ?? ''))].sort((a, b) => (labelOf(a) ?? 'zz').localeCompare(labelOf(b) ?? 'zz'));
     const mod = el('obsModel');
-    mod.innerHTML = `<option value="">All models</option>` + models.map(id => `<option value="${id || NO_MODEL}">${esc(id ? MODELS[id]?.label ?? id : 'Not recorded')}</option>`).join('');
+    mod.innerHTML = `<option value="">All models</option>` + models.map(id => `<option value="${id || NO_MODEL}">${esc(id ? labelOf(id) ?? id : 'Not recorded')}</option>`).join('');
     mod.value = state.obsModel;
     mod.onchange = () => {
       state.obsModel = mod.value;
