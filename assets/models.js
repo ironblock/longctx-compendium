@@ -54,6 +54,11 @@
 //   mla              multi-head latent attention: one compressed latent per
 //                    position instead of per-head keys and values
 //   sparse.budget    positions a block-sparse "full" layer reads per step
+//   sparse.index     its indexer, which scores every position to choose them:
+//                    `heads` query heads over `keyHeads` keys of `headDim`,
+//                    one key kept per `pool` positions. The keys are cached
+//                    and scanned in full every step, so they count toward the
+//                    cache and the bytes a step reads
 //   linear           recurrent-state shape of the linear-attention layers
 //   loop             a span of layers a token runs through more than once with
 //                    the same weights (Inkling 2 Mini): `start` and `end` as
@@ -135,7 +140,14 @@ export const MODELS = {
     kvHeads: 2,
     headDim: 256,
     sparse: {
-      budget: 2048
+      budget: 2048,
+      index: {
+        heads: 4,
+        keyHeads: 1,
+        headDim: 128,
+        pool: 4,
+        quote: "\"indexer_budget\": 2048, \"indexer_compress_ratio\": 4, \"indexer_head_dim\": 128, \"indexer_kv_heads\": 1, \"indexer_n_heads\": 4"
+      }
     },
     linear: {
       kind: "gated-deltanet",
@@ -154,7 +166,7 @@ export const MODELS = {
       split: "safetensors headers of Qwen/Qwen3.8-Flash-Next at de4b8e4d43b9: tensors under .experts. in the decoder layers; shared experts counted apart (sharedParams); quantization scales left out"
     },
     maxPositions: 262144,
-    note: "The 12 layers the config calls full attention are block-sparse (Qwen Sparse Attention): an indexer picks at most 2,048 positions per step, so decode reads that many while the cache still holds every position; the indexer's own compressed keys, which it scans across every position, are not counted. The count excludes the n-gram embedding (51.2B in BF16, params.lookup), which the program that measures this model keeps in host RAM, and the MTP head. The card's \"4B MTP\" is more than the 2.61B of mtp.* tensors in the checkpoint, an MoE layer with all 512 experts; this page guesses the card also counts the input embedding and output head the head shares (2 x 0.64B), which would make 3.88B. Two KV heads: a 4-way tensor-parallel split must replicate them."
+    note: "The 12 layers the config calls full attention are block-sparse (Qwen Sparse Attention): an indexer picks at most 2,048 positions per step, so decode reads that many while the cache still holds every position. The indexer's own keys, one 128-value key per 4 positions (indexer_compress_ratio 4), are scanned across every position each step and counted at the cache's precision. The count excludes the n-gram embedding (51.2B in BF16, params.lookup), which the program that measures this model keeps in host RAM, and the MTP head. The card's \"4B MTP\" is more than the 2.61B of mtp.* tensors in the checkpoint, an MoE layer with all 512 experts; this page guesses the card also counts the input embedding and output head the head shares (2 x 0.64B), which would make 3.88B. Two KV heads: a 4-way tensor-parallel split must replicate them."
   },
   qwen36_27b: {
     label: "Qwen3.6-27B",
@@ -667,7 +679,15 @@ export const MODELS = {
       vHeadDim: 256
     },
     sparse: {
-      budget: 2048
+      budget: 2048,
+      index: {
+        heads: 32,
+        keyHeads: 1,
+        headDim: 128,
+        pool: 4,
+        quote: "\"index_head_dim\": 128, \"index_kpool\": 4, \"index_kpool_compress\": true, \"index_n_heads\": 32, \"index_topk\": 2048",
+        note: "One key head: the layer-4 indexer's wk is [128, 4096] in the safetensors header (model-00032-of-00062 at 46a050bec130)."
+      }
     },
     linear: {
       kind: "kda",
@@ -686,7 +706,7 @@ export const MODELS = {
       split: "safetensors headers of zai-org/GLM-5.3-Flash at 46a050bec130: tensors under .experts. in the decoder layers; shared experts counted apart (sharedParams); quantization scales left out"
     },
     maxPositions: 1048576,
-    note: "Kimi Delta Attention (linear, recurrent) on 34 layers; the config's other 11 (every fourth from layer 4, 1-based) are DeepSeek sparse attention: multi-head latent attention whose indexer picks at most 2,048 positions per step, so decode reads that many while the cache still holds every position. The latent has no rotary part (qk_rope_head_dim 0, mla_use_nope true), so a position caches 512 values shared by every head, and tensor parallel copies that cache to every card; the indexer's own keys (index_head_dim 128, index_kpool 4), which it scans across every position, are not counted. The first 3 layers have a dense MLP; the other 42 route each token to 8 of 288 experts plus 1 shared. Hyper-connections (mhc, hc_mult 4) carry four residual streams, mixed at every layer with Sinkhorn normalisation: their weights are in the count, their activations are not. The decode pass is 307.0B FP8 E4M3 (128 x 128 blocks) and 6.3B BF16. The count excludes the 0.56B vision tower and the 7.43B MTP layer (params.mtp), which carries no embedding or output head of its own. The card's 320B is closest to the decode pass plus that MTP layer (320.76B; 313.33B without it); its 18B active is above the 17.38B counted here, perhaps by the MTP layer's active share."
+    note: "Kimi Delta Attention (linear, recurrent) on 34 layers; the config's other 11 (every fourth from layer 4, 1-based) are DeepSeek sparse attention: multi-head latent attention whose indexer picks at most 2,048 positions per step, so decode reads that many while the cache still holds every position. The latent has no rotary part (qk_rope_head_dim 0, mla_use_nope true), so a position caches 512 values shared by every head, and tensor parallel copies that cache to every card; the indexer's own keys (index_head_dim 128, one key per 4 positions with index_kpool_compress), which it scans across every position each step, are counted at the cache's precision. The first 3 layers have a dense MLP; the other 42 route each token to 8 of 288 experts plus 1 shared. Hyper-connections (mhc, hc_mult 4) carry four residual streams, mixed at every layer with Sinkhorn normalisation: their weights are in the count, their activations are not. The decode pass is 307.0B FP8 E4M3 (128 x 128 blocks) and 6.3B BF16. The count excludes the 0.56B vision tower and the 7.43B MTP layer (params.mtp), which carries no embedding or output head of its own. The card's 320B is closest to the decode pass plus that MTP layer (320.76B; 313.33B without it); its 18B active is above the 17.38B counted here, perhaps by the MTP layer's active share."
   },
   glm47_flash: {
     label: "GLM-4.7-Flash",

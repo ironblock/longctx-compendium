@@ -392,11 +392,25 @@ const q32KvPerPos = 64 * 8 * 128 * 2 * 2;
 }
 
 // Qwen3.8-Flash-Next's sparse full-attention layers store every position but
-// read at most 2,048 of them a step.
+// read at most 2,048 of them a step. Their indexers keep one 128-value key per
+// 4 positions (64 B at F16), and every step scans all of them.
 {
   const m = MODELS.qwen38_flash_next;
-  near('Flash-Next: cache stored at 128K', C.kvBytesAt(m, 131072), 12 * 2 * 256 * 2 * 2 * 131072);
-  near('Flash-Next: cache read at 128K', C.kvReadBytesAt(m, 131072), 12 * 2 * 256 * 2 * 2 * 2048);
+  const index = (128 / 4) * 2;
+  near('Flash-Next: cache stored at 128K', C.kvBytesAt(m, 131072), 12 * (2 * 256 * 2 * 2 + index) * 131072);
+  near('Flash-Next: cache read at 128K', C.kvReadBytesAt(m, 131072), 12 * (2 * 256 * 2 * 2 * 2048 + index * 131072));
+  near('Flash-Next: index keys at Q8_0', C.kvBytesAt(m, 4096, 'q8_0') - C.kvBytesAt(m, 0, 'q8_0'), 12 * (2 * 256 * 2 + 128 / 4) * (34 / 32) * 4096);
+  // Tensor parallel copies the one-head index keys to every card.
+  const args = { bpw: 4, depth: 131072, kvK: 'f16' };
+  const unit = { memoryGB: 1000 };
+  const one = C.fit(m, unit, { ...args, cards: 1 });
+  const four = C.fit(m, unit, { ...args, cards: 4, mode: 'tensor' });
+  near('Flash-Next: TP4 copies KV twice and index keys four times', four.kv, 12 * 131072 * (2 * 256 * 2 * 2 * 2 + index * 4));
+  near('Flash-Next: one card holds the cache once', one.kv, C.kvBytesAt(m, 131072));
+  // The indexer scores every key with each of its 4 heads: 2 x 4 x 128 FLOPs per key.
+  const appended = C.prefillFlopsPerToken(m, 131072);
+  const noIndex = C.prefillFlopsPerToken({ ...m, sparse: { budget: 2048 } }, 131072);
+  near('Flash-Next: indexer FLOPs per appended token at 128K', appended - noIndex, (12 * 2 * 4 * 128 * 131072) / 4);
 }
 
 // A line with no named model but a stated size gets a weights-only bound.

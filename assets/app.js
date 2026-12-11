@@ -428,7 +428,7 @@ try {
       `<div><div class="k">Attention layout</div><div class="big" style="color:${LAYOUT_COLOR()[layout]}">${esc(LAYOUT_LABEL[layout])}</div>` +
       `<div>KV cache grows ${perThousand(kvBytesPerToken(m, state.kv) * 1024)} per 1K tokens at ${esc(state.kv)}` +
       `${t.sliding_attention ? `, plus a fixed ${fmtGiB(kvBytesAt(m, m.slidingWindow, state.kv) - kvBytesPerToken(m, state.kv) * m.slidingWindow)} for the sliding layers once past their ${m.slidingWindow.toLocaleString()}-token window` : ''}` +
-      `${m.sparse ? `; each step reads at most ${m.sparse.budget.toLocaleString()} positions of it` : ''}` +
+      `${m.sparse ? `; each step reads at most ${m.sparse.budget.toLocaleString()} positions of it${m.sparse.index ? `, after its indexer scans a ${m.sparse.index.headDim}-value key for every ${m.sparse.index.pool} positions (counted in the growth)` : ''}` : ''}` +
       `${recurrentStateBytes(m) ? `; ${fmtGiB(recurrentStateBytes(m))} of fixed recurrent state` : ''}.</div>` +
       (m.note ? `<div style="margin-top:4px">${esc(m.note)}</div>` : '') +
       `</div>` +

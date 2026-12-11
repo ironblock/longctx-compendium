@@ -332,6 +332,20 @@ function kvBytesPerPosition(m, type, k, v) {
 }
 
 /**
+ * Bytes a block-sparse layer's indexer caches per position: one key per key
+ * head for each pool of positions. Every step scans all of them to choose what
+ * to read, so they cost cache and bandwidth at every depth. Taken at the
+ * cache's key precision; engines differ (1Cat's DeepSeek V4.1 build keeps them
+ * at 4 bits). 0 for a layer with no indexer.
+ */
+function indexBytesPerPosition(m, k) {
+  const ix = m.sparse?.index;
+  const b = KV_BYTES_PER_ELEMENT[k];
+  if (!ix || b == null) return 0;
+  return (ix.keyHeads * ix.headDim * b) / ix.pool;
+}
+
+/**
  * Positions one layer of a type attends over at a depth. A sliding layer sees
  * at most its window. A block-sparse layer (Qwen3.8-Flash-Next's "full"
  * layers) selects at most its budget of positions, though it still stores
@@ -342,28 +356,32 @@ function attended(m, type, depth) {
   return Math.min(depth, m.sparse?.budget ?? depth);
 }
 
-/** KV bytes held for one sequence at a depth -- what has to fit. null for an unknown cache type. */
+/** KV bytes held for one sequence at a depth, indexer keys included -- what has to fit. null for an unknown cache type. */
 export function kvBytesAt(m, depth, k = 'f16', v = k) {
   const full = kvBytesPerPosition(m, 'full', k, v);
   const slide = kvBytesPerPosition(m, 'sliding', k, v);
   if (full == null) return null;
   const t = appliedLayerTypes(m);
-  return (t.full_attention ?? 0) * full * depth + (t.sliding_attention ?? 0) * slide * Math.min(depth, m.slidingWindow ?? depth);
+  return (t.full_attention ?? 0) * (full + indexBytesPerPosition(m, k)) * depth + (t.sliding_attention ?? 0) * slide * Math.min(depth, m.slidingWindow ?? depth);
 }
 
-/** KV bytes one decode step has to read at a depth -- what bandwidth pays for. */
+/**
+ * KV bytes one decode step has to read at a depth -- what bandwidth pays for.
+ * A block-sparse layer reads the positions it selects and its indexer's keys
+ * for every position.
+ */
 export function kvReadBytesAt(m, depth, k = 'f16', v = k) {
   const full = kvBytesPerPosition(m, 'full', k, v);
   const slide = kvBytesPerPosition(m, 'sliding', k, v);
   if (full == null) return null;
   const t = appliedLayerTypes(m);
-  return (t.full_attention ?? 0) * full * attended(m, 'full', depth) + (t.sliding_attention ?? 0) * slide * attended(m, 'sliding', depth);
+  return (t.full_attention ?? 0) * (full * attended(m, 'full', depth) + indexBytesPerPosition(m, k) * depth) + (t.sliding_attention ?? 0) * slide * attended(m, 'sliding', depth);
 }
 
-/** KV bytes per token of context on the full-attention layers -- the slope of the cache. */
+/** KV bytes per token of context on the full-attention layers, indexer keys included -- the slope of the cache. */
 export function kvBytesPerToken(m, k = 'f16', v = k) {
   const full = kvBytesPerPosition(m, 'full', k, v);
-  return full == null ? null : (appliedLayerTypes(m).full_attention ?? 0) * full;
+  return full == null ? null : (appliedLayerTypes(m).full_attention ?? 0) * (full + indexBytesPerPosition(m, k));
 }
 
 /**
@@ -509,7 +527,11 @@ export function prefillFlopsPerToken(m, depth, { cold = false } = {}) {
   const linear = m.linear && t.linear_attention
     ? 4 * t.linear_attention * m.linear.valueHeads * m.linear.keyHeadDim * m.linear.valueHeadDim
     : 0;
-  return 2 * readParams(m) + softmax + linear;
+  // A block-sparse layer's indexer scores every cached key, one per pool of
+  // positions, with each of its heads (one multiply-add per value).
+  const ix = m.sparse?.index;
+  const index = ix ? ((t.full_attention ?? 0) * 2 * ix.heads * ix.headDim * (cold ? meanAttended(depth) : depth)) / ix.pool : 0;
+  return 2 * readParams(m) + softmax + linear + index;
 }
 
 /**
@@ -682,7 +704,12 @@ export function fit(m, unit, { cards = 1, mode = 'single', bpw, depth, kvK = 'f1
   const t = appliedLayerTypes(m);
   const fullKv = (t.full_attention ?? 0) * full * depth;
   const slideKv = (t.sliding_attention ?? 0) * slide * Math.min(depth, m.slidingWindow ?? depth);
-  const kv = fullKv * copies('full') + slideKv * copies('sliding');
+  // Indexer keys have one key head, so tensor parallel copies them to every
+  // card, as 1Cat's DeepSeek V4.1 build does (each rank scores every position
+  // with its share of the index heads, and the partial scores are summed).
+  const indexKv = (t.full_attention ?? 0) * indexBytesPerPosition(m, kvK) * depth;
+  const indexCopies = mode === 'tensor' ? cards : 1;
+  const kv = fullKv * copies('full') + indexKv * indexCopies + slideKv * copies('sliding');
   const replicate = Math.max(copies('full'), (t.sliding_attention ? copies('sliding') : 1));
   // Lookup tables count here only when placed in GPU memory; otherwise they are
   // reported beside the GPU figure (`table`), for host RAM or the SSD.
