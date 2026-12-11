@@ -717,6 +717,49 @@ async function decodeAt(modelId, tokens) {
   await settle();
 }
 
+// --- 2d. The sparse layers' cache in host RAM ------------------------------------
+{
+  await openTab('ceilings');
+  await page.selectOption('#modelSelect', 'qwen38_flash_next');
+  await setCards(1);
+  await settle();
+  const onGpu = await text('#ceilTable tbody');
+  check('the shared settings offer the sparse-layer cache', (await count('#sparseKvChips button')) === 2);
+  check('the setting says what it applies to', /Qwen3\.8-Flash-Next: 12 block-sparse layers, each reading at most 2,048 positions a step/.test(await text('#sparseKvNote')));
+  check('the model card counts the indexer keys', /after its indexer scans a 128-value key for every 4 positions/.test(await text('#modelCard')));
+  await page.click('#sparseKvChips button:has-text("Host RAM + GPU cache")');
+  await settle();
+  const moved = await text('#ceilTable tbody');
+  check('host RAM keeps 32K positions a layer on the GPU and is kept in the address', /3\.0 GiB sparse-layer cache in host RAM, 32K positions a layer cached in GPU memory/.test(moved) && /skv=host/.test(page.url()));
+  check('the misses show under decode, with every read from host RAM beside them', /host cache: 9\d\.\d% hits, [\d.]+ (µs|ms) a token; every read from host RAM: [\d,.]+/.test(moved));
+  check('the staging cap shows under prefill', /cache copies at 4K-token batches (cap it|allow)/.test(moved));
+  check('a GPU on host memory keeps its cache', /sparse-layer cache stays in GPU memory: no host link/.test(moved));
+  check('the note explains the setting', /Sparse-layer cache: every position in host RAM/.test(await text('#ceilNote')));
+  check('the host cache renders no NaN/undefined/null', !BROKEN.test(moved), brokenAt(moved));
+  await page.click('#expertChips button:has-text("All on CPU")');
+  await page.click('#ramChips button:has-text("256 GB")');
+  await settle();
+  const both = await text('#ceilTable tbody');
+  check('with experts on the CPU too, one host check covers all three', /68 GiB of experts \(all 48 layers\) in host RAM, with the 3\.0 GiB sparse-layer cache and the 95 GiB table: fits in a 256 GB host/.test(both));
+  check('and the prefill cap counts both copies', /expert and cache copies at 4K-token batches/.test(both));
+  await openTab('rigs');
+  const rigs = await text('#candTable tbody');
+  check('rigs place the sparse-layer cache too', /sparse-layer cache in host RAM/.test(rigs) && !BROKEN.test(rigs), brokenAt(rigs));
+  await openTab('ceilings');
+  await page.selectOption('#modelSelect', 'qwen38_27b');
+  await settle();
+  check('a model with no sparse layers says the setting does nothing', /has no block-sparse layers/.test(await text('#sparseKvNote')) && /changes nothing here/.test(await text('#ceilNote')));
+  await page.selectOption('#modelSelect', 'qwen38_flash_next');
+  await page.click('#expertChips button:has-text("GPU memory")');
+  await page.click('#ramChips button:has-text("Not chosen")');
+  await page.click('#sparseKvChips button:has-text("GPU memory")');
+  await settle();
+  check('the sparse-layer setting returns to its default', (await text('#ceilTable tbody')) === onGpu && !/skv=|ex=/.test(page.url()));
+  await setCards('auto');
+  await page.selectOption('#modelSelect', 'qwen38_27b');
+  await settle();
+}
+
 // --- 3. Observations -------------------------------------------------------
 await openTab('observations');
 check('one group per serving line', (await count('#obsTable tr.line-head')) === model.LINES.length, `got ${await count('#obsTable tr.line-head')} of ${model.LINES.length}`);

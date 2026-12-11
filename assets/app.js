@@ -11,6 +11,8 @@ import {
   SPEC_CHOICES,
   TABLE_PLACES,
   EXPERT_PLACES,
+  SPARSE_KV_PLACES,
+  hasSparseLayers,
   TABLE_BITS,
   HOST_RAM_CHOICES,
   TURN_IN_CHOICES,
@@ -96,6 +98,8 @@ const DEFAULTS = {
   // memory bandwidth the CPU reads at (null: the first listed).
   experts: 'gpu',
   plat: null,
+  // A block-sparse layer's keys and values: in GPU memory, or in host RAM with a GPU cache.
+  skv: 'gpu',
   depth: 131072,
   // A turn: the tokens a message adds to a cached conversation, and those written back.
   turnIn: 4096,
@@ -162,6 +166,7 @@ function readState() {
     // Checked against the drives once the data has loaded.
     ssd: q.get('ssd') || null,
     experts: str('ex', EXPERT_PLACES.map(k => k.id)),
+    skv: str('skv', SPARSE_KV_PLACES.map(k => k.id)),
     // Checked against the host platforms once the data has loaded.
     plat: q.get('plat') || null,
     depth: Math.min(DEFAULTS.depthMax, Math.max(DEFAULTS.depthMin, Math.round(d / 1024) * 1024)),
@@ -212,6 +217,7 @@ function writeState(s) {
   put('ram', s.ram, null);
   put('ssd', s.ssd, null);
   put('ex', s.experts, DEFAULTS.experts);
+  put('skv', s.skv, DEFAULTS.skv);
   put('plat', s.plat, null);
   put('d', s.depth, DEFAULTS.depth);
   put('tin', s.turnIn, DEFAULTS.turnIn);
@@ -505,6 +511,14 @@ try {
       state.experts = v;
       update('model');
     });
+    chips('sparseKvChips', SPARSE_KV_PLACES.map(k => ({ v: k.id, label: k.label, title: k.title })), v => state.skv === v, v => {
+      state.skv = v;
+      update('model');
+    });
+    const sm = MODELS[state.model];
+    el('sparseKvNote').textContent = hasSparseLayers(sm)
+      ? `${sm.label}: ${sm.layerTypes.full_attention} block-sparse layers, each reading at most ${sm.sparse.budget.toLocaleString()} positions a step`
+      : `${sm.label} has no block-sparse layers: no effect on it`;
     if (model.HOSTS.length) {
       const first = model.HOSTS[0].id;
       chips('platChips', model.HOSTS.map(h => ({ v: h.id, label: h.short ?? h.label, title: `${h.label}: ${hostFigures(h)}. Systems use their own CPUs` })), v => (state.plat ?? first) === v, v => {

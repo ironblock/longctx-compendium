@@ -18,6 +18,9 @@ import {
   driveReadSeconds,
   TABLE_BITS,
   HOST_RESERVE_BYTES,
+  hasSparseLayers,
+  SPARSE_RESIDENT,
+  SPARSE_HITS,
 } from './ceiling.js';
 import { efficiencyFor, expectedTurn } from './expected.js';
 
@@ -40,6 +43,9 @@ export const expertSettings = (model, s, { host = null, hostGB = s.ram ?? null }
   hostGB,
 });
 
+/** The sparse layers' cache setting; `hostGB` is the host's memory when it is known. */
+export const sparseKvSettings = (s, { hostGB = s.ram ?? null } = {}) => ({ place: s.skv ?? 'gpu', hostGB });
+
 /** "12 channels of DDR5-6400: 614 GB/s", the theoretical peak (channels x MT/s x 8 bytes). */
 export const hostFigures = h => `${h.memory.sockets > 1 ? `${h.memory.sockets} sockets × ` : ''}${h.memory.channels} channels of ${h.memory.type}-${h.memory.mts}: ${sig(h.bandwidthGBs)} GB/s`;
 
@@ -52,9 +58,32 @@ export function expertLine(f, { hostWord = 'a host', hostGB = null } = {}) {
   if (!e) return '';
   if (!e.cpuLayers) return 'experts: all fit in GPU memory';
   const h = f.hostRam;
-  const what = `+ ${fmtGiB(e.hostBytes)} of experts (${e.cpuLayers === e.layers ? `all ${e.layers}` : `${e.cpuLayers} of ${e.layers}`} layers) in host RAM${h.tables ? `, with the ${fmtGiB(h.tables)} table` : ''}`;
+  const also = [h.kv ? `the ${fmtGiB(h.kv)} sparse-layer cache` : '', h.tables ? `the ${fmtGiB(h.tables)} table` : ''].filter(Boolean).join(' and ');
+  const what = `+ ${fmtGiB(e.hostBytes)} of experts (${e.cpuLayers === e.layers ? `all ${e.layers}` : `${e.cpuLayers} of ${e.layers}`} layers) in host RAM${also ? `, with ${also}` : ''}`;
   if (h.holds == null) return `${what}: needs ${hostWord} with ${fmtGiB(h.need + HOST_RESERVE_BYTES)}`;
   return `<span class="${h.holds ? 't-ok' : 't-bad'}">${what}: ${h.holds ? 'fits in' : 'more than'} ${hostWord === 'a host' ? `a ${hostGB} GB host` : `${hostWord}'s ${hostGB.toLocaleString()} GB`}</span>`;
+}
+
+/**
+ * Where the sparse layers' cache sits, as one sub-line. It carries the host
+ * check unless the experts' line already does (`verdict: false`).
+ */
+export function sparseKvLine(f, { hostWord = 'a host', hostGB = null, verdict = true } = {}) {
+  const k = f?.sparseKv;
+  if (!k) return '';
+  if (!k.moved) return `sparse-layer cache stays in GPU memory: ${esc(k.why)}`;
+  const what = `+ ${fmtGiB(k.host)} sparse-layer cache in host RAM, ${tokWord(k.cached)} positions a layer cached in GPU memory`;
+  if (!verdict) return what;
+  const h = f.hostRam;
+  const withTable = h.tables ? `, with the ${fmtGiB(h.tables)} table` : '';
+  if (h.holds == null) return `${what}${withTable}: needs ${hostWord} with ${fmtGiB(h.need + HOST_RESERVE_BYTES)}`;
+  return `<span class="${h.holds ? 't-ok' : 't-bad'}">${what}${withTable}: ${h.holds ? 'fits in' : 'more than'} ${hostWord === 'a host' ? `a ${hostGB} GB host` : `${hostWord}'s ${hostGB.toLocaleString()} GB`}</span>`;
+}
+
+/** What fetching missed positions over the host link does to a decode ceiling, as a sub-line. */
+function hostKvDecodeSub(h) {
+  if (!h) return '';
+  return `<span title="${esc(`Hit share from ${SPARSE_HITS.source}`)}">host cache: ${(h.hit * 100).toFixed(1)}% hits, ${us(h.seconds)} a token; every read from host RAM: ${sig(h.allMissTps)}</span>`;
 }
 
 /** What running experts on the CPU does to a decode ceiling, as a sub-line. */
@@ -94,13 +123,14 @@ export function tableLine(plan, ts, { hostWord = 'a host', verdict = true } = {}
 }
 
 /** The draft, expert and lookup-table parts of a fit, as sub-lines under its GPU figure. */
-function fitExtras(f, draft, ts, es) {
+function fitExtras(f, draft, ts, es, ks) {
   const out = [];
   if (draft?.params && f.draft) out.push(`incl. ${fmtGiB(f.draft)} ${esc(draft.kind === 'mtp' ? 'MTP head' : 'drafter')}`);
   else if (draft?.missing) out.push(esc(draft.missing));
   const cpu = f.experts?.cpuLayers > 0;
   if (f.experts) out.push(expertLine(f, { hostGB: es?.hostGB }));
-  if (f.table) out.push(tableLine(f.table, ts, { verdict: !cpu }));
+  if (f.sparseKv) out.push(sparseKvLine(f, { hostGB: ks?.hostGB ?? es?.hostGB, verdict: !cpu }));
+  if (f.table) out.push(tableLine(f.table, ts, { verdict: !cpu && !f.sparseKv?.moved }));
   return out;
 }
 
@@ -301,14 +331,14 @@ export function ceilingRow(m, u, s, efficiency = null) {
   const { bpw } = bpwOf(s.weights);
   const draft = draftFor(s.model, s.spec);
   const table = tablePlan(m, s.ts ?? {});
-  const kv = { kvK: s.kv, kvV: s.kv, draft: draft?.params ? draft : null, table, experts: s.es ?? null };
+  const kv = { kvK: s.kv, kvV: s.kv, draft: draft?.params ? draft : null, table, experts: s.es ?? null, sparseKv: s.ks ?? null };
   const auto = s.cards === 'auto';
   const n = auto ? cardsToFit(m, u, { mode: s.split, bpw, depth: s.depth, ...kv }) : Number(s.cards);
   if (n == null) return { u, n: null };
   const mode = n === 1 ? 'single' : s.split;
   const f = fit(m, u, { cards: n, mode, bpw, depth: s.depth, ...kv });
   const d = decodeCeiling(m, u, { cards: n, mode, bpw, depth: s.depth, ...kv });
-  const p = prefillCeiling(m, u, { cards: n, formatKey: s.weights, depth: s.depth, table, experts: f?.experts ?? null });
+  const p = prefillCeiling(m, u, { cards: n, mode, formatKey: s.weights, depth: s.depth, table, experts: f?.experts ?? null, sparseKv: s.ks ?? null, kvK: s.kv, kvV: s.kv });
   const turn = turnCeiling(m, u, { cards: n, mode, bpw, depth: s.depth, ...kv, experts: f?.experts ?? null, newTokens: s.turnIn, outTokens: s.turnOut, formatKey: s.weights });
   // GPUs on a multi-GPU board are bought a board at a time; a module with its adapter.
   const each = u.priceEach ?? u.street;
@@ -316,15 +346,20 @@ export function ceilingRow(m, u, s, efficiency = null) {
   const eff = efficiency ? efficiencyFor(efficiency, { unit: u, model: s.model, cards: n, precision: turn?.prefillKey ?? p?.opsKey ?? null }) : null;
   const expected = eff ? expectedTurn(turn, eff, { newTokens: s.turnIn, outTokens: s.turnOut }) : null;
   const turnsPerK = expected && cost ? 3600 / expected.seconds / (cost / 1000) : null;
-  return { u, n, mode, fit: f, draft, ts: s.ts, es: s.es, decode: d?.tps ?? null, ssd: d?.ssd ?? null, cpu: d?.cpu ?? null, prefill: p, turn, eff, expected, cost, turnsPerK };
+  return { u, n, mode, fit: f, draft, ts: s.ts, es: s.es, ks: s.ks, decode: d?.tps ?? null, ssd: d?.ssd ?? null, cpu: d?.cpu ?? null, hostKv: d?.hostKv ?? null, prefill: p, turn, eff, expected, cost, turnsPerK };
 }
 
 /** What copying CPU-held experts to the GPU for each prompt batch does to prefill, as sub-lines. */
 function cpuPrefillSub(cpu) {
   if (!cpu) return '';
   if (cpu.unknown) return `<span class="sub">CPU experts: ${esc(cpu.unknown)}</span>`;
+  return copySub(cpu, cpu.cache ? 'expert and cache copies' : 'expert copies');
+}
+
+/** A cap from copies over the host link at the ceiling's batch size, with llama.cpp's default beside it. */
+function copySub(c, what) {
   const k = b => `${(b / 1024).toFixed(b % 1024 ? 1 : 0)}K`;
-  return `<span class="sub">${cpu.bound ? `expert copies at ${k(cpu.batch)}-token batches cap it; compute ${n0(cpu.computeTps)}` : `expert copies at ${k(cpu.batch)}-token batches allow ${n0(cpu.cap)}`}</span><span class="sub">${cpu.small}-token batches: ${n0(cpu.smallCap)}</span>`;
+  return `<span class="sub">${c.bound ? `${what} at ${k(c.batch)}-token batches cap it; compute ${n0(c.computeTps)}` : `${what} at ${k(c.batch)}-token batches allow ${n0(c.cap)}`}</span><span class="sub">${c.small}-token batches: ${n0(c.smallCap)}</span>`;
 }
 
 /** What the SSD does to a prefill ceiling, as a sub-line. */
@@ -378,7 +413,8 @@ export function renderCeilingTable(model, state, units) {
   }
   const ts = tableSettings(model, state);
   const es = expertSettings(model, state);
-  const rows = units.filter(u => u.memoryBandwidthGBs).map(u => ceilingRow(m, u, { ...state, ts, es }, model.EFFICIENCY));
+  const ks = sparseKvSettings(state);
+  const rows = units.filter(u => u.memoryBandwidthGBs).map(u => ceilingRow(m, u, { ...state, ts, es, ks }, model.EFFICIENCY));
   const fitting = rows.filter(r => r.n != null && r.fit?.fits);
   const tight = rows.filter(r => r.n != null && !r.fit?.fits);
   const none = rows.filter(r => r.n == null);
@@ -416,12 +452,12 @@ export function renderCeilingTable(model, state, units) {
     }
     const f = r.fit;
     const mem = f
-      ? `<td class="lbl"><span class="${f.fits ? 't-ok' : 't-bad'}">${f.fits ? 'fits' : 'does not fit'}</span><span class="sub">needs ${fmtGiB(f.need)} of ${fmtGiB(f.have)}${f.replicate > 1 ? ` · KV ×${f.replicate} replicated` : ''}</span>${fitExtras(f, r.draft, r.ts, r.es).map(x => `<span class="sub tline">${x}</span>`).join('')}</td>`
+      ? `<td class="lbl"><span class="${f.fits ? 't-ok' : 't-bad'}">${f.fits ? 'fits' : 'does not fit'}</span><span class="sub">needs ${fmtGiB(f.need)} of ${fmtGiB(f.have)}${f.replicate > 1 ? ` · KV ×${f.replicate} replicated` : ''}</span>${fitExtras(f, r.draft, r.ts, r.es, r.ks).map(x => `<span class="sub tline">${x}</span>`).join('')}</td>`
       : `<td class="lbl">${DASH}</td>`;
     const prec = r.prefill.precision;
     const pre = r.prefill.tps == null
       ? `<td class="lbl">${DASH}<span class="sub">no rated ${prec.precision.toUpperCase()} figure</span></td>`
-      : `<td class="lbl"><span class="num">${n0(r.prefill.tps)}</span><span class="sub" title="${esc(prec.note)}">${prec.precision.toUpperCase()}${prec.vector ? ' vector' : ''}${prec.grounded ? '' : ' · assumed'}${prec.unofficial ? ' · unofficial' : ''}</span>${cpuPrefillSub(r.prefill.cpu)}${ssdPrefillSub(r.prefill.ssd)}</td>`;
+      : `<td class="lbl"><span class="num">${n0(r.prefill.tps)}</span><span class="sub" title="${esc(prec.note)}">${prec.precision.toUpperCase()}${prec.vector ? ' vector' : ''}${prec.grounded ? '' : ' · assumed'}${prec.unofficial ? ' · unofficial' : ''}</span>${cpuPrefillSub(r.prefill.cpu)}${r.prefill.hostKv ? copySub(r.prefill.hostKv, 'cache copies') : ''}${ssdPrefillSub(r.prefill.ssd)}</td>`;
     const t = r.turn;
     const turnCell = t
       ? `<td class="lbl"><span class="num">${secs(t.seconds)}</span><span class="sub">first token ${secs(t.ttft)}</span><span class="sub">writing ${secs(t.write)}</span></td>`
@@ -434,7 +470,7 @@ export function renderCeilingTable(model, state, units) {
       `<td class="lbl">${esc(u.label)}<span class="sub">${esc(u.archLabel ?? '')}</span></td>` +
       `<td class="num">${r.n}<span class="sub">${[boardWord, modeWord].filter(Boolean).join(' · ')}</span></td>` +
       mem +
-      barCell(r.decode, max, [cpuDecodeSub(r.cpu), ...ssdDecodeSubs(r.ssd)].filter(Boolean).map(x => `<span class="sub">${x}</span>`).join('')) +
+      barCell(r.decode, max, [cpuDecodeSub(r.cpu), hostKvDecodeSub(r.hostKv), ...ssdDecodeSubs(r.ssd)].filter(Boolean).map(x => `<span class="sub">${x}</span>`).join('')) +
       pre +
       turnCell +
       expectedCell(r, m) +
@@ -472,6 +508,11 @@ export function renderCeilingTable(model, state, units) {
     `Weights at ${w.label}${w.bpw ? ` ≈ ${w.bpw} bits per weight` : ''}; ${state.cards === 'auto' ? 'cards: the fewest of 1, 2, 4 or 8 that fit' : `${state.cards} card${state.cards === '1' ? '' : 's'} each`}. ` +
     (es.place !== 'gpu'
       ? `Routed experts: ${es.place === 'cpu' ? 'all' : 'what does not fit'} in host RAM, computed by ${es.host ? `the ${hostWords(es.host)}` : 'a host with no bandwidth recorded'}; the GPU's own experts are taken to run alongside the CPU's, and taking turns, as llama.cpp does by default, is shown beside it. ${m.moe?.routed ? '' : `${m.label} records no routed-expert weights, so they stay on the GPUs. `}`
+      : '') +
+    (ks.place === 'host'
+      ? hasSparseLayers(m)
+        ? `Sparse-layer cache: every position in host RAM, ${tokWord(SPARSE_RESIDENT)} positions of each layer and the indexer's keys in GPU memory. A step's selected positions outside that cache cross each card's host link before the layer attends, at the share Strata found cached on Flash-Next at that depth (hover the decode figure); link latency is left out. Each prompt batch copies the layer's rows outside the cache, as 1Cat's DeepSeek V4.1 build stages them. A machine whose GPU uses host memory has nothing to move. `
+        : `Sparse-layer cache: ${m.label} has no block-sparse layers, so the setting changes nothing here. `
       : '') +
     `Price is the cards at their dated street price; an SXM or OAM module adds the cheapest priced one-module PCIe adapter for its socket (hover for which), and nothing else: no host, heatsink, riser, bridge or multi-module board. ` +
     `Turns/h per $1k is expected turns an hour for each $1,000 of that price. It is ranked only where both shares behind the expected turn come from this card, its chip or its generation; a row borrowing a share from every card shows its figure unranked, because its value would rest on other cards' readings. Click the Decode ceiling or Turns/h per $1k heading to sort by it.`;
@@ -693,7 +734,8 @@ export function renderCandidates(model, state) {
         const table = tablePlan(m, ts);
         // A system's experts run on its own CPUs; a board rig's on the host platform chosen.
         const es = expertSettings(model, state, { host: sys ? { short: 'its CPUs', label: k.host?.cpu, bandwidthGBs: k.host?.bandwidthGBs ?? null } : null, hostGB: sysGB ?? state.ram ?? null });
-        const args = { bpw, depth: state.depth, kvK: state.kv, kvV: state.kv, draft: draft?.params ? draft : null, table, experts: es };
+        const ks = sparseKvSettings(state, { hostGB: sysGB ?? state.ram ?? null });
+        const args = { bpw, depth: state.depth, kvK: state.kv, kvV: state.kv, draft: draft?.params ? draft : null, table, experts: es, sparseKv: ks };
         const fl = fit(m, u, { ...args, cards: n, mode: 'tensor' });
         const fll = fit(m, u, { ...args, cards: n, mode: 'layer' });
         const dl = decodeCeiling(m, u, { ...args, cards: n, mode: 'layer' });
@@ -701,12 +743,13 @@ export function renderCandidates(model, state) {
         const fits = `${fll?.fits ? '<span class="t-ok">fits</span>' : '<span class="t-bad">does not fit</span>'} layer-split${fl && fl.fits !== fll?.fits ? ` · ${fl.fits ? '<span class="t-ok">fits</span>' : '<span class="t-bad">does not fit</span>'} TP` : ''}`;
         const hostWord = sysGB != null ? (sys ? 'the system' : 'the host') : 'a host';
         const cpuNow = fll?.experts?.cpuLayers > 0;
-        const host = table ? `<br><span class="sub">${tableLine(table, ts, { hostWord, verdict: !cpuNow })}</span>` : '';
+        const host = table ? `<br><span class="sub">${tableLine(table, ts, { hostWord, verdict: !cpuNow && !fll?.sparseKv?.moved })}</span>` : '';
+        const kvLine = fll?.sparseKv ? `<br><span class="sub">${sparseKvLine(fll, { hostWord, hostGB: ks.hostGB, verdict: !cpuNow })}</span>` : '';
         const exLine = fll?.experts ? `<br><span class="sub">${expertLine(fll, { hostWord, hostGB: es.hostGB })}${cpuNow ? `, computed by ${hostWords(es.host)}` : ''}</span>` : '';
         const cpuWhy = dl?.cpu?.unknown ? `<br><span class="sub">CPU experts: ${esc(dl.cpu.unknown)}</span>` : '';
         const dr = draft?.params ? `<br><span class="sub">incl. ${fmtGiB(fll?.draft)} ${draft.kind === 'mtp' ? 'MTP head' : 'drafter'}</span>` : draft?.missing ? `<br><span class="sub">${esc(draft.missing)}</span>` : '';
         const ssd = dt?.ssd && !dt.ssd.unknown && (dt.ssd.stall > 0 || dl?.ssd?.stall > 0) ? `<br><span class="sub">SSD stall per token: ${us(dl?.ssd?.stall ?? 0)} layer-split, ${us(dt.ssd.stall)} TP</span>` : dt?.ssd?.unknown ? `<br><span class="sub">SSD cost not modelled: ${esc(dt.ssd.unknown)}</span>` : '';
-        return `<b>${esc(m.label)}</b>: ${fits}${dr}${exLine}${host}<br><span class="num">${dl?.tps ? sig(dl.tps) : '—'}</span> layer · <span class="num">${dt?.tps ? sig(dt.tps) : '—'}</span> TP decode${cpuWhy}${ssd}`;
+        return `<b>${esc(m.label)}</b>: ${fits}${dr}${exLine}${kvLine}${host}<br><span class="num">${dl?.tps ? sig(dl.tps) : '—'}</span> layer · <span class="num">${dt?.tps ? sig(dt.tps) : '—'}</span> TP decode${cpuWhy}${ssd}`;
       })
       .join('<br>');
     const fitSubs = (ic?.fits ?? [])

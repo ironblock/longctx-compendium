@@ -334,6 +334,13 @@ const q32KvPerPos = 64 * 8 * 128 * 2 * 2;
   near('expected turn: fixed cost plus the new tokens at the scaled prefill', x.ttft, 0.7 + 2000 / (1000 * 0.2));
   near('expected turn: the reply at the scaled decode', x.write, 500 / (100 * 0.5));
   same('expected turn: none without a share', E.expectedTurn(t, { decode: null, prefill: ax.prefill, fixed: I.fixed }, { newTokens: 1, outTokens: 1 }), null);
+  // Copies over the host link are added after the scaled compute, not scaled
+  // with it: 4,000 tokens/sec of compute at 20% is 800, then a 1,000/sec copy;
+  // a 10 ms decode step at 50% is 20 ms, then 1 ms of misses.
+  const tc = { prefillTps: 1000, prefillComputeTps: 4000, prefillCopyTps: 1000, decodeTps: 1 / 0.011, decodeLinkSeconds: 0.001 };
+  const xc = E.expectedTurn(tc, ax, { newTokens: 2000, outTokens: 500 });
+  near('expected turn: prefill pays the copy after the scaled compute', xc.prefillTps, 1 / (1 / 800 + 1 / 1000));
+  near('expected turn: decode pays the misses after the scaled step', xc.decodeTps, 1 / (0.01 / 0.5 + 0.001));
 }
 
 // A card on the same die as another (a Max-Q edition) uses that card's lines
@@ -411,6 +418,68 @@ const q32KvPerPos = 64 * 8 * 128 * 2 * 2;
   const appended = C.prefillFlopsPerToken(m, 131072);
   const noIndex = C.prefillFlopsPerToken({ ...m, sparse: { budget: 2048 } }, 131072);
   near('Flash-Next: indexer FLOPs per appended token at 128K', appended - noIndex, (12 * 2 * 4 * 128 * 131072) / 4);
+}
+
+// The sparse layers' cache in host RAM. Flash-Next at F16: 12 layers x 2,048 B
+// a position (2 KV heads x 256 x K and V x 2 B), 64 B of index key a position;
+// 32,768 positions a layer stay in GPU memory. The host link is 25 GB/s.
+{
+  const m = MODELS.qwen38_flash_next;
+  const kvPos = 2 * 256 * 2 * 2;
+  const host = { place: 'host', hostGB: 64 };
+  const card = unit(1000, { hostGBs: 25 });
+  const args = { bpw: 4, depth: 131072, kvK: 'f16' };
+
+  near('hit share at 4K: the first measured point', C.sparseHitRate(4096), 0.9959);
+  near('hit share at 64K: log-interpolated between 32K and 128,000', C.sparseHitRate(65536), 0.9771 + ((0.9562 - 0.9771) * Math.log(65536 / 32768)) / Math.log(128000 / 32768));
+  near('hit share past 250,000: held at the last point', C.sparseHitRate(1048576), 0.9425);
+
+  const g = C.fit(m, card, args);
+  const h = C.fit(m, card, { ...args, sparseKv: host });
+  near('host cache: GPU memory keeps 32K positions a layer and every index key', h.kv, 12 * (kvPos * 32768 + 64 * 131072));
+  near('host cache: the host holds every position once', h.hostRam.kv, 12 * kvPos * 131072);
+  near('host cache: the host check adds the lookup table in host RAM', h.hostRam.need, h.hostRam.kv + h.hostRam.tables);
+  same('host cache: a 64 GB host cannot also hold the 102 GB table', h.hostRam.holds, false);
+  near('host cache: GPU memory needed falls by what moved', g.need - h.need, 12 * kvPos * (131072 - 32768));
+  same('host cache: shallower than the cache, nothing leaves GPU memory', C.fit(m, card, { ...args, depth: 16384, sparseKv: host }).kv, g.kv * (16384 / 131072));
+
+  // Decode: a step selects 2,048 positions a layer, 48 MiB, and fetches the misses.
+  const selected = 12 * kvPos * 2048;
+  const hit = 0.9562 + ((0.9425 - 0.9562) * Math.log(131072 / 128000)) / Math.log(250000 / 128000);
+  const base = C.decodeCeiling(m, card, args).tps;
+  const d = C.decodeCeiling(m, card, { ...args, sparseKv: host });
+  near('decode: the misses cross the link after the step', d.tps, 1 / (1 / base + ((1 - hit) * selected) / 25e9));
+  near('decode: every read from host RAM', d.hostKv.allMissTps, 1 / (1 / base + selected / 25e9));
+  // Four cards, tensor parallel: each holds one of the two KV heads (copied
+  // twice) and fetches its own misses, half the bytes, over its own link.
+  const t4 = { ...args, cards: 4, mode: 'tensor' };
+  near('decode TP4: each card fetches its head over its own link', C.decodeCeiling(m, card, { ...t4, sparseKv: host }).hostKv.seconds, ((1 - hit) * selected * 0.5) / 25e9);
+  near('decode layer split: one card at a time fetches its layers', C.decodeCeiling(m, card, { ...args, cards: 2, mode: 'layer', sparseKv: host }).hostKv.seconds, ((1 - hit) * selected) / 25e9);
+
+  // Prefill: each batch stages the rows outside the cache, once a layer.
+  const staged = 12 * kvPos * (131072 - 32768);
+  const p = C.prefillCeiling(m, card, { formatKey: 'bf16', depth: 131072, sparseKv: host, kvK: 'f16' });
+  near('prefill: staging 4,096-token batches allows 4,096 x 25 GB/s / staged bytes', p.hostKv.cap, (4096 * 25e9) / staged);
+  near('prefill: 512-token batches', p.hostKv.smallCap, (512 * 25e9) / staged);
+  near('prefill: the ceiling is the lower of compute and staging', p.tps, Math.min(p.hostKv.computeTps, p.hostKv.cap));
+  near('prefill TP4: two copies over four links', C.prefillCeiling(m, card, { cards: 4, mode: 'tensor', formatKey: 'bf16', depth: 131072, sparseKv: host, kvK: 'f16' }).hostKv.cap, (4096 * 4 * 25e9) / (staged * 2));
+  near('prefill cold: the mean over a 128K prompt stages (P - 32K)^2 / 2P rows', C.prefillCeiling(m, card, { formatKey: 'bf16', depth: 131072, cold: true, sparseKv: host, kvK: 'f16' }).hostKv.cap, (4096 * 25e9) / (12 * kvPos * (98304 ** 2 / 262144)));
+  same('prefill: inside the cache, nothing to stage', C.prefillCeiling(m, card, { formatKey: 'bf16', depth: 32768, sparseKv: host, kvK: 'f16' }).hostKv, undefined);
+
+  const turn = C.turnCeiling(m, card, { ...args, kvV: 'f16', newTokens: 4096, outTokens: 1024, formatKey: 'bf16', sparseKv: host });
+  near('turn: the staging cap is kept apart for the expected turn', turn.prefillCopyTps, (4096 * 25e9) / (12 * kvPos * (131072 + 2048 - 32768)));
+  same('turn: and the misses a decode step waits on', turn.decodeLinkSeconds > 0, true);
+
+  // A GPU that uses host memory has nothing to move.
+  const unified = unit(800, { memoryGB: 512 });
+  const u = C.fit(m, unified, { ...args, sparseKv: host });
+  same('no host link: the cache stays', u.sparseKv.moved, false);
+  near('no host link: GPU memory as before', u.kv, C.fit(m, unified, args).kv);
+  same('no host link: decode as before', C.decodeCeiling(m, unified, { ...args, sparseKv: host }).hostKv, null);
+  // A model with no block-sparse layers is untouched.
+  const dense = MODELS.qwen38_27b;
+  same('no sparse layers: no record', C.fit(dense, card, { ...args, sparseKv: host }).sparseKv, null);
+  near('no sparse layers: same cache', C.fit(dense, card, { ...args, sparseKv: host }).kv, C.fit(dense, card, args).kv);
 }
 
 // A line with no named model but a stated size gets a weights-only bound.

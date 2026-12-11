@@ -137,11 +137,20 @@ export function efficiencyFor(index, { unit, model, cards = 1, precision = null 
 /**
  * A turn at the expected shares: the fixed cost, then the new tokens at the
  * expected prefill rate, then the reply at the expected decode rate.
+ *
+ * The shares measure compute and memory bandwidth, so they scale only those.
+ * Copies over the host link (experts or the sparse layers' cache for a prompt
+ * batch, cache misses in a decode step) are added after them at the link's
+ * rate: llama.cpp queues its expert copies on the compute stream, and 1Cat's
+ * V4.1 build stages the cache on it too, so both pay the copy and the compute
+ * one after the other. The ceiling still takes them as overlapped.
  */
 export function expectedTurn(turn, eff, { newTokens, outTokens }) {
   if (!turn || !eff?.decode?.share || !eff?.prefill?.share) return null;
-  const prefillTps = turn.prefillTps * eff.prefill.share;
-  const decodeTps = turn.decodeTps * eff.decode.share;
+  const compute = (turn.prefillComputeTps ?? turn.prefillTps) * eff.prefill.share;
+  const prefillTps = turn.prefillCopyTps ? 1 / (1 / compute + 1 / turn.prefillCopyTps) : compute;
+  const link = turn.decodeLinkSeconds ?? 0;
+  const decodeTps = 1 / ((1 / turn.decodeTps - link) / eff.decode.share + link);
   const ttft = eff.fixed.seconds + newTokens / prefillTps;
   const write = outTokens / decodeTps;
   return { ttft, write, seconds: ttft + write, prefillTps, decodeTps, fixed: eff.fixed.seconds };
