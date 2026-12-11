@@ -83,7 +83,7 @@ export function sparseKvLine(f, { hostWord = 'a host', hostGB = null, verdict = 
 /** What fetching missed positions over the host link does to a decode ceiling, as a sub-line. */
 function hostKvDecodeSub(h) {
   if (!h) return '';
-  return `<span title="${esc(`Hit share from ${SPARSE_HITS.source}`)}">host cache: ${(h.hit * 100).toFixed(1)}% hits, ${us(h.seconds)} a token; every read from host RAM: ${sig(h.allMissTps)}</span>`;
+  return `<span title="${esc(`The misses a warm 32K pool could not avoid in Strata's run of Flash-Next (${SPARSE_HITS.source}): its measured misses less one fill of the pool`)}">host cache: ${(100 - h.hit * 100).toFixed(1)}% of reads missed, ${us(h.seconds)} a token; every read from host RAM: ${sig(h.allMissTps)}</span>`;
 }
 
 /** What running experts on the CPU does to a decode ceiling, as a sub-line. */
@@ -511,7 +511,7 @@ export function renderCeilingTable(model, state, units) {
       : '') +
     (ks.place === 'host'
       ? hasSparseLayers(m)
-        ? `Sparse-layer cache: every position in host RAM, ${tokWord(SPARSE_RESIDENT)} positions of each layer and the indexer's keys in GPU memory. A step's selected positions outside that cache cross each card's host link before the layer attends, at the share Strata found cached on Flash-Next at that depth (hover the decode figure); link latency is left out. Each prompt batch copies the layer's rows outside the cache, as 1Cat's DeepSeek V4.1 build stages them. A machine whose GPU uses host memory has nothing to move. `
+        ? `Sparse-layer cache: every position in host RAM, ${tokWord(SPARSE_RESIDENT)} positions of each layer and the indexer's keys in GPU memory. A step's selected positions outside that cache cross each card's host link before the layer attends, none up to the cache's size, then the misses Strata's run of Flash-Next could not have avoided by warming its pool (hover the decode figure); link latency is left out. Each prompt batch copies the layer's rows outside the cache, as 1Cat's DeepSeek V4.1 build stages them. A machine whose GPU uses host memory has nothing to move. `
         : `Sparse-layer cache: ${m.label} has no block-sparse layers, so the setting changes nothing here. `
       : '') +
     `Price is the cards at their dated street price; an SXM or OAM module adds the cheapest priced one-module PCIe adapter for its socket (hover for which), and nothing else: no host, heatsink, riser, bridge or multi-module board. ` +

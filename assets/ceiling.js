@@ -331,18 +331,21 @@ function kvBytesPerPosition(m, type, k, v) {
   return e.k * bk + e.v * bv;
 }
 
+/** Bytes per index-key value in the narrowest form an engine here keeps them: 1Cat's V4.1 build, FP4 with scales, 68 B a 128-value key. */
+const INDEX_KEY_BYTES = 68 / 128;
+
 /**
  * Bytes a block-sparse layer's indexer caches per position: one key per key
  * head for each pool of positions. Every step scans all of them to choose what
- * to read, so they cost cache and bandwidth at every depth. Taken at the
- * cache's key precision; engines differ (1Cat's DeepSeek V4.1 build keeps them
- * at 4 bits). 0 for a layer with no indexer.
+ * to read, so they cost cache and bandwidth at every depth. Engines keep them
+ * at different widths; the bound takes the narrower of the cache's key width
+ * and 1Cat's FP4 rows. 0 for a layer with no indexer.
  */
 function indexBytesPerPosition(m, k) {
   const ix = m.sparse?.index;
   const b = KV_BYTES_PER_ELEMENT[k];
   if (!ix || b == null) return 0;
-  return (ix.keyHeads * ix.headDim * b) / ix.pool;
+  return (ix.keyHeads * ix.headDim * Math.min(b, INDEX_KEY_BYTES)) / ix.pool;
 }
 
 /**
@@ -422,33 +425,50 @@ export const SPARSE_KV_PLACES = [
 export const SPARSE_RESIDENT = 32768;
 
 /**
- * Share of a step's selected positions found in GPU memory, by depth: "KV
- * block reads that hit VRAM" in a community Strata run of Flash-Next (IQ3_S,
- * INT8 cache, 32,768 resident cells, MTP 4, fresh prompts, 400 tokens
- * written, one RTX 2080 Ti). Between depths it is interpolated on a log
- * scale; past the last it is held there, which nothing measured supports.
+ * A community Strata run of Flash-Next (IQ3_S, INT8 cache, 32,768 resident
+ * cells, MTP drafting up to 4 tokens a round, fresh prompts, 400 tokens
+ * written, one RTX 2080 Ti) logged, per depth, the share of KV block reads
+ * that hit VRAM and the MiB read from host RAM: [depth, hit share, MiB].
+ *
+ * Those misses include filling the pool, which starts empty: at 4K the run
+ * read 54 MiB, every one of its 4,496 positions once (12 layers x 1,055 B, the
+ * size its 3.09 GiB host copy of 262,144 positions gives). A pool of 32,768
+ * positions fills with at most `poolMiB` of reads, and an engine that warms it
+ * from prefill (MFlashKV does) or keeps the newest rows there (1Cat's ring)
+ * avoids much of that, so the ceiling counts only the misses no warm-up could
+ * have avoided: the measured misses less one full pool, (1 - hit) x (1 - pool
+ * / MiB read). That is 0 up to 32K, 1.52% at 128,000 and 2.99% at 250,000.
  */
 export const SPARSE_HITS = {
-  points: [
-    [4096, 0.9959],
-    [32768, 0.9771],
-    [128000, 0.9562],
-    [250000, 0.9425],
+  measured: [
+    [4096, 0.9959, 54],
+    [32768, 0.9771, 301.5],
+    [128000, 0.9562, 606],
+    [250000, 0.9425, 825],
   ],
+  poolMiB: (3.09 * 1024 * 32768) / 262144,
   source: 'https://github.com/Niko1221/Strata/blob/03bb4f48bad58361bd44a3a5b360fa20ab0de6a8/docs/bench-results/2026-10-02-community-rtx2080ti-11gb/README.md',
   quote: 'strata serve: KV streaming: 94.25% of 3561648 block reads hit VRAM, 824.9 MiB read from RAM',
 };
 
-/** The measured hit share at a depth (see SPARSE_HITS). */
+/** Misses at each measured depth that one fill of the pool cannot account for. */
+const steadyMisses = SPARSE_HITS.measured.map(([d, hit, mib]) => [d, (1 - hit) * Math.max(0, 1 - SPARSE_HITS.poolMiB / mib)]);
+
+/**
+ * Share of a step's selected positions found in GPU memory at a depth: all of
+ * them up to the cache's size, then 1 - the steady misses above, interpolated
+ * on a log scale and held past the last depth measured, which nothing measured
+ * supports.
+ */
 export function sparseHitRate(depth) {
-  const pts = SPARSE_HITS.points;
-  if (depth <= pts[0][0]) return pts[0][1];
+  if (depth <= SPARSE_RESIDENT) return 1;
+  const pts = [[SPARSE_RESIDENT, 0], ...steadyMisses.filter(([d]) => d > SPARSE_RESIDENT)];
   for (let i = 1; i < pts.length; i++) {
-    const [d0, h0] = pts[i - 1];
-    const [d1, h1] = pts[i];
-    if (depth <= d1) return h0 + ((h1 - h0) * Math.log(depth / d0)) / Math.log(d1 / d0);
+    const [d0, m0] = pts[i - 1];
+    const [d1, m1] = pts[i];
+    if (depth <= d1) return 1 - (m0 + ((m1 - m0) * Math.log(depth / d0)) / Math.log(d1 / d0));
   }
-  return pts[pts.length - 1][1];
+  return 1 - pts[pts.length - 1][1];
 }
 
 /** Whether a model has block-sparse layers whose cache the setting can move. */
@@ -468,7 +488,8 @@ const hostKv = (m, sparseKv, unit) => (sparseKv?.place === 'host' && hasSparseLa
 export function sparseMissSeconds(m, unit, { cards = 1, mode = 'single', depth, kvK = 'f16', kvV = kvK, streams = 1 }) {
   const link = unit?.hostGBs;
   const per = kvBytesPerPosition(m, 'full', kvK, kvV);
-  if (!link || per == null) return null;
+  // Up to the cache's size every position stays in GPU memory.
+  if (!link || per == null || depth <= SPARSE_RESIDENT) return null;
   const selected = (appliedLayerTypes(m).full_attention ?? 0) * per * Math.min(depth, m.sparse.budget) * streams;
   const share = mode === 'tensor' ? kvCopies(m, 'full', cards, mode) / cards : 1;
   const hit = sparseHitRate(depth);
@@ -601,10 +622,7 @@ export function decodeCeiling(m, unit, { cards = 1, mode = 'single', bpw, depth,
   }
   const tps = per(step + (ssd?.stall ?? 0));
   if (cpu) cpu.serialTps = per(cpu.gpuSeconds + cpu.seconds + (host?.seconds ?? 0) + (ssd?.stall ?? 0));
-  if (host) {
-    host.cachedTps = per(step - host.seconds + (ssd?.stall ?? 0));
-    host.allMissTps = per(step - host.seconds + host.allMissSeconds + (ssd?.stall ?? 0));
-  }
+  if (host) host.allMissTps = per(step - host.seconds + host.allMissSeconds + (ssd?.stall ?? 0));
   return { tps, bytes, bandwidthGBs: bw, ssd, cpu, hostKv: host };
 }
 
@@ -759,7 +777,7 @@ function withHostCopies(m, unit, p, { cards, mode, depth, cold, experts, sparseK
   const copied = expertBytes + cacheBytes;
   const cap = batch => (batch * link * 1e9) / copied;
   const [big, small] = EXPERT_BATCHES;
-  const rec = { batch: big, cap: cap(big), small, smallCap: cap(small), computeTps: p.tps, bound: cap(big) < p.tps, seconds: copied / (link * 1e9), linkGBs: link, cache: cacheBytes };
+  const rec = { batch: big, cap: cap(big), small, smallCap: cap(small), computeTps: p.tps, bound: cap(big) < p.tps, seconds: copied / (link * 1e9), linkGBs: link, experts: expertBytes, cache: cacheBytes };
   return { ...p, tps: Math.min(p.tps, rec.cap), [expertBytes ? 'cpu' : 'hostKv']: rec };
 }
 
@@ -955,10 +973,14 @@ export function turnCeiling(m, unit, { cards = 1, mode = 'single', bpw, depth, k
   if (p?.tps == null || d?.tps == null) return null;
   const ttft = newTokens / p.tps;
   const write = outTokens / d.tps;
-  // Copies over the host link, apart from the compute and bandwidth they
-  // overlap in the ceiling, for the expected turn (expected.js), which scales
-  // only the compute and bandwidth by what readings reach.
+  // Copies over the host link, apart from the compute they overlap in the
+  // ceiling, for the expected turn (expected.js), at the batches engines use:
+  // llama.cpp copies experts for each 512-token n_ubatch by default; the
+  // cache is staged once a chunk, and a turn's new tokens are at most
+  // 4,096 to a chunk here (1Cat's V4.1 handoff ran 8,192-token chunks; Strata chose 3,072).
   const copy = p.cpu?.cap != null ? p.cpu : p.hostKv ?? null;
+  const [big, small] = EXPERT_BATCHES;
+  const copySeconds = copy ? (copy.experts / Math.min(newTokens, small) + copy.cache / Math.min(newTokens, big)) / (copy.linkGBs * 1e9) : 0;
   return {
     ttft,
     write,
@@ -967,7 +989,7 @@ export function turnCeiling(m, unit, { cards = 1, mode = 'single', bpw, depth, k
     decodeTps: d.tps,
     prefillKey: p.opsKey,
     prefillComputeTps: copy ? Math.min(copy.computeTps, p.ssd?.cap ?? Infinity) : p.tps,
-    prefillCopyTps: copy?.cap ?? null,
+    prefillCopySeconds: copySeconds,
     decodeLinkSeconds: d.hostKv?.seconds ?? 0,
   };
 }

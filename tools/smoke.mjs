@@ -731,7 +731,7 @@ async function decodeAt(modelId, tokens) {
   await settle();
   const moved = await text('#ceilTable tbody');
   check('host RAM keeps 32K positions a layer on the GPU and is kept in the address', /3\.0 GiB sparse-layer cache in host RAM, 32K positions a layer cached in GPU memory/.test(moved) && /skv=host/.test(page.url()));
-  check('the misses show under decode, with every read from host RAM beside them', /host cache: 9\d\.\d% hits, [\d.]+ (µs|ms) a token; every read from host RAM: [\d,.]+/.test(moved));
+  check('the misses show under decode, with every read from host RAM beside them', /host cache: [1-9]\.\d% of reads missed, [\d.]+ (µs|ms) a token; every read from host RAM: [\d,.]+/.test(moved));
   check('the staging cap shows under prefill', /cache copies at 4K-token batches (cap it|allow)/.test(moved));
   check('a GPU on host memory keeps its cache', /sparse-layer cache stays in GPU memory: no host link/.test(moved));
   check('the note explains the setting', /Sparse-layer cache: every position in host RAM/.test(await text('#ceilNote')));
