@@ -142,7 +142,7 @@ export function efficiencyFor(index, { unit, model, cards = 1, precision = null 
  * host link are kept out of what they scale and added after it at the link's
  * rate: experts or the sparse layers' cache copied for prompt batches (at the
  * batch sizes turnCeiling gives), and cache misses in a decode step. llama.cpp
- * queues its expert copies on the compute stream, and 1Cat's V4.1 build
+ * queues its expert copies on the compute stream, and 1Cat-vLLM's V4.1 build
  * stages the cache on it too, so both pay the copy and the compute one after
  * the other; the ceiling still takes them as overlapped. Everything else in a
  * ceiling, SSD reads and CPU-held experts' decode time included, is scaled.

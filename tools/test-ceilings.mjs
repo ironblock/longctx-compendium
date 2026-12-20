@@ -409,7 +409,7 @@ const q32KvPerPos = 64 * 8 * 128 * 2 * 2;
 // 4 positions (64 B at F16), and every step scans all of them.
 {
   const m = MODELS.qwen38_flash_next;
-  // Keys are counted at 1Cat's FP4 rows (68 B a 128-value key) when the cache
+  // Keys are counted at 1Cat-vLLM's FP4 rows (68 B a 128-value key) when the cache
   // is wider: 68 / 4 = 17 B a position, at F16 and at Q8_0 alike.
   const index = 68 / 4;
   near('Flash-Next: cache stored at 128K', C.kvBytesAt(m, 131072), 12 * (2 * 256 * 2 * 2 + index) * 131072);

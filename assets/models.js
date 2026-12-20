@@ -166,7 +166,7 @@ export const MODELS = {
       split: "safetensors headers of Qwen/Qwen3.8-Flash-Next at de4b8e4d43b9: tensors under .experts. in the decoder layers; shared experts counted apart (sharedParams); quantization scales left out"
     },
     maxPositions: 262144,
-    note: "The 12 layers the config calls full attention are block-sparse (Qwen Sparse Attention): an indexer picks at most 2,048 positions per step, so decode reads that many while the cache still holds every position. The indexer's own keys, one 128-value key per 4 positions (indexer_compress_ratio 4), are scanned across every position each step and counted at the narrower of the cache's width and 4.25 bits (1Cat's FP4 index rows, 68 B a key). The count excludes the n-gram embedding (51.2B in BF16, params.lookup), which the program that measures this model keeps in host RAM, and the MTP head. The card's \"4B MTP\" is more than the 2.61B of mtp.* tensors in the checkpoint, an MoE layer with all 512 experts; this page guesses the card also counts the input embedding and output head the head shares (2 x 0.64B), which would make 3.88B. Two KV heads: a 4-way tensor-parallel split must replicate them."
+    note: "The 12 layers the config calls full attention are block-sparse (Qwen Sparse Attention): an indexer picks at most 2,048 positions per step, so decode reads that many while the cache still holds every position. The indexer's own keys, one 128-value key per 4 positions (indexer_compress_ratio 4), are scanned across every position each step and counted at the narrower of the cache's width and 4.25 bits (1Cat-vLLM's FP4 index rows, 68 B a key). The count excludes the n-gram embedding (51.2B in BF16, params.lookup), which the program that measures this model keeps in host RAM, and the MTP head. The card's \"4B MTP\" is more than the 2.61B of mtp.* tensors in the checkpoint, an MoE layer with all 512 experts; this page guesses the card also counts the input embedding and output head the head shares (2 x 0.64B), which would make 3.88B. Two KV heads: a 4-way tensor-parallel split must replicate them."
   },
   qwen36_27b: {
     label: "Qwen3.6-27B",
@@ -706,7 +706,145 @@ export const MODELS = {
       split: "safetensors headers of zai-org/GLM-5.3-Flash at 46a050bec130: tensors under .experts. in the decoder layers; shared experts counted apart (sharedParams); quantization scales left out"
     },
     maxPositions: 1048576,
-    note: "Kimi Delta Attention (linear, recurrent) on 34 layers; the config's other 11 (every fourth from layer 4, 1-based) are DeepSeek sparse attention: multi-head latent attention whose indexer picks at most 2,048 positions per step, so decode reads that many while the cache still holds every position. The latent has no rotary part (qk_rope_head_dim 0, mla_use_nope true), so a position caches 512 values shared by every head, and tensor parallel copies that cache to every card; the indexer's own keys (index_head_dim 128, one key per 4 positions with index_kpool_compress), which it scans across every position each step, are counted at the narrower of the cache's width and 4.25 bits (1Cat's FP4 index rows, 68 B a key). The first 3 layers have a dense MLP; the other 42 route each token to 8 of 288 experts plus 1 shared. Hyper-connections (mhc, hc_mult 4) carry four residual streams, mixed at every layer with Sinkhorn normalisation: their weights are in the count, their activations are not. The decode pass is 307.0B FP8 E4M3 (128 x 128 blocks) and 6.3B BF16. The count excludes the 0.56B vision tower and the 7.43B MTP layer (params.mtp), which carries no embedding or output head of its own. The card's 320B is closest to the decode pass plus that MTP layer (320.76B; 313.33B without it); its 18B active is above the 17.38B counted here, perhaps by the MTP layer's active share."
+    note: "Kimi Delta Attention (linear, recurrent) on 34 layers; the config's other 11 (every fourth from layer 4, 1-based) are DeepSeek sparse attention: multi-head latent attention whose indexer picks at most 2,048 positions per step, so decode reads that many while the cache still holds every position. The latent has no rotary part (qk_rope_head_dim 0, mla_use_nope true), so a position caches 512 values shared by every head, and tensor parallel copies that cache to every card; the indexer's own keys (index_head_dim 128, one key per 4 positions with index_kpool_compress), which it scans across every position each step, are counted at the narrower of the cache's width and 4.25 bits (1Cat-vLLM's FP4 index rows, 68 B a key). The first 3 layers have a dense MLP; the other 42 route each token to 8 of 288 experts plus 1 shared. Hyper-connections (mhc, hc_mult 4) carry four residual streams, mixed at every layer with Sinkhorn normalisation: their weights are in the count, their activations are not. The decode pass is 307.0B FP8 E4M3 (128 x 128 blocks) and 6.3B BF16. The count excludes the 0.56B vision tower and the 7.43B MTP layer (params.mtp), which carries no embedding or output head of its own. The card's 320B is closest to the decode pass plus that MTP layer (320.76B; 313.33B without it); its 18B active is above the 17.38B counted here, perhaps by the MTP layer's active share."
+  },
+  mistral5_nano: {
+    label: "Mistral 5 Nano Preview",
+    repo: "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    source: "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/raw/8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07/params.json",
+    revision: "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07",
+    params: {
+      total: 95192439007,
+      active: 6759733471,
+      source: "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      quote: "a mixture-of-experts package with 95.2B total parameters and 6.7B active parameters",
+      counted: "safetensors headers of mistralai/NemoChonk-Nano-95B-A7B-Preview at 8b1fcd46eae2: total sums the decode pass's tensors, MTP layers, vision encoder and quantization scales left out, packed MXFP4 experts counted at two weights a byte; active is everything outside the routed experts plus expertsPerToken / experts of them. The card gives 95.2B total and 6.7B active",
+      inputEmbedding: 805306368,
+      tiedEmbeddings: false,
+      mtp: 3300300288,
+      split: "safetensors headers of mistralai/NemoChonk-Nano-95B-A7B-Preview at 8b1fcd46eae2: tensors under mtp_layers.*, mtp_linear and mtp_norm*, summed shape by shape"
+    },
+    layers: 72,
+    layerTypes: {
+      full_attention: 8,
+      linear_attention: 32,
+      ffn_only: 32
+    },
+    heads: 16,
+    kvHeads: 1,
+    headDim: 256,
+    sparse: {
+      budget: 2048,
+      index: {
+        heads: 4,
+        keyHeads: 1,
+        headDim: 128,
+        pool: 1,
+        quote: "\"dsa\": {\"topk\": 2048, \"n_heads\": 4, \"head_dim\": 128, \"rope_head_dim\": 0, ... \"fp8_indexer\": true, \"fp8_kv_cache\": true}",
+        note: "One key head, one key a position: layer 12's indexer.wk is [128, 3072] (consolidated-00001-of-00004 at 8b1fcd46eae2), and Mistral's reference vLLM build caches one 128-value indexer row per token."
+      }
+    },
+    linear: {
+      kind: "gated-deltaproduct",
+      valueHeads: 24,
+      keyHeads: 24,
+      keyHeadDim: 128,
+      valueHeadDim: 64
+    },
+    moe: {
+      experts: 512,
+      expertsPerToken: 10,
+      shared: 1,
+      layers: 28,
+      routed: 90194313216,
+      sharedParams: 704643072,
+      split: "safetensors headers of mistralai/NemoChonk-Nano-95B-A7B-Preview at 8b1fcd46eae2: tensors under .experts. in the decoder layers, packed MXFP4 counted at two weights a byte; shared experts counted apart (sharedParams); quantization scales left out"
+    },
+    maxPositions: 1048576,
+    note: "72 sublayers in params.json's hybrid_layer_pattern, each counted as a layer here as for Nemotron-3-Nano: 32 GDP (gated DeltaProduct linear attention, 3 Householder steps a token, 24 heads of 128-value keys and 64-value values, state kept in F32), 8 DSA sparse attention, 28 MoE and 4 dense squared-ReLU MLPs. Only the 8 sparse layers hold a KV cache: 16 query heads over one 256-value K and V (MQA, no rotary part), read at most 2,048 positions a step, which an FP8 indexer of 4 heads chooses by scanning one 128-value key per position. Mistral's reference vLLM build caches K and V as one 528 B row of FP8 with scales (dsa.fp8_kv_cache true); tensor parallel copies the one KV head to every card. Index keys are counted at the narrower of the cache's width and 68 B a key. The MoE layers route each token to 10 of 512 experts plus 1 shared, the experts working in a 768-value latent projected from and back to the 3,072 hidden size (the projections are in active). Three residual streams (wide_residual, num_residuals 3) are mixed at every layer: their weights are in the count, their activations are not. Routed experts ship as MXFP4; the rest is BF16, with FP8 block-scale tensors beside the sparse layers' projections, the shared experts and the dense MLPs (left out of the count). The count excludes the 1.67B vision encoder and the 3.30B MTP layer (params.mtp: one sparse-attention MoE layer with its own 512 experts, which the card runs as 3-token MTP). The card's 95.2B matches; its 6.7B active is the 6.76B counted here, rounded down."
+  },
+  mistral5_flash: {
+    label: "Mistral 5 Flash Preview",
+    repo: "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+    source: "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/raw/5941d164b2d55751022d52304750b9878eafac29/params.json",
+    revision: "5941d164b2d55751022d52304750b9878eafac29",
+    params: {
+      total: 422234747435,
+      active: 24287572523,
+      source: "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+      quote: "Its mixture-of-experts architecture packs 422.1B total parameters and 24.1B active parameters",
+      counted: "safetensors headers of mistralai/NemoChonk-Flash-422B-A24B-Preview at 5941d164b2d5: total sums the decode pass's tensors, MTP layers, vision encoder and quantization scales left out, packed MXFP4 experts counted at two weights a byte; active is everything outside the routed experts plus expertsPerToken / experts of them. The card gives 422.1B total and 24.1B active",
+      inputEmbedding: 1476395008,
+      tiedEmbeddings: false,
+      mtp: 11540386560,
+      split: "safetensors headers of mistralai/NemoChonk-Flash-422B-A24B-Preview at 5941d164b2d5: tensors under mtp_layers.*, mtp_linear and mtp_norm*, summed shape by shape"
+    },
+    layers: 92,
+    layerTypes: {
+      full_attention: 12,
+      linear_attention: 40,
+      ffn_only: 40
+    },
+    heads: 32,
+    kvHeads: 1,
+    headDim: 256,
+    sparse: {
+      budget: 2048,
+      index: {
+        heads: 8,
+        keyHeads: 1,
+        headDim: 128,
+        pool: 1,
+        quote: "\"dsa\": {\"topk\": 2048, \"n_heads\": 8, \"head_dim\": 128, \"rope_head_dim\": 0, ... \"fp8_indexer\": true, \"fp8_kv_cache\": true}",
+        note: "One key head, one key a position: layer 12's indexer.wk is [128, 5632] (consolidated-00001-of-00013 at 5941d164b2d5)."
+      }
+    },
+    linear: {
+      kind: "gated-deltaproduct",
+      valueHeads: 40,
+      keyHeads: 40,
+      keyHeadDim: 128,
+      valueHeadDim: 64
+    },
+    moe: {
+      experts: 512,
+      expertsPerToken: 10,
+      shared: 1,
+      layers: 36,
+      routed: 405874409472,
+      sharedParams: 2906652672,
+      split: "safetensors headers of mistralai/NemoChonk-Flash-422B-A24B-Preview at 5941d164b2d5: tensors under .experts. in the decoder layers, packed MXFP4 counted at two weights a byte; shared experts counted apart (sharedParams); quantization scales left out"
+    },
+    maxPositions: 1048576,
+    note: "92 sublayers in params.json's hybrid_layer_pattern, each counted as a layer here: 40 GDP (gated DeltaProduct linear attention, 3 Householder steps a token, 40 heads of 128-value keys and 64-value values), 12 DSA sparse attention, 36 MoE and 4 dense squared-ReLU MLPs. The 12 sparse layers hold the KV cache: 32 query heads over one 256-value K and V (MQA, no rotary part), reading at most 2,048 positions a step chosen by an FP8 indexer of 8 heads over one 128-value key per position; FP8 cache in the reference build, one KV head copied to every card under tensor parallel, index keys counted at the narrower of the cache's width and 68 B a key. The MoE layers route each token to 10 of 512 experts plus 1 shared in a 1,536-value latent of the 5,632 hidden size. Three residual streams, as in Nano. Routed experts ship as MXFP4, the rest BF16 with FP8 block-scale tensors alongside (left out of the count). The count excludes the 1.70B vision encoder and the 11.54B MTP layer (params.mtp). The card gives 422.1B total and 24.1B active against 422.23B and 24.29B counted here."
+  },
+  muse_glimmer_15: {
+    label: "Muse-Glimmer-1.5-30B",
+    repo: "meta-models/Muse-Glimmer-1.5-30B",
+    source: "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/raw/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/config.json",
+    revision: "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+    params: {
+      total: 27854780928,
+      active: 27854780928,
+      source: "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+      quote: "Number of Parameters | 29.6B (including vision encoder)",
+      counted: "safetensors headers of meta-models/Muse-Glimmer-1.5-30B at 4bc2b4050e6e: the language model's tensors; the vision tower, adapter and projection (1.92B) left out. The card's 29.6B includes the vision encoder",
+      inputEmbedding: 1344831488,
+      tiedEmbeddings: false,
+      mtp: 0,
+      split: "safetensors headers of meta-models/Muse-Glimmer-1.5-30B at 4bc2b4050e6e: no MTP tensors"
+    },
+    layers: 52,
+    layerTypes: {
+      full_attention: 13,
+      sliding_attention: 39
+    },
+    slidingWindow: 2048,
+    heads: 32,
+    kvHeads: 2,
+    headDim: 128,
+    maxPositions: 1048576,
+    note: "text_config.layer_types: three 2,048-token sliding-window layers to each full one, 13 full in 52; every layer 32 query heads over 2 KV heads of 128, with an output gate (self_attn.gate_proj, in the count). The full layers have no rotary embedding (layer_rope_theta 0). The card's DFlash-2 drafters (about 2.8B) ship in separate repositories."
   },
   glm47_flash: {
     label: "GLM-4.7-Flash",

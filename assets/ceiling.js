@@ -31,6 +31,8 @@ export const KV_BYTES_PER_ELEMENT = {
   f16: 2,
   bf16: 2,
   fp8: 1,
+  // Strata's and Basalt's --kv int8: a byte a value; the per-row scales are not counted.
+  int8: 1,
   q8_0: 34 / 32,
   q5_1: 24 / 32,
   q5_0: 22 / 32,
@@ -331,7 +333,7 @@ function kvBytesPerPosition(m, type, k, v) {
   return e.k * bk + e.v * bv;
 }
 
-/** Bytes per index-key value in the narrowest form an engine here keeps them: 1Cat's V4.1 build, FP4 with scales, 68 B a 128-value key. */
+/** Bytes per index-key value in the narrowest form an engine here keeps them: 1Cat-vLLM's V4.1 build, FP4 with scales, 68 B a 128-value key. */
 const INDEX_KEY_BYTES = 68 / 128;
 
 /**
@@ -339,7 +341,7 @@ const INDEX_KEY_BYTES = 68 / 128;
  * head for each pool of positions. Every step scans all of them to choose what
  * to read, so they cost cache and bandwidth at every depth. Engines keep them
  * at different widths; the bound takes the narrower of the cache's key width
- * and 1Cat's FP4 rows. 0 for a layer with no indexer.
+ * and 1Cat-vLLM's FP4 rows. 0 for a layer with no indexer.
  */
 function indexBytesPerPosition(m, k) {
   const ix = m.sparse?.index;
@@ -404,7 +406,7 @@ function kvCopies(m, type, cards, mode) {
 // A block-sparse layer reads only the positions its indexer selects, so its
 // keys and values can sit in pinned host RAM with a bounded set of positions
 // kept in GPU memory: Strata streams Flash-Next's this way (--kv-resident,
-// 32,768 cells a layer), and 1Cat's DeepSeek V4.1 build keeps a 32K-position
+// 32,768 cells a layer), and 1Cat-vLLM's DeepSeek V4.1 build keeps a 32K-position
 // ring on each GPU over one host copy. The host holds every position; GPU
 // memory holds the cached positions and the indexer's keys, which every step
 // scans. A selected position outside the cache crosses the host link before
@@ -417,11 +419,11 @@ export const SPARSE_KV_PLACES = [
   {
     id: 'host',
     label: 'Host RAM + GPU cache',
-    title: "A block-sparse layer's keys and values in pinned host RAM, with 32,768 positions a layer and the indexer's keys in GPU memory, as Strata's --kv-resident and 1Cat's DeepSeek V4.1 build do. Positions a step selects outside the cache cross the host link",
+    title: "A block-sparse layer's keys and values in pinned host RAM, with 32,768 positions a layer and the indexer's keys in GPU memory, as Strata's --kv-resident and 1Cat-vLLM's DeepSeek V4.1 build do. Positions a step selects outside the cache cross the host link",
   },
 ];
 
-/** Positions of each block-sparse layer kept in GPU memory: Strata's --kv-resident in the run below, and 1Cat's V4.1 hot ring. */
+/** Positions of each block-sparse layer kept in GPU memory: Strata's --kv-resident in the run below, and 1Cat-vLLM's V4.1 hot ring. */
 export const SPARSE_RESIDENT = 32768;
 
 /**
@@ -434,7 +436,7 @@ export const SPARSE_RESIDENT = 32768;
  * read 54 MiB, every one of its 4,496 positions once (12 layers x 1,055 B, the
  * size its 3.09 GiB host copy of 262,144 positions gives). A pool of 32,768
  * positions fills with at most `poolMiB` of reads, and an engine that warms it
- * from prefill (MFlashKV does) or keeps the newest rows there (1Cat's ring)
+ * from prefill (MFlashKV does) or keeps the newest rows there (1Cat-vLLM's ring)
  * avoids much of that, so the ceiling counts only the misses no warm-up could
  * have avoided: the measured misses less one full pool, (1 - hit) x (1 - pool
  * / MiB read). That is 0 up to 32K, 1.52% at 128,000 and 2.99% at 250,000.
@@ -499,7 +501,7 @@ export function sparseMissSeconds(m, unit, { cards = 1, mode = 'single', depth, 
 
 /**
  * Bytes of the sparse layers' cache that one prompt batch copies to the GPU,
- * per sequence: every row outside the cached positions, once a layer, as 1Cat's
+ * per sequence: every row outside the cached positions, once a layer, as 1Cat-vLLM's
  * V4.1 build stages them for each chunk. An engine that copies only the rows a
  * batch selects moves less. For a cold prompt, the mean over its batches.
  */
@@ -839,7 +841,7 @@ export function fit(m, unit, { cards = 1, mode = 'single', bpw, depth, kvK = 'f1
   const fullKv = (t.full_attention ?? 0) * full * (hk ? Math.min(depth, SPARSE_RESIDENT) : depth);
   const slideKv = (t.sliding_attention ?? 0) * slide * Math.min(depth, m.slidingWindow ?? depth);
   // Indexer keys have one key head, so tensor parallel copies them to every
-  // card, as 1Cat's DeepSeek V4.1 build does (each rank scores every position
+  // card, as 1Cat-vLLM's DeepSeek V4.1 build does (each rank scores every position
   // with its share of the index heads, and the partial scores are summed).
   const indexKv = (t.full_attention ?? 0) * indexBytesPerPosition(m, kvK) * depth;
   const indexCopies = mode === 'tensor' ? cards : 1;
@@ -977,7 +979,7 @@ export function turnCeiling(m, unit, { cards = 1, mode = 'single', bpw, depth, k
   // ceiling, for the expected turn (expected.js), at the batches engines use:
   // llama.cpp copies experts for each 512-token n_ubatch by default; the
   // cache is staged once a chunk, and a turn's new tokens are at most
-  // 4,096 to a chunk here (1Cat's V4.1 handoff ran 8,192-token chunks; Strata chose 3,072).
+  // 4,096 to a chunk here (1Cat-vLLM's V4.1 handoff ran 8,192-token chunks; Strata chose 3,072).
   const copy = p.cpu?.cap != null ? p.cpu : p.hostKv ?? null;
   const [big, small] = EXPERT_BATCHES;
   const copySeconds = copy ? (copy.experts / Math.min(newTokens, small) + copy.cache / Math.min(newTokens, big)) / (copy.linkGBs * 1e9) : 0;

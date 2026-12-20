@@ -511,7 +511,7 @@ export function renderCeilingTable(model, state, units) {
       : '') +
     (ks.place === 'host'
       ? hasSparseLayers(m)
-        ? `Sparse-layer cache: every position in host RAM, ${tokWord(SPARSE_RESIDENT)} positions of each layer and the indexer's keys in GPU memory. A step's selected positions outside that cache cross each card's host link before the layer attends, none up to the cache's size, then the misses Strata's run of Flash-Next could not have avoided by warming its pool (hover the decode figure); link latency is left out. Each prompt batch copies the layer's rows outside the cache, as 1Cat's DeepSeek V4.1 build stages them. A machine whose GPU uses host memory has nothing to move. `
+        ? `Sparse-layer cache: every position in host RAM, ${tokWord(SPARSE_RESIDENT)} positions of each layer and the indexer's keys in GPU memory. A step's selected positions outside that cache cross each card's host link before the layer attends, none up to the cache's size, then the misses Strata's run of Flash-Next could not have avoided by warming its pool (hover the decode figure); link latency is left out. Each prompt batch copies the layer's rows outside the cache, as 1Cat-vLLM's DeepSeek V4.1 build stages them. A machine whose GPU uses host memory has nothing to move. `
         : `Sparse-layer cache: ${m.label} has no block-sparse layers, so the setting changes nothing here. `
       : '') +
     `Price is the cards at their dated street price; an SXM or OAM module adds the cheapest priced one-module PCIe adapter for its socket (hover for which), and nothing else: no host, heatsink, riser, bridge or multi-module board. ` +

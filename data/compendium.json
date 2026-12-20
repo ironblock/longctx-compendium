@@ -22779,6 +22779,555 @@
           "note": "A 64k prompt, read as 65,536 tokens; 8-bit cache."
         }
       ]
+    },
+    {
+      "id": "x_mi50_qwen38_27b_udiq3xxs_ruby_f16",
+      "label": "Qwen3.8 27B · UD-IQ3_XXS · Ruby · f16 cache · MI50 32GB",
+      "model": "qwen38_27b",
+      "rig": {
+        "units": [
+          {
+            "unit": "mi50_32",
+            "count": 1
+          }
+        ]
+      },
+      "engine": {
+        "name": "Ruby",
+        "commit": "d6b94401c096c12a11cf297588d156bb98a21aa3",
+        "note": "G0ldd1/ruby-gfx906, an engine for gfx906 cards only. The commit combines attention over chunk groups; measured with its g9-gen tool (tg128), interleaved with the 52330b5 build."
+      },
+      "quant": {
+        "format": "UD-IQ3_XXS (unsloth/Qwen3.8-27B-GGUF, 10.9 GB)",
+        "key": "iq",
+        "bpw": 3.25,
+        "note": "Bits per weight from the 10.93 GB file over 26.9B parameters, as on the A770 line. The CSV gives this build a mean KL divergence of 0.000521; the row does not name its reference."
+      },
+      "kvCache": {
+        "k": "f16",
+        "v": "f16",
+        "note": "Ruby's default cache."
+      },
+      "status": "measured",
+      "observed": "2026-12-01",
+      "recorded": "2026-12-20",
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/G0ldd1/ruby-gfx906/blob/0c45b7635ade02e03088dbf955135101c2ae10f9/bench/results.csv, the maintainer's run log: \"2026-12-01,d6b9440,UD-IQ3_XXS,decode,34.1,,0.000521,32768,,combine over chunk groups; f16 KV;\", \"2026-12-01,d6b9440,UD-IQ3_XXS,decode,25.8,,0.000521,131072,,combine over chunk groups; f16 KV;\", \"2026-12-01,d6b9440,UD-IQ3_XXS,decode,19.9,,0.000521,258048,,combine over chunk groups; f16 KV;\", each \"tg128 at zero-row depth\" (columns: date, commit, model, metric, value, fork_value, kld_mean, ctx, power_w, notes). The depth flag, https://github.com/G0ldd1/ruby-gfx906/blob/0c45b7635ade02e03088dbf955135101c2ae10f9/tools/g9-gen.cpp: \"start at KV depth N (zero rows)\""
+      },
+      "hazards": [
+        "The depth is synthetic: g9-gen starts the cache at that many zero rows, so each token reads a full-width cache, but no prompt was prefilled and the cached rows hold no text.",
+        "The power cap is not recorded for these rows."
+      ],
+      "note": "The same rows give MTP depth 1 at 131,072: 27.9 tok/s with 84.3% of drafts accepted.",
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 34.1,
+          "confidence": "m",
+          "reps": 3,
+          "note": "tg128; the CSV lists the runs as 34.0 34.1 34.0."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 25.8,
+          "confidence": "m",
+          "reps": 3,
+          "note": "tg128; runs 25.7 25.8 25.8."
+        },
+        {
+          "metric": "decode",
+          "depth": 258048,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 19.9,
+          "confidence": "m",
+          "reps": 3,
+          "note": "tg128; runs 19.8 19.9 19.9."
+        }
+      ]
+    },
+    {
+      "id": "x_mi50_qwen38_27b_udiq3xxs_ruby_q80",
+      "label": "Qwen3.8 27B · UD-IQ3_XXS · Ruby · q8_0 cache · MI50 32GB",
+      "model": "qwen38_27b",
+      "rig": {
+        "units": [
+          {
+            "unit": "mi50_32",
+            "count": 1
+          }
+        ]
+      },
+      "engine": {
+        "name": "Ruby",
+        "commit": "d6b94401c096c12a11cf297588d156bb98a21aa3",
+        "note": "G0ldd1/ruby-gfx906, an engine for gfx906 cards only. The commit combines attention over chunk groups; measured with its g9-gen tool (tg128), interleaved with the 52330b5 build."
+      },
+      "quant": {
+        "format": "UD-IQ3_XXS (unsloth/Qwen3.8-27B-GGUF, 10.9 GB)",
+        "key": "iq",
+        "bpw": 3.25,
+        "note": "Bits per weight from the 10.93 GB file over 26.9B parameters, as on the A770 line. The CSV gives this build a mean KL divergence of 0.000573; the row does not name its reference."
+      },
+      "kvCache": {
+        "k": "q8_0",
+        "v": "q8_0",
+        "note": "Opt-in in Ruby."
+      },
+      "status": "measured",
+      "observed": "2026-12-01",
+      "recorded": "2026-12-20",
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/G0ldd1/ruby-gfx906/blob/0c45b7635ade02e03088dbf955135101c2ae10f9/bench/results.csv, the maintainer's run log: \"2026-12-01,d6b9440,UD-IQ3_XXS,decode_q8kv,34.5,,0.000573,32768,,combine over chunk groups; q8_0 KV;\", \"2026-12-01,d6b9440,UD-IQ3_XXS,decode_q8kv,27.2,,0.000573,131072,,combine over chunk groups; q8_0 KV;\", \"2026-12-01,d6b9440,UD-IQ3_XXS,decode_q8kv,21.7,,0.000573,258048,,combine over chunk groups; q8_0 KV;\", each \"tg128 at zero-row depth\"; \"2026-12-01,d6b9440,UD-IQ3_XXS,prefill,244.3,,0.000574,6288,,q8_0 KV (opt-in) prefill groups; cold chat prompt\" (columns: date, commit, model, metric, value, fork_value, kld_mean, ctx, power_w, notes). The depth flag, https://github.com/G0ldd1/ruby-gfx906/blob/0c45b7635ade02e03088dbf955135101c2ae10f9/tools/g9-gen.cpp: \"start at KV depth N (zero rows)\""
+      },
+      "hazards": [
+        "The depth is synthetic: g9-gen starts the cache at that many zero rows, so each token reads a full-width cache, but no prompt was prefilled and the cached rows hold no text.",
+        "The power cap is not recorded for these rows."
+      ],
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 34.5,
+          "confidence": "m",
+          "note": "tg128."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 27.2,
+          "confidence": "m",
+          "reps": 3,
+          "note": "tg128; runs 27.2 27.2 27.1."
+        },
+        {
+          "metric": "decode",
+          "depth": 258048,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 21.7,
+          "confidence": "m",
+          "note": "tg128."
+        },
+        {
+          "metric": "prefill",
+          "depth": 6288,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 244.3,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "A cold 6,288-token chat prompt; two ABBA cycles against the 52330b5 build."
+        }
+      ]
+    },
+    {
+      "id": "x_mi50_ink2mini_udq4kxl_ruby",
+      "label": "Inkling 2 Mini · UD-Q4_K_XL · Ruby 1.0 · MI50 32GB",
+      "model": "inkling2_mini",
+      "rig": {
+        "units": [
+          {
+            "unit": "mi50_32",
+            "count": 1
+          }
+        ],
+        "powerCapW": 190,
+        "note": "A cool card: idle, then rested to a junction of 40 C or less before every run."
+      },
+      "engine": {
+        "name": "Ruby",
+        "version": "1.0",
+        "commit": "740df2a4c8ccbcf094aa4789ac9e46718c4ba8cc",
+        "note": "G0ldd1/ruby-gfx906, an engine for gfx906 cards only; the v1.0 release-gate build. Decode by its g9-gen tool (tg128)."
+      },
+      "quant": {
+        "format": "unsloth UD-Q4_K_XL GGUF (Inkling-2-Mini-UD-Q4_K_XL.gguf)",
+        "key": "q4_k_xl",
+        "bpw": 5.406,
+        "sizeGB": 17.63,
+        "readPerToken": {
+          "bytes": 4124500736,
+          "source": "GGUF header of unsloth/Inkling-2-Mini-GGUF Inkling-2-Mini-UD-Q4_K_XL.gguf at 8078d149286e, the file these runs used (sha256 e64276656f07...3cd3): every tensor of the decode pass in full, the routed experts at 8/128, the tensors of layers 6-17 three times for the loop; the input embedding left out"
+        },
+        "note": "Taken to be the same unsloth file as the 3090 llama.cpp lines: Ruby names unsloth's UD-Q4_K_XL at 17.6 GB but not its revision."
+      },
+      "status": "measured",
+      "observed": "2026-12-04",
+      "recorded": "2026-12-20",
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/G0ldd1/ruby-gfx906/blob/0c45b7635ade02e03088dbf955135101c2ae10f9/bench/results.csv, the maintainer's run log: \"2026-12-04,740df2a,Inkling-UD-Q4_K_XL,decode,84.1,28.09,0.005892,0,190,v1.0 headline\", \"Ruby g9-gen tg128 3 runs 83.5 84.4 84.4; upstream llama-bench tg128 28.09\"; \"2026-12-04,740df2a,Inkling-UD-Q4_K_XL,prefill,691.1,444.64,0.005414,1556,190,v1.0 headline\", \"Ruby prefill 1556 tokens 3 runs 681.2 697.7 694.4; upstream llama-bench pp1556 444.64\" (columns: date, commit, model, metric, value, fork_value, kld_mean, ctx, power_w, notes)"
+      },
+      "hazards": [
+        "The row does not state the cache type. g9-gen's default is f16, so it was probably f16; at depth 0 the choice barely matters."
+      ],
+      "note": "Upstream llama.cpp a866b4a in the same session: 28.09 tok/s decode and 444.64 tok/s prefill, so Ruby is 3.0× and 1.55×.",
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 0,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 84.1,
+          "confidence": "m",
+          "reps": 3,
+          "note": "tg128 from an empty cache; mean of 83.5, 84.4 and 84.4."
+        },
+        {
+          "metric": "prefill",
+          "depth": 1556,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 691.1,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "reps": 3,
+          "note": "A 1,556-token prompt; mean of 681.2, 697.7 and 694.4."
+        }
+      ]
+    },
+    {
+      "id": "x_5090_qwen38_27b_quasar_basalt_int8",
+      "label": "Qwen3.8 27B · QUASAR NVFP4 · Basalt 0.10.0 · int8 cache · DFlash2 · RTX 5090 (400 W)",
+      "model": "qwen38_27b",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_5090",
+            "count": 1
+          }
+        ],
+        "powerCapW": 400,
+        "note": "PCIe 5.0 x8 link, 28.8 GB/s measured host to card."
+      },
+      "engine": {
+        "name": "Basalt",
+        "version": "0.10.0",
+        "commit": "88f646f5730985d145ea51f7c322c2199bd84910",
+        "note": "jesdga95/basalt, an engine for Blackwell GPUs only (sm_120, and sm_121 on the DGX Spark and RTX Spark). One card, one request."
+      },
+      "quant": {
+        "format": "NVFP4 (QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4, as Basalt's pack jesdga/Qwen3.8-27B-Basalt)",
+        "key": "nvfp4",
+        "note": "QUASAR's NVFP4 codes moved bit for bit; the GDN a and b projections in BF16, the output head as FP8 rows. The BF16 token embedding stays in page-locked host RAM (2.4 GiB); 14.0 GiB sits on the card without a drafter, 16.0 GiB with the block drafter."
+      },
+      "kvCache": {
+        "k": "int8",
+        "v": "int8",
+        "note": "--kv int8. The source puts a position at 33 KiB of reads against 64 KiB with --kv fp16."
+      },
+      "spec": {
+        "method": "dflash2",
+        "drafter": "z-lab/Qwen3.8-27B-DFlash2 in Basalt's pack, its projections rounded to NVFP4 at load",
+        "note": "On by default; --spec caps the window (default 16) and --spec 0 turns it off. The prompt reads and the --spec 0 points ran with the drafter loaded."
+      },
+      "status": "measured",
+      "recorded": "2026-12-20",
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/jesdga95/basalt/blob/88f646f5730985d145ea51f7c322c2199bd84910/docs/models/qwen38-27b.md: \"One RTX 5090 at 400 W on a PCIe 5.0 x8 link (28.8 GB/s measured host to card), `--kv int8`, a 250,038-token prompt\", \"| none (`--kv-resident 0`) | 4,345 tok/s | 45.4 tok/s | 79.0 tok/s |\" (columns: positions in RAM, prompt read, decode with `--spec 0`, decode drafted); \"Speed\", \"`basalt-bench` on an RTX 5090 at 400 W, `--kv fp16` unless stated, the pack with the block drafter, cold first runs\": \"| The same with `--kv int8` | 12,822 / 12,070 / 10,644 / 8,637,\" (the row above it: \"Prompt read, 8k / 16k / 32k / 64k, one card\")"
+      },
+      "hazards": [
+        "The card ran at a 400 W limit.",
+        "The 250,038-token prompt is repeating text, which drafts well, so the drafted point is a favourable case."
+      ],
+      "note": "With part of the cache in host RAM the same 250,038-token run decodes (--spec 0) at 14.6, 8.6, 4.7 and 3.1 tok/s for 32K, 64K, 128K and 200K positions there: each position in RAM costs a token 33 KiB over the link, which the source measures reading at about 24 GB/s. Prompt reads stay at 4,171 to 4,251 tok/s.",
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 8192,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 12822,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"8k\", read as 8,192 tokens; a cold first run."
+        },
+        {
+          "metric": "prefill",
+          "depth": 16384,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 12070,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"16k\", read as 16,384 tokens."
+        },
+        {
+          "metric": "prefill",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 10644,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"32k\", read as 32,768 tokens."
+        },
+        {
+          "metric": "prefill",
+          "depth": 65536,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 8637,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"64k\", read as 65,536 tokens."
+        },
+        {
+          "metric": "prefill",
+          "depth": 250038,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 4345,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "The 250,038-token prompt, every position on the card."
+        },
+        {
+          "metric": "decode",
+          "depth": 250038,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 45.4,
+          "confidence": "m",
+          "spec": "off",
+          "note": "--spec 0 after the 250,038-token prompt; 64 to 256 tokens decoded."
+        },
+        {
+          "metric": "decode",
+          "depth": 250038,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 79,
+          "confidence": "m",
+          "note": "Drafted, after the same prompt."
+        }
+      ]
+    },
+    {
+      "id": "x_5090_qwen38_27b_quasar_basalt_f16",
+      "label": "Qwen3.8 27B · QUASAR NVFP4 · Basalt 0.10.0 · fp16 cache · DFlash2 · RTX 5090 (400 W)",
+      "model": "qwen38_27b",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_5090",
+            "count": 1
+          }
+        ],
+        "powerCapW": 400,
+        "note": "PCIe 5.0 x8 link, 28.8 GB/s measured host to card."
+      },
+      "engine": {
+        "name": "Basalt",
+        "version": "0.10.0",
+        "commit": "88f646f5730985d145ea51f7c322c2199bd84910",
+        "note": "jesdga95/basalt, an engine for Blackwell GPUs only (sm_120, and sm_121 on the DGX Spark and RTX Spark). One card, one request."
+      },
+      "quant": {
+        "format": "NVFP4 (QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4, as Basalt's pack jesdga/Qwen3.8-27B-Basalt)",
+        "key": "nvfp4",
+        "note": "QUASAR's NVFP4 codes moved bit for bit; the GDN a and b projections in BF16, the output head as FP8 rows. The BF16 token embedding stays in page-locked host RAM (2.4 GiB); 14.0 GiB sits on the card without a drafter, 16.0 GiB with the block drafter."
+      },
+      "kvCache": {
+        "k": "f16",
+        "v": "f16",
+        "note": "--kv fp16."
+      },
+      "spec": {
+        "method": "dflash2",
+        "drafter": "z-lab/Qwen3.8-27B-DFlash2 in Basalt's pack, its projections rounded to NVFP4 at load",
+        "note": "On by default; --spec caps the window (default 16) and --spec 0 turns it off. The prompt reads and the --spec 0 points ran with the drafter loaded."
+      },
+      "status": "measured",
+      "recorded": "2026-12-20",
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/jesdga95/basalt/blob/88f646f5730985d145ea51f7c322c2199bd84910/docs/models/qwen38-27b.md, \"Speed\": \"`basalt-bench` on an RTX 5090 at 400 W, `--kv fp16` unless stated, the pack with the block drafter, cold first runs\", \"| Prompt read, 4k / 16k / 32k / 64k tokens | 12,735 / 10,850 / 8,751 / 6,201 tok/s |\", \"| Decode, plain (`--spec 0`, conversation) | 90 tok/s |\""
+      },
+      "hazards": [
+        "The card ran at a 400 W limit."
+      ],
+      "note": "The same table gives drafted decode of 262, 776 and 194 tok/s on a conversation, structured output and prose, at no stated depth.",
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 4096,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 12735,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"4k\", read as 4,096 tokens; a cold first run."
+        },
+        {
+          "metric": "prefill",
+          "depth": 16384,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 10850,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"16k\", read as 16,384 tokens."
+        },
+        {
+          "metric": "prefill",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 8751,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"32k\", read as 32,768 tokens."
+        },
+        {
+          "metric": "prefill",
+          "depth": 65536,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 6201,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"64k\", read as 65,536 tokens."
+        },
+        {
+          "metric": "decode",
+          "depth": null,
+          "depthNote": "A \"conversation\"; the source gives no depth.",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 90,
+          "confidence": "m",
+          "spec": "off",
+          "note": "--spec 0."
+        }
+      ]
+    },
+    {
+      "id": "x_3090_ink2mini_udq4kxl_maya_fp8",
+      "label": "Inkling 2 Mini · UD-Q4_K_XL · Maya (maya-ik2) · fp8 cache · RTX 3090 (300 W)",
+      "model": "inkling2_mini",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_3090",
+            "count": 1
+          }
+        ],
+        "powerCapW": 300
+      },
+      "engine": {
+        "name": "Maya (maya-ik2)",
+        "commit": "420829ebfb69b8c2284586db2bc5d83738fbf0d7",
+        "note": "mw00/project-maya's Inkling 2 engine, at the commit that runs a token's NVFP4 experts on the tensor cores. Every expert in VRAM. No drafter: the doc at this commit says the drafter \"is left out\" (drafting became the default later that day)."
+      },
+      "quant": {
+        "format": "unsloth UD-Q4_K_XL GGUF (Inkling-2-Mini-UD-Q4_K_XL.gguf)",
+        "key": "q4_k_xl",
+        "bpw": 5.406,
+        "sizeGB": 17.63,
+        "readPerToken": {
+          "bytes": 4124500736,
+          "source": "GGUF header of unsloth/Inkling-2-Mini-GGUF Inkling-2-Mini-UD-Q4_K_XL.gguf at 8078d149286e, the file these runs used (sha256 e64276656f07...3cd3): every tensor of the decode pass in full, the routed experts at 8/128, the tensors of layers 6-17 three times for the loop; the input embedding left out"
+        },
+        "note": "Taken to be the same unsloth file as the 3090 llama.cpp lines: Maya names unsloth's UD-Q4_K_XL at 17.6 GB but not its revision."
+      },
+      "kvCache": {
+        "k": "fp8",
+        "v": "fp8",
+        "note": "E4M3."
+      },
+      "status": "measured",
+      "observed": "2026-11-21",
+      "recorded": "2026-12-20",
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/mw00/project-maya/blob/dce6cdc8f0edbfd2caaf15b43bb9ac2ab5343f40/docs/INKLING2.md, section 8: \"With these three, same card and file, FP8 cache: 124.8 tok/s 47 tokens deep (was 111.9), 120.7 at 4,096 (108.6),\", \"103.2 after a 63,981-token document (94.1), 89.1 after 127,910 (81.4).\"; \"**Measured**, one RTX 3090 (24 GB, 300 W), UD-Q4_K_XL, tok/s:\", \"| A prompt of 4,096 / 65,536 tokens | 1052 / - | 2526 / 2499 | 2504 / 2387 |\" (columns: llama.cpp b12590, maya-ik2 FP16 cache, FP8 cache)"
+      },
+      "hazards": [
+        "The prompt figures come from the earlier table (commit 2e7b59c2, the same day); the decode points from the paragraph after the token path moved to the tensor cores. The prompt path was not measured again."
+      ],
+      "note": "Against llama.cpp b12590 on the same card and file, the table gives 57 tok/s decode 47 tokens deep and 1,052 tok/s for a 4,096-token prompt.",
+      "results": [
+        {
+          "metric": "decode",
+          "depth": 47,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 124.8,
+          "confidence": "m",
+          "note": "47 tokens deep."
+        },
+        {
+          "metric": "decode",
+          "depth": 4096,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 120.7,
+          "confidence": "m"
+        },
+        {
+          "metric": "decode",
+          "depth": 63981,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 103.2,
+          "confidence": "m",
+          "note": "After a 63,981-token document."
+        },
+        {
+          "metric": "decode",
+          "depth": 127910,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 89.1,
+          "confidence": "m",
+          "note": "After 127,910 tokens."
+        },
+        {
+          "metric": "prefill",
+          "depth": 4096,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2504,
+          "confidence": "m",
+          "prefillBasis": "cold"
+        },
+        {
+          "metric": "prefill",
+          "depth": 65536,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 2387,
+          "confidence": "m",
+          "prefillBasis": "cold"
+        }
+      ]
     }
   ],
   "candidates": [
