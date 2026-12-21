@@ -23328,6 +23328,552 @@
           "prefillBasis": "cold"
         }
       ]
+    },
+    {
+      "id": "x_mi50_qwen4_35b_udq4kxl_ruby_vram",
+      "label": "Qwen4 35B-A3B · UD-Q4_K_XL · Ruby · KV in VRAM · MTP · MI50 32GB",
+      "model": "qwen4_35b_a3b",
+      "rig": {
+        "units": [
+          {
+            "unit": "mi50_32",
+            "count": 1
+          }
+        ],
+        "powerCapW": 190,
+        "note": "The doc's gates section names the card and its 190 W cap; the speed table below it does not restate them. The n-gram table (11.5 GB) sits in system RAM."
+      },
+      "engine": {
+        "name": "Ruby",
+        "commit": "08c3590e764e6aea68d961d9fdce0ac9d61fd6cd",
+        "note": "G0ldd1/ruby-gfx906, an engine for gfx906 cards only, at the commit that added Qwen Sparse Attention's block selection past 2,051 tokens and --kv-host; the table was published in the next commit (a3ae5b8). g9-gen, 128 greedy tokens after the prompt."
+      },
+      "quant": {
+        "format": "unsloth UD-Q4_K_XL GGUF (Qwen4-35B-A3B-UD-Q4_K_XL, two parts)",
+        "key": "q4_k_xl",
+        "bpw": 5.506,
+        "sizeGB": 24.11,
+        "readPerToken": {
+          "bytes": 3105665536,
+          "source": "GGUF header of unsloth/Qwen4-35B-A3B-GGUF UD-Q4_K_XL part 1 at 3260a77d6f04 (24,719,106,144 bytes): every tensor of the decode pass in full, the routed experts at 8/256; the input embedding, the MTP block (blk.40) and the n-gram table (part 2) left out"
+        },
+        "note": "Part 1 holds the model and the MTP block; bpw and sizeGB are its tensors without the MTP block (24.11 GB) over the 35.04B decode-pass parameters. Part 2 is the n-gram table alone, 20.48B values at 4.5 bits (11.52 GB), which Ruby keeps in system RAM in both modes."
+      },
+      "kvCache": {
+        "k": "f16",
+        "v": "f16",
+        "note": "Every position in VRAM, the default; the model page gives the VRAM path's reach as \"up to about 405K tokens on a 32 GB card (UD-Q4_K_XL, f16 KV)\"."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 1,
+        "note": "Qwen4's own MTP layer, depth 1. Points marked spec off are the MTP 0 runs."
+      },
+      "status": "measured",
+      "observed": "2026-12-05",
+      "recorded": "2026-12-21",
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/G0ldd1/ruby-gfx906/blob/0c45b7635ade02e03088dbf955135101c2ae10f9/docs/qwen4-long-context.md, \"Speed (measured, single runs, 128 greedy tokens after the prompt)\": \"| 32,768 | VRAM | 1205 | 27 s | 115.1 | 149.2 |\", \"| 65,536 | VRAM | 943 | 70 s | 109.6 | 120.5 |\", \"| 131,072 | VRAM | 957 | 137 s | 99.9 | 132.9 |\", \"| 262,144 | VRAM | 980 | 268 s | 90.6 | 119.6 |\" (columns: prompt tokens, path, prefill tok/s, prefill time, decode MTP 0, decode MTP 1); gates: \"GPU 0, MI50 32 GB, 190 W cap, Qwen4-35B-A3B UD-Q4_K_XL\""
+      },
+      "hazards": [
+        "Single runs; the doc puts single-run prefill at about ±5%."
+      ],
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1205,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "From the MTP 1 run: the first MTP 0 run included a cold load (719 tok/s)."
+        },
+        {
+          "metric": "prefill",
+          "depth": 65536,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 943,
+          "confidence": "m",
+          "prefillBasis": "cold"
+        },
+        {
+          "metric": "prefill",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 957,
+          "confidence": "m",
+          "prefillBasis": "cold"
+        },
+        {
+          "metric": "prefill",
+          "depth": 262144,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 980,
+          "confidence": "m",
+          "prefillBasis": "cold"
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 115.1,
+          "confidence": "m",
+          "spec": "off"
+        },
+        {
+          "metric": "decode",
+          "depth": 65536,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 109.6,
+          "confidence": "m",
+          "spec": "off"
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 99.9,
+          "confidence": "m",
+          "spec": "off"
+        },
+        {
+          "metric": "decode",
+          "depth": 262144,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 90.6,
+          "confidence": "m",
+          "spec": "off"
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 149.2,
+          "confidence": "m"
+        },
+        {
+          "metric": "decode",
+          "depth": 65536,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 120.5,
+          "confidence": "m"
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 132.9,
+          "confidence": "m"
+        },
+        {
+          "metric": "decode",
+          "depth": 262144,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 119.6,
+          "confidence": "m"
+        }
+      ]
+    },
+    {
+      "id": "x_mi50_qwen4_35b_udq4kxl_ruby_kvhost",
+      "label": "Qwen4 35B-A3B · UD-Q4_K_XL · Ruby · KV in host RAM · MTP · MI50 32GB",
+      "model": "qwen4_35b_a3b",
+      "rig": {
+        "units": [
+          {
+            "unit": "mi50_32",
+            "count": 1
+          }
+        ],
+        "powerCapW": 190,
+        "note": "The doc's gates section names the card and its 190 W cap; the speed table below it does not restate them. The n-gram table (11.5 GB) sits in system RAM."
+      },
+      "engine": {
+        "name": "Ruby",
+        "commit": "08c3590e764e6aea68d961d9fdce0ac9d61fd6cd",
+        "note": "G0ldd1/ruby-gfx906, an engine for gfx906 cards only, at the commit that added Qwen Sparse Attention's block selection past 2,051 tokens and --kv-host; the table was published in the next commit (a3ae5b8). g9-gen, 128 greedy tokens after the prompt."
+      },
+      "quant": {
+        "format": "unsloth UD-Q4_K_XL GGUF (Qwen4-35B-A3B-UD-Q4_K_XL, two parts)",
+        "key": "q4_k_xl",
+        "bpw": 5.506,
+        "sizeGB": 24.11,
+        "readPerToken": {
+          "bytes": 3105665536,
+          "source": "GGUF header of unsloth/Qwen4-35B-A3B-GGUF UD-Q4_K_XL part 1 at 3260a77d6f04 (24,719,106,144 bytes): every tensor of the decode pass in full, the routed experts at 8/256; the input embedding, the MTP block (blk.40) and the n-gram table (part 2) left out"
+        },
+        "note": "Part 1 holds the model and the MTP block; bpw and sizeGB are its tensors without the MTP block (24.11 GB) over the 35.04B decode-pass parameters. Part 2 is the n-gram table alone, 20.48B values at 4.5 bits (11.52 GB), which Ruby keeps in system RAM in both modes."
+      },
+      "kvCache": {
+        "k": "f16",
+        "v": "f16",
+        "note": "--kv-host: pinned host RAM holds every position's K/V and the raw indexer keys (24.2 GB at 1M); VRAM keeps the indexer, a ring of the newest rows and 8,192 selected blocks a layer, and missing blocks are read from host RAM zero-copy. The GPU-only ceiling still bounds it: the host reads can only slow a step."
+      },
+      "spec": {
+        "method": "mtp",
+        "draftN": 1,
+        "note": "Qwen4's own MTP layer, depth 1. Points marked spec off are the MTP 0 runs."
+      },
+      "status": "measured",
+      "observed": "2026-12-05",
+      "recorded": "2026-12-21",
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/G0ldd1/ruby-gfx906/blob/0c45b7635ade02e03088dbf955135101c2ae10f9/docs/qwen4-long-context.md, \"Speed (measured, single runs, 128 greedy tokens after the prompt)\": \"| 32,768 | host | 1254 | 26 s | 110.2 (−4.3 %) | 143.2 (−4.0 %) |\", \"| 65,536 | host | 1130 | 58 s | 104.0 (−5.1 %) | 116.5 (−3.3 %) |\", \"| 131,072 | host | 1031 | 127 s | 96.4 (−3.5 %) | 126.7 (−4.7 %) |\", \"| 262,144 | host | 917 | 286 s | 88.5 (−2.3 %) | 113.8 (−4.8 %) |\", \"| 1,048,000 | host | 590 | 29.6 min | 57.8 | – |\" (columns: prompt tokens, path, prefill tok/s, prefill time, decode MTP 0, decode MTP 1); gates: \"GPU 0, MI50 32 GB, 190 W cap, Qwen4-35B-A3B UD-Q4_K_XL\""
+      },
+      "hazards": [
+        "Single runs; the doc puts single-run prefill at about ±5%."
+      ],
+      "note": "Output is identical to the VRAM path; the host path costs 2-5% of decode at 32K to 262K and is the only way past about 405K on a 32 GB card. At 1M Ruby takes 35.7 GB of system RAM: 24.2 GB of cache and 11.5 GB of n-gram table.",
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1254,
+          "confidence": "m",
+          "prefillBasis": "cold"
+        },
+        {
+          "metric": "prefill",
+          "depth": 65536,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1130,
+          "confidence": "m",
+          "prefillBasis": "cold"
+        },
+        {
+          "metric": "prefill",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1031,
+          "confidence": "m",
+          "prefillBasis": "cold"
+        },
+        {
+          "metric": "prefill",
+          "depth": 262144,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 917,
+          "confidence": "m",
+          "prefillBasis": "cold"
+        },
+        {
+          "metric": "prefill",
+          "depth": 1048000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 590,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "A 1,048,000-token prompt in 29.6 minutes."
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 110.2,
+          "confidence": "m",
+          "spec": "off"
+        },
+        {
+          "metric": "decode",
+          "depth": 65536,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 104,
+          "confidence": "m",
+          "spec": "off"
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 96.4,
+          "confidence": "m",
+          "spec": "off"
+        },
+        {
+          "metric": "decode",
+          "depth": 262144,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 88.5,
+          "confidence": "m",
+          "spec": "off"
+        },
+        {
+          "metric": "decode",
+          "depth": 1048000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 57.8,
+          "confidence": "m",
+          "spec": "off",
+          "note": "After the 1,048,000-token prompt."
+        },
+        {
+          "metric": "decode",
+          "depth": 32768,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 143.2,
+          "confidence": "m"
+        },
+        {
+          "metric": "decode",
+          "depth": 65536,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 116.5,
+          "confidence": "m"
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 126.7,
+          "confidence": "m"
+        },
+        {
+          "metric": "decode",
+          "depth": 262144,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 113.8,
+          "confidence": "m"
+        }
+      ]
+    },
+    {
+      "id": "x_5090_qwen4_35b_nvfp4_basalt_int8",
+      "label": "Qwen4 35B-A3B · NVFP4 pack · Basalt 0.10.0 · int8 cache · DFlash2 · RTX 5090",
+      "model": "qwen4_35b_a3b",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_5090",
+            "count": 1
+          }
+        ]
+      },
+      "engine": {
+        "name": "Basalt",
+        "version": "0.10.0",
+        "commit": "88f646f5730985d145ea51f7c322c2199bd84910",
+        "note": "jesdga95/basalt, an engine for Blackwell GPUs only. One card."
+      },
+      "quant": {
+        "format": "Basalt's NVFP4 pack (jesdga/Qwen4-35B-A3B-Basalt, Qwen4-35B-A3B-NVFP4.basalt)",
+        "key": "nvfp4",
+        "note": "Routed experts NVFP4; dense projections and the decode output head int8 rows with an FP32 scale each; hyper-connections FP8 rows; the n-gram table IQ4_NL, read from the SSD or, with --ple-io ram, from RAM. The dense int8 weights are wider than the 4.5 bits the ceiling counts, so the ceiling is generous."
+      },
+      "kvCache": {
+        "k": "int8",
+        "v": "int8",
+        "note": "--kv int8, the doc's recommended cache."
+      },
+      "spec": {
+        "method": "dflash2",
+        "drafter": "RadixArk's DFlash 2 drafter in the pack",
+        "note": "The table does not name the drafter. DFlash 2 is the default on one card, and the doc says some cells \"differ in acceptance\", so drafting was on."
+      },
+      "status": "measured",
+      "recorded": "2026-12-21",
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/jesdga95/basalt/blob/88f646f5730985d145ea51f7c322c2199bd84910/docs/models/qwen4-35b-a3b.md, \"KV cache formats\": \"RTX 5090, Qwen4-35B-A3B NVFP4 pack, tok/s as int8 then NVFP4:\", \"| Deep decode, 128K / 500K / 1M | 387 / 383 / 288 | 422 / 377 / 291 |\", \"| Cold prompt read, 128K / 500K / 1M | 29.6K / 23.2K / 18.1K | 31.6K / 24.9K / 19.4K |\" (the int8 column)"
+      },
+      "hazards": [
+        "The table states neither the power limit (the doc's other speed figures ran at 400 W) nor --ple-io.",
+        "Decode is drafted, so it moves with acceptance; the depth labels \"128K / 500K / 1M\" are read as 131,072, 512,000 and 1,048,576 tokens.",
+        "The doc says every expert stays in VRAM at 1,048,576 cells with --kv nvfp4; it does not say so for int8, so at 1M some experts may have been in host RAM."
+      ],
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 29600,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"29.6K\", rounded in the source."
+        },
+        {
+          "metric": "prefill",
+          "depth": 512000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 23200,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"23.2K\"."
+        },
+        {
+          "metric": "prefill",
+          "depth": 1048576,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 18100,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"18.1K\"."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 387,
+          "confidence": "m"
+        },
+        {
+          "metric": "decode",
+          "depth": 512000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 383,
+          "confidence": "m"
+        },
+        {
+          "metric": "decode",
+          "depth": 1048576,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 288,
+          "confidence": "m"
+        }
+      ]
+    },
+    {
+      "id": "x_5090_qwen4_35b_nvfp4_basalt_nvfp4kv",
+      "label": "Qwen4 35B-A3B · NVFP4 pack · Basalt 0.10.0 · nvfp4 cache · DFlash2 · RTX 5090",
+      "model": "qwen4_35b_a3b",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_5090",
+            "count": 1
+          }
+        ]
+      },
+      "engine": {
+        "name": "Basalt",
+        "version": "0.10.0",
+        "commit": "88f646f5730985d145ea51f7c322c2199bd84910",
+        "note": "jesdga95/basalt, an engine for Blackwell GPUs only. One card."
+      },
+      "quant": {
+        "format": "Basalt's NVFP4 pack (jesdga/Qwen4-35B-A3B-Basalt, Qwen4-35B-A3B-NVFP4.basalt)",
+        "key": "nvfp4",
+        "note": "Routed experts NVFP4; dense projections and the decode output head int8 rows with an FP32 scale each; hyper-connections FP8 rows; the n-gram table IQ4_NL, read from the SSD or, with --ple-io ram, from RAM. The dense int8 weights are wider than the 4.5 bits the ceiling counts, so the ceiling is generous."
+      },
+      "kvCache": {
+        "k": "nvfp4",
+        "v": "nvfp4",
+        "note": "--kv nvfp4: E2M1 codes with an E4M3 scale per 16 values, Hadamard-rotated. Opt-in; the doc gives it about +0.004 to +0.008 KLD against int8."
+      },
+      "spec": {
+        "method": "dflash2",
+        "drafter": "RadixArk's DFlash 2 drafter in the pack",
+        "note": "The table does not name the drafter. DFlash 2 is the default on one card, and the doc says some cells \"differ in acceptance\", so drafting was on."
+      },
+      "status": "measured",
+      "recorded": "2026-12-21",
+      "provenance": {
+        "kind": "vendor",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/jesdga95/basalt/blob/88f646f5730985d145ea51f7c322c2199bd84910/docs/models/qwen4-35b-a3b.md, \"KV cache formats\": \"RTX 5090, Qwen4-35B-A3B NVFP4 pack, tok/s as int8 then NVFP4:\", \"| Deep decode, 128K / 500K / 1M | 387 / 383 / 288 | 422 / 377 / 291 |\", \"| Cold prompt read, 128K / 500K / 1M | 29.6K / 23.2K / 18.1K | 31.6K / 24.9K / 19.4K |\" (the nvfp4 column); \"At 1,048,576 cells every expert stays in VRAM with `--kv nvfp4` (RTX 5090, NVFP4 pack).\""
+      },
+      "hazards": [
+        "The table states neither the power limit (the doc's other speed figures ran at 400 W) nor --ple-io.",
+        "Decode is drafted, so it moves with acceptance; the depth labels \"128K / 500K / 1M\" are read as 131,072, 512,000 and 1,048,576 tokens."
+      ],
+      "results": [
+        {
+          "metric": "prefill",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 31600,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"31.6K\", rounded in the source."
+        },
+        {
+          "metric": "prefill",
+          "depth": 512000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 24900,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"24.9K\"."
+        },
+        {
+          "metric": "prefill",
+          "depth": 1048576,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 19400,
+          "confidence": "m",
+          "prefillBasis": "cold",
+          "note": "\"19.4K\"."
+        },
+        {
+          "metric": "decode",
+          "depth": 131072,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 422,
+          "confidence": "m"
+        },
+        {
+          "metric": "decode",
+          "depth": 512000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 377,
+          "confidence": "m"
+        },
+        {
+          "metric": "decode",
+          "depth": 1048576,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 291,
+          "confidence": "m",
+          "note": "Every expert in VRAM, per the doc."
+        }
+      ]
     }
   ],
   "candidates": [

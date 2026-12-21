@@ -168,6 +168,68 @@ export const MODELS = {
     maxPositions: 262144,
     note: "The 12 layers the config calls full attention are block-sparse (Qwen Sparse Attention): an indexer picks at most 2,048 positions per step, so decode reads that many while the cache still holds every position. The indexer's own keys, one 128-value key per 4 positions (indexer_compress_ratio 4), are scanned across every position each step and counted at the narrower of the cache's width and 4.25 bits (1Cat-vLLM's FP4 index rows, 68 B a key). The count excludes the n-gram embedding (51.2B in BF16, params.lookup), which the program that measures this model keeps in host RAM, and the MTP head. The card's \"4B MTP\" is more than the 2.61B of mtp.* tensors in the checkpoint, an MoE layer with all 512 experts; this page guesses the card also counts the input embedding and output head the head shares (2 x 0.64B), which would make 3.88B. Two KV heads: a 4-way tensor-parallel split must replicate them."
   },
+  qwen4_35b_a3b: {
+    label: "Qwen4-35B-A3B",
+    repo: "Qwen/Qwen4-35B-A3B",
+    source: "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/config.json",
+    revision: "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+    params: {
+      total: 35037607040,
+      active: 3831985280,
+      source: "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/README.md",
+      quote: "- Number of Parameters: 35B with 3B activated, plus 20B n-gram embedding and 2B MTP",
+      counted: "safetensors headers of Qwen/Qwen4-35B-A3B at c93e56b88723: total sums the decode pass's tensors, MTP layer, vision tower and lookup tables left out; active is everything outside the routed experts plus expertsPerToken / experts of them. The card gives 35B total and 3B activated",
+      inputEmbedding: 508559360,
+      tiedEmbeddings: false,
+      mtp: 858624768,
+      lookup: 20480458752,
+      lookupBits: 16,
+      split: "safetensors headers of Qwen/Qwen4-35B-A3B at c93e56b88723: tensors under mtp.* and the 128 n-gram table shards, summed shape by shape"
+    },
+    lookupReads: {
+      tables: [{ layer: 2, rows: 16 }],
+      rowValues: 128,
+      source: "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/config.json",
+      quote: "\"heads_per_ngram\": 8, \"ngram_size\": 3, \"ple_embed_dim\": 2048, \"ple_layer_ids\": [2], \"split_ngram_parts\": 128",
+      note: "Rows per token are (ngram_size - 1) x heads_per_ngram = 16, each 2048 / 16 = 128 values; the checkpoint holds the table as 128 shards of [1250028, 128] with 16 head offsets, which agrees. The card: \"N-gram Embedding: 10,000,000 (bigrams/trigrams at layer 2)\"."
+    },
+    layers: 40,
+    layerTypes: {
+      full_attention: 10,
+      linear_attention: 30
+    },
+    heads: 16,
+    kvHeads: 2,
+    headDim: 256,
+    sparse: {
+      budget: 2048,
+      index: {
+        heads: 4,
+        keyHeads: 1,
+        headDim: 128,
+        pool: 4,
+        quote: "\"indexer_budget\": 2048, \"indexer_compress_ratio\": 4, \"indexer_head_dim\": 128, \"indexer_kv_heads\": 1, \"indexer_n_heads\": 4"
+      }
+    },
+    linear: {
+      kind: "gated-deltanet",
+      valueHeads: 32,
+      keyHeads: 16,
+      keyHeadDim: 128,
+      valueHeadDim: 128
+    },
+    moe: {
+      experts: 256,
+      expertsPerToken: 8,
+      shared: 1,
+      layers: 40,
+      routed: 32212254720,
+      sharedParams: 125911040,
+      split: "safetensors headers of Qwen/Qwen4-35B-A3B at c93e56b88723: the fused .mlp.experts. tensors of the 40 decoder layers; shared experts and their gates counted apart (sharedParams)"
+    },
+    maxPositions: 1048576,
+    note: "The card's layout: \"10 × (3 × (Gated DeltaNet → MoE) → 1 × (Qwen Sparse Attention → MoE))\". The 10 layers the config calls full attention are block-sparse as in Qwen3.8-Flash-Next: an indexer picks at most 2,048 positions per step (\"512 blocks or 2048 tokens\"), so decode reads that many while the cache still holds every position. The indexer's keys, one 128-value key per 4 positions, are scanned across every position each step and counted at the narrower of the cache's width and 4.25 bits (1Cat-vLLM's FP4 index rows). The count excludes the n-gram embedding (20.5B in BF16, params.lookup), the vision tower (0.45B) and the MTP layer: 0.86B of mtp.* tensors against the card's \"2B MTP\", which this page guesses also counts the input embedding and output head the layer shares (2 x 0.51B, 1.88B in all). Four residual branches (hc_count 4, the card's \"Gated Residual\") carry an 8,192-value residual stream; their mixing weights, 0.36B, are in the count. Two KV heads: a 4-way tensor-parallel split must replicate them."
+  },
   qwen36_27b: {
     label: "Qwen3.6-27B",
     repo: "Qwen/Qwen3.6-27B",

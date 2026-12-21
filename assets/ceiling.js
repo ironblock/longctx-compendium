@@ -33,6 +33,8 @@ export const KV_BYTES_PER_ELEMENT = {
   fp8: 1,
   // Strata's and Basalt's --kv int8: a byte a value; the per-row scales are not counted.
   int8: 1,
+  // Basalt's --kv nvfp4: E2M1 codes and an E4M3 scale per 16 values.
+  nvfp4: 9 / 16,
   q8_0: 34 / 32,
   q5_1: 24 / 32,
   q5_0: 22 / 32,
