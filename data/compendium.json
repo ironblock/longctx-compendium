@@ -23874,6 +23874,153 @@
           "note": "Every expert in VRAM, per the doc."
         }
       ]
+    },
+    {
+      "id": "x_3090_tr3970x_glm53flash_mayas24",
+      "label": "GLM-5.3-Flash · Maya-S24 · Maya 1.1.2 · RTX 3090 (225 W) + Threadripper 3970X",
+      "model": "glm53_flash",
+      "rig": {
+        "units": [
+          {
+            "unit": "rtx_3090",
+            "count": 1
+          }
+        ],
+        "powerCapW": 225,
+        "host": {
+          "name": "Threadripper 3970X",
+          "ramGB": 128,
+          "note": "AMD Ryzen Threadripper 3970X (TRX40, four DDR4 channels); the RAM speed is not given."
+        }
+      },
+      "engine": {
+        "name": "Maya",
+        "version": "1.1.2",
+        "note": "mw00/project-maya's GLM engine (maya): experts in VRAM, pinned RAM or on the SSD."
+      },
+      "quant": {
+        "format": "Maya-S24 (Project Maya's GLM-5.3-Flash GGUF, 94.7 GB)",
+        "key": "iq",
+        "bpw": 2.42,
+        "sizeGB": 94.7,
+        "note": "Made for cards of 24 GB or less: 4-bit attention and shared experts, low-bit routed experts. Bits per weight from the 94.7 GB file over the 313.3B decode-pass parameters; the file also holds the MTP block, so the width is slightly overstated."
+      },
+      "offload": {
+        "to": "host RAM, the PCIe link and the CPU",
+        "metrics": [
+          "prefill",
+          "decode"
+        ],
+        "note": "Maya's GLM engine keeps the experts that do not fit on the card in pinned RAM (or on the SSD); each one is either copied over the link or computed by its CPU lane, by its own speed calibration. The rows do not say how many experts sat where."
+      },
+      "status": "measured",
+      "recorded": "2026-12-21",
+      "provenance": {
+        "kind": "issue-report",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/mw00/project-maya/blob/dce6cdc8f0edbfd2caaf15b43bb9ac2ab5343f40/README.md, \"How fast is it?\": \"Real machines measured by our users, most with `./maya.sh --bench` (decode: three greedy 256-token answers; prefill:\", \"an 8K-token prompt unless the row says otherwise)\"; GLM-5.3-Flash table (columns: machine, model, decode, prefill, release): \"| **1x RTX 3090 24 GB** (power-capped at 225 W), Threadripper 3970X, 128 GB RAM | Maya-S24 | 26.0 tokens/s | 913 tokens/s | v1.1.2 |\", from issue #135, added to the README on 2026-10-12 (commit 20e27a23). Expert tiers and CPU lane: https://github.com/mw00/project-maya/blob/dce6cdc8f0edbfd2caaf15b43bb9ac2ab5343f40/docs/GLM53.md"
+      },
+      "hazards": [
+        "A user's report, transcribed into the README by the maintainer; not reproduced here.",
+        "The rows give no depth. The README says most rows were measured with maya.sh --bench (decode: three greedy 256-token answers; prefill: an 8K-token prompt unless the row says otherwise), but not which rows.",
+        "Neither row says whether MTP drafting was on; the engine drafts with the model's own MTP block.",
+        "Release 1.1.2 is from 2026-10-12; Maya was at 1.2.33 when this was recorded."
+      ],
+      "note": "The same report gives two of these cards on the same host at 53.0 tok/s decode and 885 tok/s prefill. A modded 32 GB RTX 4080 SUPER on another Threadripper 3970X (157 GB RAM, SATA SSD; Maya-S24, 262K context, release 1.1.11) gives 26.7 and 1,552.",
+      "results": [
+        {
+          "metric": "decode",
+          "depth": null,
+          "depthNote": "Not given; the bench decodes three greedy 256-token answers.",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 26,
+          "confidence": "m~"
+        },
+        {
+          "metric": "prefill",
+          "depth": null,
+          "depthNote": "Not given; the bench reads an 8K-token prompt unless the row says otherwise, and this row does not.",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 913,
+          "confidence": "m~",
+          "prefillBasis": "cold"
+        }
+      ]
+    },
+    {
+      "id": "x_l40s_glm53flash_udq4kxl_maya",
+      "label": "GLM-5.3-Flash · UD-Q4_K_XL · Maya 1.1.32 · L40S (vGPU) + Xeon Platinum 8580 VM",
+      "model": "glm53_flash",
+      "rig": {
+        "units": [
+          {
+            "unit": "l40s",
+            "count": 1
+          }
+        ],
+        "host": {
+          "name": "Xeon Platinum 8580 VM",
+          "ramGB": 504,
+          "note": "A virtual machine with 32 vCPUs of a Xeon Platinum 8580; the L40S is a vGPU."
+        }
+      },
+      "engine": {
+        "name": "Maya",
+        "version": "1.1.32",
+        "note": "mw00/project-maya's GLM engine (maya): experts in VRAM, pinned RAM or on the SSD. 512K context."
+      },
+      "quant": {
+        "format": "unsloth UD-Q4_K_XL GGUF of GLM-5.3-Flash",
+        "key": "q4_k_xl",
+        "note": "The row does not give the file's size, so the line has no ceiling."
+      },
+      "offload": {
+        "to": "host RAM, the PCIe link and the CPU",
+        "metrics": [
+          "prefill",
+          "decode"
+        ],
+        "note": "Maya's GLM engine keeps the experts that do not fit on the card in pinned RAM (or on the SSD); each one is either copied over the link or computed by its CPU lane, by its own speed calibration. The rows do not say how many experts sat where."
+      },
+      "status": "measured",
+      "recorded": "2026-12-21",
+      "provenance": {
+        "kind": "issue-report",
+        "attestation": "reported",
+        "reproduced": false,
+        "source": "https://github.com/mw00/project-maya/blob/dce6cdc8f0edbfd2caaf15b43bb9ac2ab5343f40/README.md, \"How fast is it?\": \"Real machines measured by our users, most with `./maya.sh --bench` (decode: three greedy 256-token answers; prefill:\", \"an 8K-token prompt unless the row says otherwise)\"; GLM-5.3-Flash table (columns: machine, model, decode, prefill, release): \"| **1x L40S 48 GB** (vGPU), Xeon Platinum 8580 (a VM, 32 vCPUs), 504 GB RAM | UD-Q4_K_XL / UD-Q5_K_XL / Q8_0, 512K context | 26.0 / 22.3 / 17.8 tokens/s | 1987 / 1877 / 1750 tokens/s (185K) | v1.1.32 |\", from issue #577, added to the README on 2026-10-29 (commit b36a5773). Expert tiers and CPU lane: https://github.com/mw00/project-maya/blob/dce6cdc8f0edbfd2caaf15b43bb9ac2ab5343f40/docs/GLM53.md"
+      },
+      "hazards": [
+        "A user's report, transcribed into the README by the maintainer; not reproduced here.",
+        "The decode rows give no depth; the prefill is a 185K-token prompt, read here as 185,000 tokens (189,440 if K means 1,024).",
+        "Neither row says whether MTP drafting was on; the engine drafts with the model's own MTP block.",
+        "A vGPU in a virtual machine: the share of the card and the memory bandwidth the VM got are not stated."
+      ],
+      "note": "The L40S is the RTX 6000 Ada's datacenter twin: the same AD102 chip and 48 GB, at 864 against 960 GB/s. The same report gives UD-Q5_K_XL at 22.3 tok/s decode and 1,877 prefill, and Q8_0 at 17.8 and 1,750.",
+      "results": [
+        {
+          "metric": "decode",
+          "depth": null,
+          "depthNote": "Not given; the row names a 512K context.",
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 26,
+          "confidence": "m~"
+        },
+        {
+          "metric": "prefill",
+          "depth": 185000,
+          "streams": 1,
+          "basis": "per-stream",
+          "value": 1987,
+          "confidence": "m~",
+          "prefillBasis": "cold",
+          "note": "A \"185K\" prompt."
+        }
+      ]
     }
   ],
   "candidates": [
