@@ -866,6 +866,26 @@ check('one frontier row per scored open model', (await count('#frontierTable tbo
   check('lookup tables leave GPU memory for host RAM on the frontier', /on the GPUs, weights at/.test(t) && /\+ 203 GB of lookup tables \(197B\) as shipped, in host RAM/.test(t), 'expected DeepSeek V4.1 Flash\'s Engram in FP8');
   check('a system with host memory is checked against the tables', /its 1,536 GB host holds the tables/.test(t));
   check('the frontier renders no NaN/undefined/null', !BROKEN.test(t + cap), brokenAt(t + cap));
+  check('the default index says how many open models it leaves out', new RegExp(`\\(${model.raw.openModels.length - model.FRONTIER.length} more have no score on it\\)`).test(cap));
+}
+{
+  // The other index: its own frontier, caption, axis and address, then back.
+  const other = model.QIS.find(q => q.id !== model.QI.id);
+  check('one index chip per declared quality index', (await count('#qiChips button')) === model.QIS.length && model.QIS.length > 1);
+  await page.click(`#qiChips button:has-text("${other.short}")`);
+  await page.waitForTimeout(150);
+  const t = await text('#frontierTable tbody');
+  const cap = await text('#frontierCap');
+  const note = await text('#frontierNote');
+  check('switching the index redraws the frontier on it', (await count('#frontierTable tbody tr')) === model.FRONTIERS[other.id].length && new RegExp(other.short).test(cap) && new RegExp(`v${other.version}`).test(cap));
+  check('the switched index keeps its own attribution', note.includes(other.attribution));
+  check('an anchored index says its zero means nothing', other.scale.kind !== 'anchored' || /differences mean something, ratios do not/.test(cap));
+  check('models scored only on the other index appear on it', /Mistral 5 Flash Preview/.test(t) && /Qwen4 35B A3B/.test(t));
+  check('the chosen index goes into the address', new URLSearchParams((await page.evaluate(() => location.hash)).slice(1)).get('qi') === other.id);
+  check('the other index renders no NaN/undefined/null', !BROKEN.test(t + cap), brokenAt(t + cap));
+  await page.click(`#qiChips button:has-text("${model.QI.short}")`);
+  await page.waitForTimeout(150);
+  check('choosing the default index again leaves the address', !new URLSearchParams((await page.evaluate(() => location.hash)).slice(1)).has('qi') && (await count('#frontierTable tbody tr')) === model.FRONTIER.length);
 }
 
 // --- 4b. Carriers ----------------------------------------------------------

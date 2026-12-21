@@ -356,11 +356,12 @@ const CASES = [
   ['two drives with one id', 'duplicate id', d => {
     d.drives[1].id = d.drives[0].id;
   }],
-  ['an open model scored on another index', 'but the frontier is drawn on', d => {
+  ['an open model scored on an undeclared index', 'which meta.qualityIndexes does not declare', d => {
     d.openModels[0].scores[0].index = 'lmarena';
   }],
   ['an open model scored on a newer index version than declared', 'newer than the declared version', d => {
-    d.openModels[0].scores[0].version = d.meta.qualityIndex.version + 1;
+    const sc = d.openModels[0].scores[0];
+    sc.version = d.meta.qualityIndexes.find(q => q.id === sc.index).version + 1;
   }],
   ['the same variant scored twice', 'repeats', d => {
     d.openModels[0].scores.push({ ...d.openModels[0].scores[0] });
@@ -368,8 +369,23 @@ const CASES = [
   ['more active parameters than total', 'more active parameters', d => {
     d.openModels[0].params.active = d.openModels[0].params.total * 2;
   }],
-  ['open models with no quality index declared', 'need meta.qualityIndex', d => {
-    delete d.meta.qualityIndex;
+  ['open models with no quality index declared', 'need meta.qualityIndexes', d => {
+    delete d.meta.qualityIndexes;
+  }],
+  ['two quality indexes marked default', 'more than one index as the default', d => {
+    for (const q of d.meta.qualityIndexes) q.default = true;
+  }],
+  ['two quality indexes with one id', 'repeats an index id', d => {
+    d.meta.qualityIndexes[1].id = d.meta.qualityIndexes[0].id;
+  }],
+  ['an anchored index without its anchors', 'needs the two models that fix it', d => {
+    d.meta.qualityIndexes.find(q => q.scale.kind === 'anchored').scale.anchors = [];
+  }],
+  ['a points index with no range', 'needs min below max', d => {
+    delete d.meta.qualityIndexes.find(q => q.scale.kind === 'points').scale.max;
+  }],
+  ['a quality index with an unknown scale kind', 'must be one of', d => {
+    d.meta.qualityIndexes[0].scale.kind = 'percent';
   }],
   ['an open model sized without a source', 'missing required property "source"', d => {
     delete d.openModels[0].params.source;

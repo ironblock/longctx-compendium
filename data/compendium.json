@@ -6,15 +6,47 @@
       "m~": "measured, secondary or anecdotal source"
     },
     "electricityUsdPerKwh": 0.17,
-    "qualityIndex": {
-      "id": "aa_intelligence",
-      "label": "Artificial Analysis Intelligence Index",
-      "url": "https://artificialanalysis.ai/leaderboards/models",
-      "version": 5,
-      "asOf": "2026-11-08",
-      "attribution": "Quality scores: Artificial Analysis (artificialanalysis.ai), Intelligence Index v5, read from its free API on 2026-11-08.",
-      "note": "Artificial Analysis's own composite of its evaluations, rebuilt twice in autumn 2026: v4.2 in early September added AA-Briefcase and GDP.pdf, and v5 on 2026-10-27 moved 60% of the index to private or held-out tests (press coverage). Scores from different versions are not comparable, so only v5 is drawn, and most models released before mid-2026 have no v5 score yet. The maintainer flags Terminal-Bench Science, one of the evaluations Artificial Analysis runs, for a gap between the US closed labs and everyone else that similarly built benchmarks do not show. Artificial Analysis's own figures (2026-11-08) bear the pattern out: Gemini 4 Carbon, GPT-6 Astra and Claude Opus 5.5 score 59-65 on it, matching their Terminal-Bench 4.0 scores (ratios 0.99-1.07), while Kimi K3.1 Pro scores 34.3 against 67.2 and the other open models 3-13 against 26-42 (ratios 0.13-0.38). How much it weighs in the index is not checked here, and the press coverage found does not allege bias toward any lab. Only open models are compared on this page, so a penalty they all share moves the frontier little; the ratios differ between them (0.51 for Kimi, 0.13 for MiniMax), so it can reorder them."
-    }
+    "qualityIndexes": [
+      {
+        "id": "aa_intelligence",
+        "label": "Artificial Analysis Intelligence Index",
+        "url": "https://artificialanalysis.ai/leaderboards/models",
+        "version": 5,
+        "asOf": "2026-11-08",
+        "attribution": "Quality scores: Artificial Analysis (artificialanalysis.ai), Intelligence Index v5, read from its free API on 2026-11-08.",
+        "note": "Artificial Analysis's own composite of its evaluations, rebuilt twice in autumn 2026: v4.2 in early September added AA-Briefcase and GDP.pdf, and v5 on 2026-10-27 moved 60% of the index to private or held-out tests (press coverage). Scores from different versions are not comparable, so only v5 is drawn, and most models released before mid-2026 have no v5 score yet. The maintainer flags Terminal-Bench Science, one of the evaluations Artificial Analysis runs, for a gap between the US closed labs and everyone else that similarly built benchmarks do not show. Artificial Analysis's own figures (2026-11-08) bear the pattern out: Gemini 4 Carbon, GPT-6 Astra and Claude Opus 5.5 score 59-65 on it, matching their Terminal-Bench 4.0 scores (ratios 0.99-1.07), while Kimi K3.1 Pro scores 34.3 against 67.2 and the other open models 3-13 against 26-42 (ratios 0.13-0.38). How much it weighs in the index is not checked here, and the press coverage found does not allege bias toward any lab. Only open models are compared on this page, so a penalty they all share moves the frontier little; the ratios differ between them (0.51 for Kimi, 0.13 for MiniMax), so it can reorder them. It has since moved to v5.1, which is not comparable either; models scored only on v5.1 (Mistral 5 Nano and Flash, Muse Glimmer 1.5) or not yet scored (Qwen4 35B A3B) are drawn on the Progress Index alone.",
+        "short": "Intelligence Index",
+        "default": true,
+        "scale": {
+          "kind": "points",
+          "min": 0,
+          "max": 100
+        }
+      },
+      {
+        "id": "aa_progress",
+        "label": "Artificial Analysis Progress Index",
+        "short": "Progress Index",
+        "url": "https://artificialanalysis.ai/evaluations/artificial-analysis-progress-index",
+        "version": 1,
+        "asOf": "2026-12-21",
+        "scale": {
+          "kind": "anchored",
+          "anchors": [
+            {
+              "variant": "o3-mini (High)",
+              "value": 220
+            },
+            {
+              "variant": "GPT-5.5 (Xhigh)",
+              "value": 320
+            }
+          ]
+        },
+        "attribution": "Quality scores: Artificial Analysis (artificialanalysis.ai), Progress Index v1, read from its Progress Index page on 2026-12-21.",
+        "note": "Artificial Analysis's fit of one ability score per model across all of its benchmark results (methodology: https://artificialanalysis.ai/methodology/progress-index), launched in October 2026 for following capability over time; it keeps the Intelligence Index as its main measure for comparing models today. It is an item-response model: each benchmark item has a difficulty and a discrimination, and a model's chance of passing it rises with the gap between the model's ability and the item's difficulty. Every benchmark weighs the same for each model; a benchmark needs at least 4 models and a model at least 4 benchmarks, so a model need not have run the whole suite. Each effort level is fitted on its own and a release takes its highest-scoring one. The scale is logit-like and fixed by two anchors, o3-mini (high) at 220 and GPT-5.5 (xhigh) at 320, so differences mean more than ratios and zero means nothing. Models with under 100K tokens of context are scored 0 on AA-LCR, its long-context test, rather than left out. The fit is joint, so adding models or benchmarks can move a model's value; the page does not say whether past values are frozen (that they can move is inferred from the method), so every value here comes from one reading. Drawn here only for the open models this ledger tracks: those it took from Intelligence Index v5, and four scored since. It scores many other open models, among them Qwen3.8-Flash-Next and Inkling 2 Mini, which this ledger has readings for, so its frontier here is incomplete and the Intelligence Index stays the default until the list is filled in. Values were read from the data embedded in the page, not a documented API. Across the 33 models scored on both, its ranking agrees closely with Intelligence Index v5 (Spearman's rho 0.972)."
+      }
+    ]
   },
   "architectures": [
     {
@@ -24363,6 +24395,14 @@
           "asOf": "2026-11-08",
           "variant": "Kimi K3.1 Pro",
           "slug": "kimi-k3-1-pro"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 337.3,
+          "asOf": "2026-12-21",
+          "variant": "Kimi K3.1 Pro",
+          "slug": "kimi-k3-1-pro"
         }
       ],
       "note": "93 layers (1 dense, 92 MoE); 896 routed experts with 16 active plus 2 shared, the routed experts working in a 3,584-wide latent space; 69 KDA linear-attention and 24 gated DSA layers; 1,048,576-token context; no MTP layers (config.json). Released date is Artificial Analysis's."
@@ -24396,6 +24436,14 @@
           "version": 5,
           "value": 38.0,
           "asOf": "2026-12-06",
+          "variant": "Amazon Ergo",
+          "slug": "amazon-ergo"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 326.5,
+          "asOf": "2026-12-21",
           "variant": "Amazon Ergo",
           "slug": "amazon-ergo"
         }
@@ -24450,6 +24498,14 @@
           "asOf": "2026-11-08",
           "variant": "Qwen3.8 27B (Non-reasoning)",
           "slug": "qwen3-8-27b-non-reasoning"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 298.3,
+          "asOf": "2026-12-21",
+          "variant": "Qwen3.8 27B (Xhigh)",
+          "slug": "qwen3-8-27b"
         }
       ]
     },
@@ -24502,6 +24558,14 @@
           "asOf": "2026-11-08",
           "variant": "DeepSeek V4.1 Flash 1017 (Non-reasoning)",
           "slug": "deepseek-v4-1-flash-1017-non-reasoning"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 321.3,
+          "asOf": "2026-12-21",
+          "variant": "DeepSeek V4.1 Flash 1017 (Max)",
+          "slug": "deepseek-v4-1-flash-1017"
         }
       ],
       "note": "A 20-layer causal encoder and 20-layer decoder, 384 routed experts with 6 active plus 1 shared. The 196B Engram memory is read by lookup, so like Qwen3.8-Flash-Next's n-gram table it can live in host memory; GPU memory then needs the 552B backbone."
@@ -24544,6 +24608,14 @@
           "asOf": "2026-11-08",
           "variant": "DeepSeek V4 Pro 0813 (Non-reasoning)",
           "slug": "deepseek-v4-pro-non-reasoning"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 309.1,
+          "asOf": "2026-12-21",
+          "variant": "DeepSeek V4 Pro 0813 (Max)",
+          "slug": "deepseek-v4-pro"
         }
       ]
     },
@@ -24585,6 +24657,14 @@
           "asOf": "2026-11-08",
           "variant": "GLM-5.3 (Low)",
           "slug": "glm-5-3-low"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 320,
+          "asOf": "2026-12-21",
+          "variant": "GLM-5.3 (Max)",
+          "slug": "glm-5-3"
         }
       ],
       "note": "Active parameters not stated."
@@ -24619,6 +24699,14 @@
           "asOf": "2026-11-08",
           "variant": "GLM-5.3-Flash",
           "slug": "glm-5-3-flash"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 314.6,
+          "asOf": "2026-12-21",
+          "variant": "GLM-5.3-Flash (Max)",
+          "slug": "glm-5-3-flash"
         }
       ]
     },
@@ -24650,6 +24738,14 @@
           "version": 5,
           "value": 29.9,
           "asOf": "2026-11-08",
+          "variant": "MiMo-V2.6-Pro",
+          "slug": "mimo-v2-6-pro"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 318.7,
+          "asOf": "2026-12-21",
           "variant": "MiMo-V2.6-Pro",
           "slug": "mimo-v2-6-pro"
         }
@@ -24685,6 +24781,14 @@
           "asOf": "2026-11-08",
           "variant": "MiMo-V2.6-Flash",
           "slug": "mimo-v2-6-flash"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 308.5,
+          "asOf": "2026-12-21",
+          "variant": "MiMo-V2.6-Flash",
+          "slug": "mimo-v2-6-flash"
         }
       ]
     },
@@ -24718,6 +24822,14 @@
           "asOf": "2026-11-08",
           "variant": "Ling 3.1 Flash 1019",
           "slug": "ling-3-1-flash-1019"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 315.8,
+          "asOf": "2026-12-21",
+          "variant": "Ling 3.1 Flash 1019",
+          "slug": "ling-3-1-flash"
         }
       ]
     },
@@ -24749,6 +24861,14 @@
           "version": 5,
           "value": 29.1,
           "asOf": "2026-11-08",
+          "variant": "MiniMax-M3.1-Flash",
+          "slug": "minimax-m3-1-flash"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 316.7,
+          "asOf": "2026-12-21",
           "variant": "MiniMax-M3.1-Flash",
           "slug": "minimax-m3-1-flash"
         }
@@ -24784,6 +24904,14 @@
           "asOf": "2026-11-08",
           "variant": "MiniMax-M3",
           "slug": "minimax-m3"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 291.9,
+          "asOf": "2026-12-21",
+          "variant": "MiniMax-M3",
+          "slug": "minimax-m3"
         }
       ]
     },
@@ -24816,6 +24944,14 @@
           "value": 28.5,
           "asOf": "2026-11-08",
           "variant": "Step 5 Preview",
+          "slug": "step-5"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 329.5,
+          "asOf": "2026-12-21",
+          "variant": "Step 5",
           "slug": "step-5"
         }
       ]
@@ -24858,6 +24994,14 @@
           "asOf": "2026-11-08",
           "variant": "Mistral Large 4 (Medium)",
           "slug": "mistral-large-4-medium"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 311.2,
+          "asOf": "2026-12-21",
+          "variant": "Mistral Large 4 (High)",
+          "slug": "mistral-large-4"
         }
       ],
       "note": "Mistral Ecosystem Open-Weight License (modified MIT); a model-as-a-service business needs a separate licence."
@@ -24884,6 +25028,14 @@
           "version": 5,
           "value": 24.9,
           "asOf": "2026-11-08",
+          "variant": "Muse Spark Open (Xhigh)",
+          "slug": "muse-spark-open"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 308.1,
+          "asOf": "2026-12-21",
           "variant": "Muse Spark Open (Xhigh)",
           "slug": "muse-spark-open"
         }
@@ -24916,6 +25068,14 @@
           "asOf": "2026-11-08",
           "variant": "Muse Glimmer (High)",
           "slug": "muse-glimmer"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 268,
+          "asOf": "2026-12-21",
+          "variant": "Muse Glimmer (High)",
+          "slug": "muse-glimmer"
         }
       ]
     },
@@ -24943,6 +25103,14 @@
           "version": 5,
           "value": 20.4,
           "asOf": "2026-11-08",
+          "variant": "Nanbeige4.3-33B",
+          "slug": "nanbeige4-3-33b"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 299.1,
+          "asOf": "2026-12-21",
           "variant": "Nanbeige4.3-33B",
           "slug": "nanbeige4-3-33b"
         }
@@ -24977,6 +25145,14 @@
           "asOf": "2026-11-08",
           "variant": "K2 Horizon 375B A23B",
           "slug": "k2-horizon-375b-a23b"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 291.1,
+          "asOf": "2026-12-21",
+          "variant": "K2 Horizon 375B A23B",
+          "slug": "k2-horizon-375b-a23b"
         }
       ]
     },
@@ -25009,6 +25185,14 @@
           "asOf": "2026-11-08",
           "variant": "Beam 1.0",
           "slug": "reflection-beam"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 295.5,
+          "asOf": "2026-12-21",
+          "variant": "Beam 1.0",
+          "slug": "reflection-beam"
         }
       ]
     },
@@ -25039,6 +25223,14 @@
           "version": 5,
           "value": 13.6,
           "asOf": "2026-11-08",
+          "variant": "Nemotron 3.5 Super VL",
+          "slug": "nemotron-3-5-super-vl"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 282.6,
+          "asOf": "2026-12-21",
           "variant": "Nemotron 3.5 Super VL",
           "slug": "nemotron-3-5-super-vl"
         }
@@ -25074,6 +25266,14 @@
           "asOf": "2026-11-08",
           "variant": "Nemotron 3 Ultra 550B A55B (Reasoning)",
           "slug": "nvidia-nemotron-3-ultra-550b-a55b"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 270.6,
+          "asOf": "2026-12-21",
+          "variant": "Nemotron 3 Ultra 550B A55B (Reasoning)",
+          "slug": "nvidia-nemotron-3-ultra-550b-a55b"
         }
       ]
     },
@@ -25104,6 +25304,14 @@
           "version": 5,
           "value": 12.5,
           "asOf": "2026-11-08",
+          "variant": "Inkling (Xhigh)",
+          "slug": "inkling"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 281.5,
+          "asOf": "2026-12-21",
           "variant": "Inkling (Xhigh)",
           "slug": "inkling"
         }
@@ -25138,6 +25346,14 @@
           "asOf": "2026-11-08",
           "variant": "Inkling Small",
           "slug": "inkling-small"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 282.1,
+          "asOf": "2026-12-21",
+          "variant": "Inkling Small",
+          "slug": "inkling-small"
         }
       ]
     },
@@ -25170,6 +25386,14 @@
           "asOf": "2026-11-08",
           "variant": "K-EXAONE 2.0",
           "slug": "k-exaone-2-0-0803"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 251,
+          "asOf": "2026-12-21",
+          "variant": "K-EXAONE 2.0",
+          "slug": "k-exaone-2-0"
         }
       ]
     },
@@ -25201,6 +25425,14 @@
           "version": 5,
           "value": 6.2,
           "asOf": "2026-11-08",
+          "variant": "Command A+",
+          "slug": "command-a-plus"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 235.7,
+          "asOf": "2026-12-21",
           "variant": "Command A+",
           "slug": "command-a-plus"
         }
@@ -25235,6 +25467,14 @@
           "asOf": "2026-11-08",
           "variant": "North Mini Code",
           "slug": "north-mini-code"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 226.3,
+          "asOf": "2026-12-21",
+          "variant": "North Mini Code",
+          "slug": "north-mini-code"
         }
       ]
     },
@@ -25267,6 +25507,14 @@
           "asOf": "2026-11-08",
           "variant": "Nemotron 3.5 Lightning",
           "slug": "nemotron-3-5-lightning"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 230.7,
+          "asOf": "2026-12-21",
+          "variant": "Nemotron 3.5 Lightning",
+          "slug": "nemotron-3-5-lightning"
         }
       ]
     },
@@ -25294,6 +25542,14 @@
           "version": 5,
           "value": 1.8,
           "asOf": "2026-11-08",
+          "variant": "NVIDIA Nemotron 3 Nano 4B",
+          "slug": "nvidia-nemotron-3-nano-4b"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 177.3,
+          "asOf": "2026-12-21",
           "variant": "NVIDIA Nemotron 3 Nano 4B",
           "slug": "nvidia-nemotron-3-nano-4b"
         }
@@ -25325,6 +25581,14 @@
           "asOf": "2026-11-08",
           "variant": "Granite 4.2 8B",
           "slug": "granite-4-2-8b"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 214.9,
+          "asOf": "2026-12-21",
+          "variant": "Granite 4.2 8B",
+          "slug": "granite-4-2-8b"
         }
       ]
     },
@@ -25352,6 +25616,14 @@
           "version": 5,
           "value": 4.7,
           "asOf": "2026-11-08",
+          "variant": "Granite 4.2 3B",
+          "slug": "granite-4-2-3b"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 196.4,
+          "asOf": "2026-12-21",
           "variant": "Granite 4.2 3B",
           "slug": "granite-4-2-3b"
         }
@@ -25382,6 +25654,14 @@
           "version": 5,
           "value": 4.6,
           "asOf": "2026-11-08",
+          "variant": "Mistral Medium 3.5",
+          "slug": "mistral-medium-3-5"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 255.1,
+          "asOf": "2026-12-21",
           "variant": "Mistral Medium 3.5",
           "slug": "mistral-medium-3-5"
         }
@@ -25418,6 +25698,14 @@
           "asOf": "2026-11-08",
           "variant": "Mistral Small 4 (Reasoning)",
           "slug": "mistral-small-4"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 220.4,
+          "asOf": "2026-12-21",
+          "variant": "Mistral Small 4 (Reasoning)",
+          "slug": "mistral-small-4"
         }
       ]
     },
@@ -25447,8 +25735,158 @@
           "asOf": "2026-11-08",
           "variant": "Gemma 4 31B (Reasoning)",
           "slug": "gemma-4-31b"
+        },
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 252.8,
+          "asOf": "2026-12-21",
+          "variant": "Gemma 4 31B (Reasoning)",
+          "slug": "gemma-4-31b"
         }
       ]
+    },
+    {
+      "id": "mistral5_nano",
+      "label": "Mistral 5 Nano Preview",
+      "creator": "Mistral AI",
+      "repo": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "revision": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07",
+      "released": "2026-12-17",
+      "model": "mistral5_nano",
+      "params": {
+        "total": 95192439007,
+        "active": 6759733471,
+        "source": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview -- card: \"a mixture-of-experts package with 95.2B total parameters and 6.7B active parameters\"; 95,192,439,007 and 6,759,733,471 in the shape recorded in MODELS (safetensors headers, MTP layers and vision encoder left out).",
+        "mtp": 3300300288,
+        "mtpInTotal": false,
+        "split": "safetensors headers of mistralai/NemoChonk-Nano-95B-A7B-Preview at 8b1fcd46eae2: tensors under mtp_layers.*, mtp_linear and mtp_norm*, summed shape by shape; not in the 95.2B",
+        "routed": 90194313216,
+        "nonRouted": 4998125791,
+        "routedSplit": "safetensors headers of mistralai/NemoChonk-Nano-95B-A7B-Preview at 8b1fcd46eae2: tensors under .experts. in the decoder layers, packed MXFP4 counted at two weights a byte; quantization scales left out. nonRouted is the rest of the decode pass in the same headers (the recorded total less routed), MTP layers and vision encoder left out."
+      },
+      "weights": {
+        "precision": "MXFP4 routed experts, BF16 elsewhere",
+        "sizeGB": 63.3,
+        "note": "safetensors headers at 8b1fcd46eae2: routed experts as packed U8 blocks, the rest BF16 with some F32 norms. 63.3 GB of files at that revision, vision encoder and MTP layers included."
+      },
+      "scores": [
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 324,
+          "asOf": "2026-12-21",
+          "variant": "Mistral 5 Nano (Max)",
+          "slug": "mistral-5-0-nano"
+        }
+      ],
+      "note": "Hybrid: 72 sublayers in params.json, gated DeltaProduct linear attention with full-attention and MoE sublayers (see MODELS). 512 routed experts with 10 active plus 1 shared. Scored on Intelligence Index v5.1 only, so not drawn on v5. Released date is Artificial Analysis's."
+    },
+    {
+      "id": "mistral5_flash",
+      "label": "Mistral 5 Flash Preview",
+      "creator": "Mistral AI",
+      "repo": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+      "revision": "5941d164b2d55751022d52304750b9878eafac29",
+      "released": "2026-12-17",
+      "model": "mistral5_flash",
+      "params": {
+        "total": 422234747435,
+        "active": 24287572523,
+        "source": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview -- card: \"Its mixture-of-experts architecture packs 422.1B total parameters and 24.1B active parameters\"; 422,234,747,435 and 24,287,572,523 in the shape recorded in MODELS (safetensors headers, MTP layers and vision encoder left out).",
+        "mtp": 11540386560,
+        "mtpInTotal": false,
+        "split": "safetensors headers of mistralai/NemoChonk-Flash-422B-A24B-Preview at 5941d164b2d5: tensors under mtp_layers.*, mtp_linear and mtp_norm*, summed shape by shape; not in the 422.1B",
+        "routed": 405874409472,
+        "nonRouted": 16360337963,
+        "routedSplit": "safetensors headers of mistralai/NemoChonk-Flash-422B-A24B-Preview at 5941d164b2d5: tensors under .experts. in the decoder layers, packed MXFP4 counted at two weights a byte; quantization scales left out. nonRouted is the rest of the decode pass in the same headers (the recorded total less routed), MTP layers and vision encoder left out."
+      },
+      "weights": {
+        "precision": "MXFP4 routed experts, BF16 elsewhere",
+        "sizeGB": 258.3,
+        "note": "safetensors headers at 5941d164b2d5: routed experts as packed U8 blocks, the rest BF16 with some F32 norms. 258.3 GB of files at that revision, vision encoder and MTP layers included."
+      },
+      "scores": [
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 330.2,
+          "asOf": "2026-12-21",
+          "variant": "Mistral 5 Flash (Max)",
+          "slug": "mistral-5-0-flash"
+        }
+      ],
+      "note": "Hybrid: 92 sublayers in params.json, gated DeltaProduct linear attention with full-attention and MoE sublayers (see MODELS). 512 routed experts with 10 active plus 1 shared. Scored on Intelligence Index v5.1 only, so not drawn on v5. Released date is Artificial Analysis's."
+    },
+    {
+      "id": "muse_glimmer_15",
+      "label": "Muse Glimmer 1.5 30B",
+      "creator": "Meta",
+      "repo": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+      "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+      "released": "2026-12-18",
+      "model": "muse_glimmer_15",
+      "params": {
+        "total": 27854780928,
+        "active": 27854780928,
+        "source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B -- card: \"Number of Parameters | 29.6B (including vision encoder)\"; 27,854,780,928 for the language model in the shape recorded in MODELS, the vision tower, adapter and projection (1.92B) left out. Dense.",
+        "mtp": 0,
+        "split": "safetensors headers of meta-models/Muse-Glimmer-1.5-30B at 4bc2b4050e6e: no MTP tensors; the card's DFlash-2 drafters ship in separate repositories"
+      },
+      "weights": {
+        "precision": "BF16",
+        "sizeGB": 59.6,
+        "note": "59.6 GB of files at 4bc2b4050e6e, vision encoder included."
+      },
+      "scores": [
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 323.8,
+          "asOf": "2026-12-21",
+          "variant": "Muse Glimmer 1.5 (Xhigh)",
+          "slug": "muse-glimmer-1-5"
+        }
+      ],
+      "note": "52 layers, three 2,048-token sliding-window layers to each full one (13 full); 32 query heads over 2 KV heads of 128. Scored on Intelligence Index v5.1 only, so not drawn on v5. Released date is Artificial Analysis's."
+    },
+    {
+      "id": "qwen4_35b_a3b",
+      "label": "Qwen4 35B A3B",
+      "creator": "Alibaba (Qwen)",
+      "repo": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "released": "2026-12-04",
+      "model": "qwen4_35b_a3b",
+      "params": {
+        "total": 55518065792,
+        "active": 3831985280,
+        "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B -- README: \"Number of Parameters: 35B with 3B activated, plus 20B n-gram embedding and 2B MTP\". The total is the 35B backbone (35,037,607,040 in the shape recorded in MODELS) plus the n-gram tables (20,480,458,752), summed here.",
+        "lookup": 20480458752,
+        "lookupBits": 16,
+        "mtp": 858624768,
+        "mtpInTotal": false,
+        "split": "safetensors headers of Qwen/Qwen4-35B-A3B at c93e56b88723: the 128 n-gram table shards in BF16, and tensors under mtp.* (0.86B; the card's \"2B MTP\" is guessed to count the shared embedding and output head too), summed shape by shape",
+        "routed": 32212254720,
+        "nonRouted": 2825352320,
+        "routedSplit": "safetensors headers of Qwen/Qwen4-35B-A3B at c93e56b88723: the fused .mlp.experts. tensors of the 40 decoder layers, in BF16; shared experts and their gates left out. nonRouted is the rest of the decode pass in the same headers (the backbone less routed), lookup tables, MTP layer and vision tower left out."
+      },
+      "weights": {
+        "precision": "BF16",
+        "sizeGB": 113.7,
+        "note": "113.7 GB of files at c93e56b88723, n-gram tables (41 GB in BF16), MTP layer and vision tower included."
+      },
+      "scores": [
+        {
+          "index": "aa_progress",
+          "version": 1,
+          "value": 304.7,
+          "asOf": "2026-12-21",
+          "variant": "Qwen4 35B A3B (Xhigh)",
+          "slug": "qwen4-35b-a3b"
+        }
+      ],
+      "note": "40 layers: 30 Gated DeltaNet and 10 block-sparse attention, each followed by an MoE block of 256 routed experts with 8 active plus 1 shared (see MODELS). Not scored on the Intelligence Index when this was read. Released date is Artificial Analysis's."
     }
   ]
 }

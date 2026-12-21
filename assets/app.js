@@ -115,6 +115,8 @@ const DEFAULTS = {
   obsMetric: 'all',
   obsProv: 'all',
   obsSpec: 'all',
+  // The frontier's quality index: null draws the data's default.
+  qi: null,
   tab: 'hardware',
 };
 
@@ -180,6 +182,8 @@ function readState() {
     obsMetric: str('omet', ['all', 'decode', 'prefill', 'ttft']),
     obsProv: str('oprov', ['all', 'witnessed', 'reported']),
     obsSpec: str('ospec', ['all', 'on', 'off']),
+    // Checked against the declared indexes once the data has loaded.
+    qi: q.get('qi') || null,
     tab: str('tab', TABS),
   };
 }
@@ -230,6 +234,7 @@ function writeState(s) {
   put('omet', s.obsMetric, 'all');
   put('oprov', s.obsProv, 'all');
   put('ospec', s.obsSpec, 'all');
+  put('qi', s.qi, null);
   put('tab', s.tab, DEFAULTS.tab);
   const hash = q.toString();
   // A default view leaves a section anchor alone.
@@ -288,6 +293,7 @@ try {
   const checkDrive = () => {
     if (state.ssd && !model.driveById[state.ssd]) state.ssd = null;
     if (state.plat && !model.hostById[state.plat]) state.plat = null;
+    if (state.qi && !model.QIS.some(q => q.id === state.qi)) state.qi = null;
   };
   checkDrive();
 
@@ -613,13 +619,14 @@ try {
    *   model  model, weights, cache -- section 2 entire, and the rigs' ceilings
    *   calc   depth, cards, split, scope -- the ceiling table and the rigs
    *   obs    the observation filters -- section 3
+   *   frontier  the quality index -- the frontier's chart and table
    *   all    everything (first load, a pasted link)
    */
   let hwOk = new Set();
   function update(scope = 'all') {
     const all = scope === 'all';
     if (all || scope === 'hw') hwOk = new Set(renderHardware().map(u => u.id));
-    if (all || scope !== 'obs') renderCeilControls();
+    if (all || (scope !== 'obs' && scope !== 'frontier')) renderCeilControls();
     if (all || scope === 'model') renderModelSection();
     if (all || scope === 'hw' || scope === 'model' || scope === 'calc') renderCeilTable(hwOk);
     if (all || scope === 'obs') renderObs();
@@ -628,9 +635,14 @@ try {
       renderCarriers(model);
       renderSystems(model);
     }
-    if ((all || scope === 'model') && model.FRONTIER.length) {
-      renderFrontier(model.FRONTIER, rigCapacityLines(model, bpwOf(state.weights).bpw), model.QI);
-      renderFrontierTable(model, state);
+    if ((all || scope === 'model' || scope === 'frontier') && model.QIS.length) {
+      const qi = model.QIS.find(q => q.id === state.qi) ?? model.QI;
+      chips('qiChips', model.QIS.map(q => ({ v: q.id, label: `${q.short} v${q.version}`, title: q.label })), v => v === qi.id, v => {
+        state.qi = v === model.QI.id ? null : v;
+        update('frontier');
+      });
+      renderFrontier(model.FRONTIERS[qi.id], rigCapacityLines(model, bpwOf(state.weights).bpw), qi);
+      renderFrontierTable(model, state, qi);
     }
     writeState(state);
   }

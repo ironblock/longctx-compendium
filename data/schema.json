@@ -88,45 +88,101 @@
           "type": "number",
           "exclusiveMinimum": 0
         },
-        "qualityIndex": {
-          "description": "The one quality measure the open-weight frontier is drawn with. Scores from other versions of it are kept but never compared with the current one.",
-          "type": "object",
-          "required": [
-            "id",
-            "label",
-            "url",
-            "version",
-            "asOf",
-            "attribution"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "id": {
-              "type": "string",
-              "pattern": "^[a-z0-9_]+$"
-            },
-            "label": {
-              "type": "string"
-            },
-            "url": {
-              "type": "string",
-              "pattern": "^https://\\S+( -- .+)?$"
-            },
-            "version": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "asOf": {
-              "type": "string",
-              "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$"
-            },
-            "attribution": {
-              "type": "string",
-              "description": "The byline the source requires wherever its data is shown."
-            },
-            "note": {
-              "type": "string",
-              "description": "Known weaknesses of the measure, with evidence."
+        "qualityIndexes": {
+          "description": "The quality measures the open-weight frontier can be drawn with, one at a time; the one marked default is drawn first. Each is versioned: scores from other versions of it are kept but never compared with the declared one, and scores on different measures are never compared with each other.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "short",
+              "url",
+              "version",
+              "asOf",
+              "scale",
+              "attribution"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "label": {
+                "type": "string"
+              },
+              "short": {
+                "type": "string",
+                "description": "The name on the page's index chips."
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https://\\S+( -- .+)?$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "asOf": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$"
+              },
+              "default": {
+                "type": "boolean",
+                "description": "Drawn when the page address names no index. At most one."
+              },
+              "scale": {
+                "description": "What the numbers are. points: a bounded score with a meaningful zero, drawn from zero. anchored: a fitted scale fixed by two models' values, with no meaningful zero, so only differences mean anything.",
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "points",
+                      "anchored"
+                    ]
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "anchors": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "variant",
+                        "value"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "variant": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "attribution": {
+                "type": "string",
+                "description": "The byline the source requires wherever its data is shown."
+              },
+              "note": {
+                "type": "string",
+                "description": "How the measure is built and its known weaknesses, with evidence."
+              }
             }
           }
         }

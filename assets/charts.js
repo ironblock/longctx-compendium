@@ -512,7 +512,8 @@ export function renderFrontier(points, lines, qi) {
         },
         y: {
           ...axisBase(),
-          beginAtZero: true,
+          // A fitted scale has no meaningful zero, so it is drawn around its data.
+          beginAtZero: qi?.scale?.kind !== 'anchored',
           title: { ...axisBase().title, text: `${qi?.label ?? 'quality index'} v${qi?.version ?? '?'}` },
         },
       },

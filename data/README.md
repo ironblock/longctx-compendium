@@ -26,7 +26,7 @@ node tools/coverage.mjs        # what the catalog is still missing
 | `hosts` | reference host platforms, for routed experts computed on the CPU: memory channels and rated speed, with a measured bandwidth where one was found | a platform is released, measured or corrected |
 | `lines` | the ledger: every reading, inside the serving line that produced it | someone measures something |
 | `candidates` | rigs under consideration that have no measured line yet | a rig is proposed or measured |
-| `openModels` | open-weight models scored on one quality index, for the size frontier | a model is released or rescored |
+| `openModels` | open-weight models with their quality-index scores, for the size frontier | a model is released or rescored |
 
 There is deliberately nothing between hardware and readings. The old page kept
 "platforms" with prefill curves drawn through one or two measured points and
@@ -531,10 +531,20 @@ method notes how far stock llama.cpp falls short of that.
 
 ## The open-weight frontier
 
-`openModels` are open-weight models with their size and their scores on one
-quality index, which `meta.qualityIndex` names: its `id`, `label`, `url`,
-`version`, `asOf` date, the `attribution` the source requires wherever its data
-is shown, and a `note` on its known weaknesses. Each model records:
+`openModels` are open-weight models with their size and their scores on the
+quality indexes that `meta.qualityIndexes` declares. Each declaration gives the
+index's `id`, `label`, the `short` name on the page's chips, `url`, the
+`version` drawn, its `asOf` date, the `attribution` the source requires
+wherever its data is shown, and a `note` on how it is built and its known
+weaknesses. Its `scale` says what the numbers are: `points` (a bounded score
+with a meaningful zero, `min` to `max`, drawn from zero) or `anchored` (a
+fitted scale fixed by two models' values, its `anchors`, with no meaningful
+zero, so only differences mean anything). At most one is the `default`, which
+the page draws when its address names none; the reader can switch to any
+other. Today they are Artificial Analysis's Intelligence Index v5 (the
+default) and its Progress Index v1. The Progress Index is drawn only for the
+models listed here, and it scores many open models that are not, so its
+frontier is incomplete until they are added. Each model records:
 
 - `params.total` and `params.active` from the model's own repository, with a
   `source` quoting the card; sizes never come from the index;
@@ -556,17 +566,21 @@ is shown, and a `note` on its known weaknesses. Each model records:
   experts in host RAM. `nonRouted` is not total less routed because card
   totals are rounded: Mistral Large 4's "1T" sums to 1.05T in its headers;
 - `weights`: the precision it was released in, and the repository size;
-- `scores`: one per variant the index ran (an effort level, a reasoning mode),
-  each with the index `id`, its `version`, the `value`, the `asOf` date and
-  the source's own `variant` name.
+- `scores`: one per variant each index ran (an effort level, a reasoning
+  mode; the Progress Index gives one per release, its best), each with the
+  index `id`, its `version`, the `value`, the `asOf` date and the source's own
+  `variant` name.
 
-The page takes each model's best variant on the declared version and marks it
-on the frontier when no model of its size or smaller scores higher; release
-dates say when it joined and when it was beaten. Scores from another version
-are kept but never drawn against the current one, since an index rebase moves
-every score. The validator rejects a score on another index, one on a version
-newer than declared, a repeated variant, more active parameters than total,
-and a split of the total with no source or nothing left for the GPUs.
+For the chosen index, the page takes each model's best variant on the declared
+version and marks it on the frontier when no model of its size or smaller
+scores higher; release dates say when it joined and when it was beaten. Scores
+from another version are kept but never drawn against the declared one, since
+an index rebase moves every score, and scores on different indexes are never
+drawn together. The validator rejects a score on an undeclared index, one on a
+version newer than declared, two defaults or two indexes with one id, a points
+scale without a range or an anchored one without its anchors, a repeated
+variant, more active parameters than total, and a split of the total with no
+source or nothing left for the GPUs.
 
 ## What the checks catch
 

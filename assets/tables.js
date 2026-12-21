@@ -871,16 +871,16 @@ export function rigCapacityLines(model, bpw) {
 
 const fmtParams = n => (n == null ? '—' : n >= 1e12 ? `${(n / 1e12).toFixed(2).replace(/\.?0+$/, '')}T` : `${Math.round(n / 1e9)}B`);
 
-export function renderFrontierTable(model, state) {
+export function renderFrontierTable(model, state, qi = model.QI) {
   const tb = el('frontierTable')?.querySelector('tbody');
   if (!tb) return;
   const { bpw } = bpwOf(state.weights);
   const rigs = model.CANDIDATES.filter(c => c.rigTotals.memoryGB).sort((a, b) => a.rigTotals.memoryGB - b.rigTotals.memoryGB);
-  const qi = model.QI;
+  const frontier = model.FRONTIERS[qi.id] ?? [];
   const withMtp = state.spec === 'mtp';
   const ts = tableSettings(model, state);
   const es = expertSettings(model, state);
-  tb.innerHTML = [...model.FRONTIER]
+  tb.innerHTML = [...frontier]
     .sort((a, b) => b.best.value - a.best.value)
     .map(p => {
       // GPU memory: weights less lookup tables, plus the MTP head when it is counted.
@@ -947,7 +947,8 @@ export function renderFrontierTable(model, state) {
     .join('');
   const cap = el('frontierCap');
   if (cap && qi) {
-    cap.innerHTML = `${model.FRONTIER.filter(p => p.onFrontier).length} of ${model.FRONTIER.length} open models on the frontier · scores: <a href="${esc(qi.url)}" rel="noopener noreferrer">${esc(qi.label)}</a> v${qi.version}, as of ${esc(qi.asOf)} · dashed lines: rig memory filled by weights at ${bpw} bpw · a whisker runs from a model's total back to what has to sit on the GPUs when its lookup tables stay off them${withMtp ? ' · MTP heads counted where the checkpoint was read and it is known whether the published total includes them; drafters are not counted here' : ''}`;
+    const unscored = model.raw.openModels.length - frontier.length;
+    cap.innerHTML = `${frontier.filter(p => p.onFrontier).length} of ${frontier.length} open models on the frontier${unscored ? ` (${unscored} more have no score on it)` : ''} · scores: <a href="${esc(qi.url)}" rel="noopener noreferrer">${esc(qi.label)}</a> v${qi.version}, as of ${esc(qi.asOf)}${qi.scale?.kind === 'anchored' ? ` · a fitted scale (${qi.scale.anchors.map(a => `${esc(a.variant)} = ${a.value}`).join(', ')}): differences mean something, ratios do not` : ''} · dashed lines: rig memory filled by weights at ${bpw} bpw · a whisker runs from a model's total back to what has to sit on the GPUs when its lookup tables stay off them${withMtp ? ' · MTP heads counted where the checkpoint was read and it is known whether the published total includes them; drafters are not counted here' : ''}`;
   }
   const note = el('frontierNote');
   if (note && qi) note.innerHTML = `<b>${esc(qi.attribution)}</b>${qi.note ? ` ${esc(qi.note)}` : ''}`;

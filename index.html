@@ -278,7 +278,13 @@
 <!-- ===================================================================== 5 -->
 <section id="frontier" role="tabpanel" aria-labelledby="tab-frontier" tabindex="0">
 <h2>Open-weight frontier <span class="tail">the best open model at each size · what the rigs above can hold</span></h2>
-<p class="intro">Every open-weight model scored on one quality index, by total parameters, which set the memory its weights need. A model is on the <b>frontier</b> when no model of its size or smaller scores higher; the staircase joins them. Each takes its best score among the variants the index ran (effort levels, reasoning modes). The dashed lines mark how many parameters each rig's memory holds at the weight format in the shared settings above, weights only: the cache and runtime overhead come on top, and active parameters, not total, set decode speed.</p>
+<p class="intro">Open-weight models scored on one quality index at a time, by total parameters, which set the memory its weights need. A model is on the <b>frontier</b> when no model of its size or smaller scores higher; the staircase joins them. Each takes its best score among the variants the index ran (effort levels, reasoning modes). Scores on different indexes, or on different versions of one, are never compared: the <b>Intelligence Index</b> is a weighted average whose versions change their tests, and the <b>Progress Index</b> is a statistical fit that puts models scored at different times on one scale, built for following progress over time. The dashed lines mark how many parameters each rig's memory holds at the weight format in the shared settings above, weights only: the cache and runtime overhead come on top, and active parameters, not total, set decode speed.</p>
+<div class="filters" id="frontierControls">
+  <div class="fgroup">
+    <div class="tglabel">Quality index</div>
+    <div class="chips" id="qiChips"></div>
+  </div>
+</div>
 <div class="chartbox">
   <div class="cap"><span id="frontierCap"></span></div>
   <div class="ch ch-scatter"><canvas id="frontierChart" aria-label="Open-weight models by total parameters against the quality index, with the frontier and rig memory lines" role="img"></canvas></div>

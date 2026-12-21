@@ -444,10 +444,23 @@ for (const [id, d] of Object.entries(DRAFTERS)) {
 }
 
 // --- The open-weight frontier
-// One quality measure, versioned: a score from another measure or a later
-// version than the one declared would be compared with numbers it cannot be.
-const qi = doc.meta?.qualityIndex;
-if ((doc.openModels ?? []).length && !qi) fail('meta', 'openModels need meta.qualityIndex to say what their scores measure');
+// Declared quality measures, each versioned: a score on an undeclared measure,
+// or on a later version than the one declared, would be compared with numbers
+// it cannot be.
+const qis = doc.meta?.qualityIndexes ?? [];
+const qiById = Object.fromEntries(qis.map(q => [q.id, q]));
+if ((doc.openModels ?? []).length && !qis.length) fail('meta', 'openModels need meta.qualityIndexes to say what their scores measure');
+if (Object.keys(qiById).length !== qis.length) fail('meta.qualityIndexes', 'repeats an index id');
+if (qis.filter(q => q.default).length > 1) fail('meta.qualityIndexes', 'marks more than one index as the default');
+qis.forEach((q, i) => {
+  const at = `meta.qualityIndexes[${i}]`;
+  const s = q.scale ?? {};
+  if (s.kind === 'points' && (s.min == null || s.max == null || s.min >= s.max)) fail(at, 'a points scale needs min below max');
+  if (s.kind === 'anchored' && (s.anchors?.length ?? 0) < 2) fail(at, 'an anchored scale needs the two models that fix it');
+  if (!(doc.openModels ?? []).some(m => (m.scores ?? []).some(sc => sc.index === q.id && sc.version === q.version))) {
+    warn(at, `no open model has a score on ${q.id} version ${q.version}, so its frontier is empty`);
+  }
+});
 for (const m of doc.openModels ?? []) {
   const at = `open model "${m.id}"`;
   if (m.model) modelKnown(m.model, at);
@@ -471,7 +484,8 @@ for (const m of doc.openModels ?? []) {
   const seen = new Set();
   (m.scores ?? []).forEach((sc, i) => {
     const st = `${at} scores[${i}]`;
-    if (qi && sc.index !== qi.id) fail(st, `is on "${sc.index}", but the frontier is drawn on "${qi.id}"`);
+    const qi = qiById[sc.index];
+    if (qis.length && !qi) fail(st, `is on "${sc.index}", which meta.qualityIndexes does not declare`);
     if (qi && sc.version > qi.version) fail(st, `is on version ${sc.version}, newer than the declared version ${qi.version}`);
     const key = `${sc.index}|${sc.version}|${sc.variant}`;
     if (seen.has(key)) fail(st, `repeats "${sc.variant}" on ${sc.index} version ${sc.version}`);

@@ -56,9 +56,9 @@ export const carrierHostGBs = k => (k?.hostLink ? ((PCIE[k.hostLink.gen].gts / 8
 export const hostBandwidthGBs = h => (h?.memory?.channels && h.memory.mts ? (h.memory.channels * h.memory.mts * 8 * (h.memory.sockets ?? 1)) / 1000 : null);
 
 /**
- * The open-weight frontier on the current version of the quality index. Each
+ * The open-weight frontier on one quality index, at its declared version. Each
  * model takes its best score among its variants (effort levels, reasoning
- * modes) on that version; it is on the frontier when no model of its size or
+ * modes) on that index and version; it is on the frontier when no model of its size or
  * smaller scores higher. Release dates say when it joined and when it left:
  * a model beaten by something released earlier was never on it.
  */
@@ -221,8 +221,12 @@ export function normalize(doc) {
   const EFFICIENCY = efficiencyIndex(LINES, unitById);
 
   const CANDIDATES = (doc.candidates ?? []).map(c => ({ ...c, link: linkOf(c.rig), rigTotals: rigTotals(c.rig) }));
-  const QI = doc.meta?.qualityIndex ?? null;
-  const FRONTIER = frontierOf(doc.openModels, QI);
+  // Every declared quality index gets its own frontier; QI is the one drawn
+  // when the address names none, and FRONTIER is its frontier.
+  const QIS = doc.meta?.qualityIndexes ?? [];
+  const QI = QIS.find(q => q.default) ?? QIS[0] ?? null;
+  const FRONTIERS = Object.fromEntries(QIS.map(q => [q.id, frontierOf(doc.openModels, q)]));
+  const FRONTIER = QI ? FRONTIERS[QI.id] : [];
 
   return {
     UNITS,
@@ -234,7 +238,9 @@ export function normalize(doc) {
     CANDIDATES,
     CARRIERS,
     carrierById,
+    QIS,
     QI,
+    FRONTIERS,
     FRONTIER,
     // Reference drives for lookup tables read from an SSD.
     DRIVES: doc.drives ?? [],
