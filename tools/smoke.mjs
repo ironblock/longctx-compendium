@@ -854,38 +854,64 @@ check('one row per candidate rig, each with its notes beneath', (await count('#c
 
 // --- 5. Open-weight frontier ------------------------------------------------
 await openTab('frontier');
+const atRelease = fr => fr.filter(p => p.onFrontier || !p.neverOn);
+const hashParams = async () => new URLSearchParams((await page.evaluate(() => location.hash)).slice(1));
 check('frontier chart painted once its tab opens', await canvasPainted('frontierChart'));
-check('one frontier row per scored open model', (await count('#frontierTable tbody tr')) === model.FRONTIER.length && model.FRONTIER.length > 0);
+check('the table shows the models on the frontier at their release', (await count('#frontierTable tbody tr')) === atRelease(model.FRONTIER).length && model.FRONTIER.length > atRelease(model.FRONTIER).length);
 {
   const t = await text('#frontierTable tbody');
   const cap = await text('#frontierCap');
   const note = await text('#frontierNote');
-  check('every scored open model is either on the frontier or says what beats it', (t.match(/on the frontier|beaten by/g) ?? []).length >= model.FRONTIER.length);
-  check('the frontier names its index, version and source, with the attribution', /Intelligence Index/.test(cap) && /v\d/.test(cap) && (await count('#frontierCap a[href^="https://artificialanalysis.ai"]')) === 1 && /Artificial Analysis/.test(note));
+  check('every row is on the frontier or says what beats it', (t.match(/on the frontier|beaten by/g) ?? []).length >= atRelease(model.FRONTIER).length);
+  check('the frontier names its index, version and source, with the attribution', cap.includes(model.QI.label) && /v\d/.test(cap) && (await count('#frontierCap a[href^="https://artificialanalysis.ai"]')) === 1 && /Artificial Analysis/.test(note));
   check('a model too big for every rig says so', /no rig here/.test(t));
   check('lookup tables leave GPU memory for host RAM on the frontier', /on the GPUs, weights at/.test(t) && /\+ 203 GB of lookup tables \(197B\) as shipped, in host RAM/.test(t), 'expected DeepSeek V4.1 Flash\'s Engram in FP8');
   check('a system with host memory is checked against the tables', /its 1,536 GB host holds the tables/.test(t));
   check('the frontier renders no NaN/undefined/null', !BROKEN.test(t + cap), brokenAt(t + cap));
-  check('the default index says how many open models it leaves out', new RegExp(`\\(${model.raw.openModels.length - model.FRONTIER.length} more have no score on it\\)`).test(cap));
+  const unscored = model.raw.openModels.length - model.FRONTIER.length;
+  check('the default index says how many open models it leaves out, if any', unscored ? new RegExp(`\\(${unscored} more have no score on it\\)`).test(cap) : !/more have no score/.test(cap));
+}
+{
+  // The table's rows: on the frontier now, on it at release (the default), every scored model.
+  check('three row choices', (await count('#frowChips button')) === 3);
+  await page.click('#frowChips button:has-text("All scored")');
+  await page.waitForTimeout(150);
+  const all = await text('#frontierTable tbody');
+  check('all scored lists every scored model and goes into the address', (await count('#frontierTable tbody tr')) === model.FRONTIER.length && (await hashParams()).get('frows') === 'all');
+  check('each says whether it is on the frontier or what beats it', (all.match(/on the frontier|beaten by/g) ?? []).length >= model.FRONTIER.length && /never on it/.test(all));
+  check('all scored renders no NaN/undefined/null', !BROKEN.test(all), brokenAt(all));
+  await page.click('#frowChips button:has-text("On it now")');
+  await page.waitForTimeout(150);
+  check('on it now lists only the frontier', (await count('#frontierTable tbody tr')) === model.FRONTIER.filter(p => p.onFrontier).length && !/beaten by/.test(await text('#frontierTable tbody')));
+  await page.click('#frowChips button:has-text("On it at release")');
+  await page.waitForTimeout(150);
+  check('the default rows leave the address', !(await hashParams()).has('frows') && (await count('#frontierTable tbody tr')) === atRelease(model.FRONTIER).length);
 }
 {
   // The other index: its own frontier, caption, axis and address, then back.
   const other = model.QIS.find(q => q.id !== model.QI.id);
+  const theirs = model.FRONTIERS[other.id];
   check('one index chip per declared quality index', (await count('#qiChips button')) === model.QIS.length && model.QIS.length > 1);
   await page.click(`#qiChips button:has-text("${other.short}")`);
   await page.waitForTimeout(150);
   const t = await text('#frontierTable tbody');
   const cap = await text('#frontierCap');
   const note = await text('#frontierNote');
-  check('switching the index redraws the frontier on it', (await count('#frontierTable tbody tr')) === model.FRONTIERS[other.id].length && new RegExp(other.short).test(cap) && new RegExp(`v${other.version}`).test(cap));
+  check('switching the index redraws the frontier on it', (await count('#frontierTable tbody tr')) === atRelease(theirs).length && new RegExp(other.short).test(cap) && new RegExp(`v${other.version}`).test(cap));
   check('the switched index keeps its own attribution', note.includes(other.attribution));
   check('an anchored index says its zero means nothing', other.scale.kind !== 'anchored' || /differences mean something, ratios do not/.test(cap));
-  check('models scored only on the other index appear on it', /Mistral 5 Flash Preview/.test(t) && /Qwen4 35B A3B/.test(t));
-  check('the chosen index goes into the address', new URLSearchParams((await page.evaluate(() => location.hash)).slice(1)).get('qi') === other.id);
+  check('the other index says how many open models it leaves out', theirs.length === model.raw.openModels.length || new RegExp(`\\(${model.raw.openModels.length - theirs.length} more have no score on it\\)`).test(cap));
+  check('the chosen index goes into the address', (await hashParams()).get('qi') === other.id);
   check('the other index renders no NaN/undefined/null', !BROKEN.test(t + cap), brokenAt(t + cap));
+  await page.click('#frowChips button:has-text("All scored")');
+  await page.waitForTimeout(150);
+  const tAll = await text('#frontierTable tbody');
+  const onlyDefault = model.FRONTIER.find(p => !theirs.some(q => q.id === p.id) && !model.raw.openModels.some(o => o.id !== p.id && o.label.includes(p.label)));
+  check('a model scored only on the default index is not drawn on the other', (await count('#frontierTable tbody tr')) === theirs.length && (!onlyDefault || !tAll.includes(onlyDefault.label)), onlyDefault?.label);
+  await page.click('#frowChips button:has-text("On it at release")');
   await page.click(`#qiChips button:has-text("${model.QI.short}")`);
   await page.waitForTimeout(150);
-  check('choosing the default index again leaves the address', !new URLSearchParams((await page.evaluate(() => location.hash)).slice(1)).has('qi') && (await count('#frontierTable tbody tr')) === model.FRONTIER.length);
+  check('choosing the default index again leaves the address', !(await hashParams()).has('qi') && (await count('#frontierTable tbody tr')) === atRelease(model.FRONTIER).length);
 }
 
 // --- 4b. Carriers ----------------------------------------------------------

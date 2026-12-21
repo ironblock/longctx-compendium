@@ -541,13 +541,18 @@ with a meaningful zero, `min` to `max`, drawn from zero) or `anchored` (a
 fitted scale fixed by two models' values, its `anchors`, with no meaningful
 zero, so only differences mean anything). At most one is the `default`, which
 the page draws when its address names none; the reader can switch to any
-other. Today they are Artificial Analysis's Intelligence Index v5 (the
-default) and its Progress Index v1. The Progress Index is drawn only for the
-models listed here, and it scores many open models that are not, so its
-frontier is incomplete until they are added. Each model records:
+other. Today they are Artificial Analysis's Progress Index v1 (the default)
+and its Intelligence Index v5. Every open-weight model the Progress Index
+scored as of its `asOf` date is listed: the index does not mark open weights,
+so each entry was matched by hand to a repository in its maker's Hugging Face
+organization, and the Progress Index's `note` counts the entries left out and
+why. The Intelligence Index scores only the models first taken from it.
+Each model records:
 
 - `params.total` and `params.active` from the model's own repository, with a
-  `source` quoting the card; sizes never come from the index;
+  `source` quoting the card, or, where the card states no total, the count of
+  the safetensors headers at the pinned `revision`; sizes never come from the
+  index;
 - where the checkpoint was checked, the parts of the total that do not belong
   in GPU memory: `lookup` (n-gram or Engram tables, read a few rows per token,
   placed by the shared setting) with `lookupBits` as shipped, and `mtp`, the
@@ -573,7 +578,10 @@ frontier is incomplete until they are added. Each model records:
 
 For the chosen index, the page takes each model's best variant on the declared
 version and marks it on the frontier when no model of its size or smaller
-scores higher; release dates say when it joined and when it was beaten. Scores
+scores higher; release dates say when it joined and when it was beaten. Its
+table shows by default the models that were on the frontier when released,
+those still on it included; the reader can narrow it to the frontier today
+or widen it to every scored model. Scores
 from another version are kept but never drawn against the declared one, since
 an index rebase moves every score, and scores on different indexes are never
 drawn together. The validator rejects a score on an undeclared index, one on a

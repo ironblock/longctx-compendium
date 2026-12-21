@@ -117,6 +117,9 @@ const DEFAULTS = {
   obsSpec: 'all',
   // The frontier's quality index: null draws the data's default.
   qi: null,
+  // The frontier table's rows: on the frontier now, on it when released (which
+  // includes now), or every scored model.
+  frows: 'ever',
   tab: 'hardware',
 };
 
@@ -184,6 +187,7 @@ function readState() {
     obsSpec: str('ospec', ['all', 'on', 'off']),
     // Checked against the declared indexes once the data has loaded.
     qi: q.get('qi') || null,
+    frows: str('frows', ['now', 'ever', 'all']),
     tab: str('tab', TABS),
   };
 }
@@ -235,6 +239,7 @@ function writeState(s) {
   put('oprov', s.obsProv, 'all');
   put('ospec', s.obsSpec, 'all');
   put('qi', s.qi, null);
+  put('frows', s.frows, DEFAULTS.frows);
   put('tab', s.tab, DEFAULTS.tab);
   const hash = q.toString();
   // A default view leaves a section anchor alone.
@@ -641,7 +646,21 @@ try {
         state.qi = v === model.QI.id ? null : v;
         update('frontier');
       });
-      renderFrontier(model.FRONTIERS[qi.id], rigCapacityLines(model, bpwOf(state.weights).bpw), qi);
+      const fr = model.FRONTIERS[qi.id];
+      chips(
+        'frowChips',
+        [
+          { v: 'now', label: `On it now (${fr.filter(p => p.onFrontier).length})`, title: 'No model of its size or smaller scores higher today' },
+          { v: 'ever', label: `On it at release (${fr.filter(p => p.onFrontier || !p.neverOn).length})`, title: 'Nothing as small or smaller had scored higher when it came out; includes those still on it' },
+          { v: 'all', label: `All scored (${fr.length})`, title: 'Every open model with a score on this index' },
+        ],
+        v => v === state.frows,
+        v => {
+          state.frows = v;
+          update('frontier');
+        },
+      );
+      renderFrontier(fr, rigCapacityLines(model, bpwOf(state.weights).bpw), qi);
       renderFrontierTable(model, state, qi);
     }
     writeState(state);

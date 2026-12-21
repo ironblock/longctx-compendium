@@ -880,7 +880,9 @@ export function renderFrontierTable(model, state, qi = model.QI) {
   const withMtp = state.spec === 'mtp';
   const ts = tableSettings(model, state);
   const es = expertSettings(model, state);
-  tb.innerHTML = [...frontier]
+  const shown = { now: p => p.onFrontier, ever: p => p.onFrontier || !p.neverOn }[state.frows] ?? (() => true);
+  tb.innerHTML = frontier
+    .filter(shown)
     .sort((a, b) => b.best.value - a.best.value)
     .map(p => {
       // GPU memory: weights less lookup tables, plus the MTP head when it is counted.
